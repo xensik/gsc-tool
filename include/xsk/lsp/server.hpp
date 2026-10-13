@@ -1,0 +1,63 @@
+// Copyright 2026 xensik. All rights reserved.
+//
+// Use of this source code is governed by a GNU GPLv3 license
+// that can be found in the LICENSE file.
+
+#pragma once
+
+#include "xsk/stdinc.hpp"
+#include "xsk/utils/json.hpp"
+#include "xsk/gsc/lang/builtins.hpp"
+#include "xsk/gsc/lang/dialect.hpp"
+#include "xsk/lsp/document.hpp"
+#include "xsk/lsp/settings.hpp"
+
+namespace xsk::lsp
+{
+
+// The language server, without the wire: a message goes in, the messages to send
+// back come out. It reads a document with the front end every time the editor
+// changes it, and answers from what that left.
+//
+// - diagnostics: what the lexer, the preprocessor, the parser and the checker report
+// - semantic tokens: the document as it is written, token by token
+// - completion: functions, methods, macros and keywords
+struct server
+{
+private:
+    settings cfg_;
+    std::string root_;
+    gsc::dialect const* lang_{ nullptr };
+    std::optional<gsc::builtins> natives_;
+    std::unordered_map<std::string, document> docs_; // by uri
+    bool repaint_{ false };                          // the editor asks for its tokens again when told to
+    bool shutdown_{ false };
+    bool exited_{ false };
+
+public:
+    using json = utils::json;
+
+    // a request is answered, a notification is not, either can make the server speak up
+    auto handle(json const& msg) -> std::vector<json>;
+
+    // true once the editor has told the server to leave
+    auto exited() const -> bool { return exited_; }
+
+    // 0 when it asked for a shutdown first, as the protocol wants it
+    auto exit_code() const -> int { return shutdown_ ? 0 : 1; }
+
+private:
+    auto initialize(json const& params) -> json;
+    auto configure(json const& options) -> void;
+    auto open(json const& params, std::vector<json>& out) -> void;
+    auto change(json const& params, std::vector<json>& out) -> void;
+    auto close(json const& params, std::vector<json>& out) -> void;
+    auto refresh(std::vector<json>& out) -> void;
+    auto analyze(document& doc) -> void;
+    auto report(document const& doc) const -> json;
+    auto completion(json const& params) -> json;
+    auto tokens(json const& params) -> json;
+    auto find(json const& params) -> document*;
+};
+
+} // namespace xsk::lsp

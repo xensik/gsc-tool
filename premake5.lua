@@ -167,7 +167,7 @@ project "xsk-tool"
     report_static_init()
 
     dependson "xsk-utils"
-    dependson "xsk-arc"
+    dependson "xsk-lang"
     dependson "xsk-gsc"
 
     files {
@@ -178,9 +178,9 @@ project "xsk-tool"
     }
 
     links {
-        "xsk-utils",
-        "xsk-arc",
         "xsk-gsc",
+        "xsk-lang",
+        "xsk-utils",
     }
 
     includedirs {
@@ -208,16 +208,19 @@ project "xsk-utils"
 
     zlib:include()
 
-project "xsk-arc"
+project "xsk-lang"
     kind "StaticLib"
     language "C++"
 
     report_static_init()
 
     files {
-        "./src/arc/**.h",
-        "./src/arc/**.hpp",
-        "./src/arc/**.cpp"
+        "./src/gsc/lang/**.h",
+        "./src/gsc/lang/**.hpp",
+        "./src/gsc/lang/**.cpp",
+        -- the language half of the engine tables: the names of the builtins
+        "./src/gsc/engine/*_func.cpp",
+        "./src/gsc/engine/*_meth.cpp"
     }
 
     includedirs {
@@ -231,9 +234,59 @@ project "xsk-gsc"
     report_static_init()
 
     files {
-        "./src/gsc/**.h",
-        "./src/gsc/**.hpp",
-        "./src/gsc/**.cpp"
+        "./src/gsc/ir/**.cpp",
+        "./src/gsc/isa/**.cpp",
+        "./src/gsc/container/**.cpp",
+        -- the bytecode half of the engine tables
+        "./src/gsc/engine/*_code.cpp",
+        "./src/gsc/engine/*_token.cpp",
+        "./src/gsc/engine/*_hash.cpp",
+        "./src/gsc/engine/*_path.cpp",
+        "./src/gsc/engine/*_crypt.cpp"
+    }
+
+    includedirs {
+        "./include",
+    }
+
+    zlib:include()
+
+project "xsk-server"
+    kind "ConsoleApp"
+    language "C++"
+
+    targetname "gsc-lsp"
+
+    report_static_init()
+
+    dependson "xsk-utils"
+    dependson "xsk-lang"
+    dependson "xsk-lsp"
+
+    files {
+        "./src/server/**.cpp"
+    }
+
+    links {
+        "xsk-lsp",
+        "xsk-lang",
+        "xsk-utils",
+    }
+
+    includedirs {
+        "./include",
+    }
+
+    zlib:link()
+
+project "xsk-lsp"
+    kind "StaticLib"
+    language "C++"
+
+    report_static_init()
+
+    files {
+        "./src/lsp/**.cpp"
     }
 
     includedirs {
@@ -249,8 +302,9 @@ project "xsk-tests"
     report_static_init()
 
     dependson "xsk-utils"
-    dependson "xsk-arc"
+    dependson "xsk-lang"
     dependson "xsk-gsc"
+    dependson "xsk-lsp"
 
     files {
         "./test/**.h",
@@ -265,9 +319,10 @@ project "xsk-tests"
     }
 
     links {
-        "xsk-utils",
-        "xsk-arc",
+        "xsk-lsp",
         "xsk-gsc",
+        "xsk-lang",
+        "xsk-utils",
     }
 
     includedirs {

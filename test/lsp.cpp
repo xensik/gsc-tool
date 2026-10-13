@@ -1,0 +1,449 @@
+// Copyright 2026 xensik. All rights reserved.
+//
+// Use of this source code is governed by a GNU GPLv3 license
+// that can be found in the LICENSE file.
+
+#include "xsk/stdinc.hpp"
+#include "xsk/lsp/highlight.hpp"
+#include "xsk/lsp/server.hpp"
+#include "xsk/lsp/text.hpp"
+#include "xsk/lsp/transport.hpp"
+#include "xsk/lsp/uri.hpp"
+#include <catch_amalgamated.hpp>
+
+namespace xsk::test
+{
+
+using utils::json;
+
+namespace
+{
+
+// An editor with a server on the other end and no wire in between. Documents live
+// under /ws, which nothing on disk has to back: a script that is open is read from
+// the editor, and that is where the ones these cases include are.
+struct editor
+{
+    lsp::server server;
+    i64 id{ 0 };
+
+    explicit editor(std::string_view game = "iw5")
+    {
+        request("initialize", json::object{ { "rootUri", "file:///ws" }, { "initializationOptions", json::object{ { "game", game }, { "system", "pc" } } } });
+    }
+
+    // the answer to a request
+    auto request(std::string_view method, json params) -> json
+    {
+        auto const want = ++id;
+
+        for (auto const& msg : server.handle(json::object{ { "jsonrpc", "2.0" }, { "id", want }, { "method", method }, { "params", std::move(params) } }))
+        {
+            if (msg["id"].num(-1) == want)
+                return msg;
+        }
+
+        return {};
+    }
+
+    // what the server says without being asked
+    auto notify(std::string_view method, json params) -> std::vector<json>
+    {
+        return server.handle(json::object{ { "jsonrpc", "2.0" }, { "method", method }, { "params", std::move(params) } });
+    }
+
+    // opens a document and gives the diagnostics that come back for it
+    auto open(std::string_view name, std::string_view text) -> json
+    {
+        auto const out = notify("textDocument/didOpen", json::object{ { "textDocument", json::object{ { "uri", std::format("file:///ws/{}", name) }, { "version", 1 }, { "text", text } } } });
+
+        REQUIRE(out.size() == 1);
+        REQUIRE(out[0]["method"].str() == "textDocument/publishDiagnostics");
+
+        return out[0]["params"];
+    }
+
+    auto change(std::string_view name, std::string_view text) -> json
+    {
+        auto const out = notify("textDocument/didChange", json::object{ { "textDocument", json::object{ { "uri", std::format("file:///ws/{}", name) }, { "version", 2 } } }, { "contentChanges", json::array{ json::object{ { "text", text } } } } });
+
+        REQUIRE(out.size() == 1);
+        return out[0]["params"];
+    }
+
+    // the labels offered at a place, in the order they come
+    auto complete(std::string_view name, i64 line, i64 character) -> std::vector<std::string>
+    {
+        auto const reply = request("textDocument/completion", json::object{ { "textDocument", json::object{ { "uri", std::format("file:///ws/{}", name) } } }, { "position", json::object{ { "line", line }, { "character", character } } } });
+        auto out = std::vector<std::string>{};
+
+        for (auto const& item : reply["result"]["items"].items())
+            out.push_back(item["label"].str());
+
+        return out;
+    }
+
+    // 'line:column text type' for every token, with a '+' for each modifier bit set
+    auto tokens(std::string_view name, std::string_view text) -> std::vector<std::string>
+    {
+        auto const reply = request("textDocument/semanticTokens/full", json::object{ { "textDocument", json::object{ { "uri", std::format("file:///ws/{}", name) } } } });
+        auto const& data = reply["result"]["data"].items();
+        auto const starts = lsp::line_starts(text);
+        auto out = std::vector<std::string>{};
+        auto line = i64{ 0 };
+        auto column = i64{ 0 };
+
+        for (auto i = usize{ 0 }; i + 4 < data.size(); i += 5)
+        {
+            line += data[i].num();
+            column = data[i].num() != 0 ? data[i + 1].num() : column + data[i + 1].num();
+
+            // these cases are plain ASCII, so a UTF-16 column is a byte
+            auto const word = text.substr(starts[static_cast<usize>(line)] + static_cast<usize>(column), static_cast<usize>(data[i + 2].num()));
+
+            out.push_back(std::format("{}:{} {} {}{}", line + 1, column + 1, word, lsp::token_types[static_cast<usize>(data[i + 3].num())], data[i + 4].num() != 0 ? std::format(" +{}", data[i + 4].num()) : ""));
+        }
+
+        return out;
+    }
+};
+
+auto has(std::vector<std::string> const& list, std::string_view what) -> bool
+{
+    return std::ranges::find(list, what) != list.end();
+}
+
+} // namespace
+
+TEST_CASE("lsp: positions go between bytes and UTF-16 code units", "[lsp]")
+{
+    // 'é' is two bytes and one unit, the emoji four bytes and two
+    auto const line = std::string_view{ "a\xC3\xA9\xF0\x9F\x98\x80z" };
+
+    REQUIRE(lsp::utf16_length("abc") == 3);
+    REQUIRE(lsp::utf16_length(line) == 5);
+    REQUIRE(lsp::utf8_offset(line, 0) == 0);
+    REQUIRE(lsp::utf8_offset(line, 2) == 3);
+    REQUIRE(lsp::utf8_offset(line, 4) == 7);
+    REQUIRE(lsp::utf8_offset(line, 99) == line.size());
+
+    SECTION("a byte that starts no character still counts as one")
+    {
+        REQUIRE(lsp::utf16_length("a\xE9z") == 3);
+        REQUIRE(lsp::utf16_length("\xF0\x9F") == 2);
+    }
+
+    SECTION("lines start behind each line break")
+    {
+        REQUIRE(lsp::line_starts("a\nbc\n") == std::vector<usize>{ 0, 2, 5 });
+        REQUIRE(lsp::line_starts("") == std::vector<usize>{ 0 });
+    }
+}
+
+TEST_CASE("lsp: a document is a URI on the wire and a path elsewhere", "[lsp]")
+{
+    REQUIRE(lsp::uri_to_path("file:///home/me/maps/a%20b.gsc") == "/home/me/maps/a b.gsc");
+    REQUIRE(lsp::uri_to_path("file:///c%3A/games/maps/a.gsc") == "c:/games/maps/a.gsc");
+    REQUIRE(lsp::path_to_uri("/home/me/maps/a b.gsc") == "file:///home/me/maps/a%20b.gsc");
+    REQUIRE(lsp::path_to_uri("c:/games/a.gsc") == "file:///c%3A/games/a.gsc");
+    REQUIRE(lsp::uri_to_path(lsp::path_to_uri("/x/y z/\xC3\xA9.gsc")) == "/x/y z/\xC3\xA9.gsc");
+}
+
+TEST_CASE("lsp: a message is framed by its length", "[lsp]")
+{
+    auto wire = std::stringstream{};
+
+    lsp::write_message(wire, R"({"a":1})");
+    lsp::write_message(wire, "{}");
+
+    REQUIRE(wire.str() == "Content-Length: 7\r\n\r\n{\"a\":1}Content-Length: 2\r\n\r\n{}");
+    REQUIRE(lsp::read_message(wire) == R"({"a":1})");
+    REQUIRE(lsp::read_message(wire) == "{}");
+    REQUIRE_FALSE(lsp::read_message(wire).has_value());
+
+    SECTION("other headers are skipped, and the name can be in any case")
+    {
+        auto in = std::stringstream{ "Content-Type: x\r\ncontent-length: 2\r\n\r\n{}" };
+
+        REQUIRE(lsp::read_message(in) == "{}");
+    }
+
+    SECTION("a stream cut short or with no length ends the reading")
+    {
+        auto cut = std::stringstream{ "Content-Length: 10\r\n\r\n{}" };
+        auto none = std::stringstream{ "Content-Type: x\r\n\r\n{}" };
+
+        REQUIRE_FALSE(lsp::read_message(cut).has_value());
+        REQUIRE_FALSE(lsp::read_message(none).has_value());
+    }
+}
+
+TEST_CASE("lsp: the server says what it can do", "[lsp]")
+{
+    auto ed = editor{};
+    auto const reply = ed.request("initialize", json::object{ { "rootUri", "file:///ws" } });
+    auto const& caps = reply["result"]["capabilities"];
+
+    REQUIRE(caps["textDocumentSync"]["change"].num() == 1);
+    REQUIRE(caps["completionProvider"]["triggerCharacters"][0].str() == ":");
+    REQUIRE(caps["semanticTokensProvider"]["full"].flag());
+    REQUIRE(caps["semanticTokensProvider"]["legend"]["tokenTypes"].items().size() == lsp::token_types.size());
+
+    SECTION("a request it does not know gets an error, a notification nothing")
+    {
+        REQUIRE(ed.request("textDocument/hover", json::object{})["error"]["code"].num() == -32601);
+        REQUIRE(ed.notify("$/setTrace", json::object{}).empty());
+    }
+
+    SECTION("it leaves when told to, cleanly when asked to shut down first")
+    {
+        REQUIRE_FALSE(ed.server.exited());
+        REQUIRE(ed.request("shutdown", nullptr)["result"].is_null());
+        ed.notify("exit", nullptr);
+        REQUIRE(ed.server.exited());
+        REQUIRE(ed.server.exit_code() == 0);
+    }
+
+    SECTION("a game it has no language for is said out loud")
+    {
+        auto other = lsp::server{};
+        auto const out = other.handle(json::object{ { "id", 1 }, { "method", "initialize" }, { "params", json::object{ { "initializationOptions", json::object{ { "game", "t9" } } } } } });
+
+        REQUIRE(out.size() == 2);
+        REQUIRE(out[1]["method"].str() == "window/showMessage");
+    }
+}
+
+TEST_CASE("lsp: diagnostics follow the document", "[lsp]")
+{
+    auto ed = editor{};
+
+    SECTION("a clean script reports nothing")
+    {
+        REQUIRE(ed.open("main.gsc", "main()\n{\n    x = 1;\n}\n")["diagnostics"].items().empty());
+    }
+
+    SECTION("an error has its place, counted from 0")
+    {
+        auto const out = ed.open("main.gsc", "main()\n{\n    x = ;\n}\n");
+        auto const& list = out["diagnostics"].items();
+
+        REQUIRE(list.size() == 1);
+        REQUIRE(list[0]["severity"].num() == 1);
+        REQUIRE(list[0]["source"].str() == "gsc");
+        REQUIRE(list[0]["range"]["start"]["line"].num() == 2);
+        REQUIRE(list[0]["range"]["start"]["character"].num() == 8);
+    }
+
+    SECTION("every error of the script comes in one go")
+    {
+        REQUIRE(ed.open("main.gsc", "a()\n{\n    x = ;\n}\n\nb()\n{\n    y = ;\n}\n")["diagnostics"].items().size() == 2);
+    }
+
+    SECTION("what the checker finds comes too, once the script parses")
+    {
+        auto const out = ed.open("main.gsc", "main()\n{\n    nowhere();\n}\n");
+
+        REQUIRE(out["diagnostics"][0]["message"].str() == "unknown function 'nowhere'");
+    }
+
+    SECTION("an edit that fixes it clears it")
+    {
+        REQUIRE(ed.open("main.gsc", "main()\n{\n    x = ;\n}\n")["diagnostics"].items().size() == 1);
+
+        auto const out = ed.change("main.gsc", "main()\n{\n    x = 2;\n}\n");
+
+        REQUIRE(out["version"].num() == 2);
+        REQUIRE(out["diagnostics"].items().empty());
+    }
+
+    SECTION("a column is counted in UTF-16, whatever comes before it on the line")
+    {
+        auto const out = ed.open("main.gsc", "main()\n{\n    x = \"\xC3\xA9\xC3\xA9\"; y = ;\n}\n");
+
+        // the ';' is 20 bytes in, and the two letters before it take four bytes and two units
+        REQUIRE(out["diagnostics"][0]["range"]["start"]["character"].num() == 18);
+    }
+
+    SECTION("an include is read from the editor when it is open there")
+    {
+        ed.open("maps/util.gsc", "helper( a )\n{\n}\n");
+
+        REQUIRE(ed.open("main.gsc", "#include maps\\util;\n\nmain()\n{\n    helper( 1 );\n}\n")["diagnostics"].items().empty());
+    }
+
+    SECTION("closing a document takes its diagnostics with it")
+    {
+        ed.open("main.gsc", "main()\n{\n    x = ;\n}\n");
+
+        auto const out = ed.notify("textDocument/didClose", json::object{ { "textDocument", json::object{ { "uri", "file:///ws/main.gsc" } } } });
+
+        REQUIRE(out.size() == 1);
+        REQUIRE(out[0]["params"]["diagnostics"].items().empty());
+    }
+}
+
+TEST_CASE("lsp: semantic tokens read the document as it is written", "[lsp]")
+{
+    auto ed = editor{};
+    auto const text = std::string_view{
+        "#include maps\\util;\n"
+        "#define LIMIT 5\n"
+        "\n"
+        "main( a )\n"
+        "{\n"
+        "    // note\n"
+        "    x = maps\\util::helper( a, \"s\", 1.5 ) + LIMIT;\n"
+        "    self thread watch();\n"
+        "    self.count = isdefined( x );\n"
+        "#if 0\n"
+        "    y = 1;\n"
+        "#endif\n"
+        "}\n"
+    };
+
+    ed.open("main.gsc", text);
+
+    auto const toks = ed.tokens("main.gsc", text);
+
+    SECTION("directives, macros and what a directive left out")
+    {
+        REQUIRE(has(toks, "1:1 # macro"));
+        REQUIRE(has(toks, "1:2 include macro"));
+        REQUIRE(has(toks, "1:10 maps\\util namespace"));
+        REQUIRE(has(toks, "2:9 LIMIT macro +1"));
+        REQUIRE(has(toks, "7:44 LIMIT macro"));
+        REQUIRE(has(toks, "10:2 if macro"));
+        REQUIRE(has(toks, "11:5 y comment"));
+        REQUIRE(has(toks, "12:2 endif macro"));
+    }
+
+    SECTION("a function where it is declared, its parameters, and its calls")
+    {
+        REQUIRE(has(toks, "4:1 main function +1"));
+        REQUIRE(has(toks, "4:7 a parameter"));
+        REQUIRE(has(toks, "7:28 a parameter"));
+        REQUIRE(has(toks, "7:20 helper function"));
+        REQUIRE(has(toks, "8:17 watch function"));
+        REQUIRE(has(toks, "7:5 x variable"));
+    }
+
+    SECTION("literals, comments, keywords and fields")
+    {
+        REQUIRE(has(toks, "6:5 // note comment"));
+        REQUIRE(has(toks, "7:31 \"s\" string"));
+        REQUIRE(has(toks, "7:36 1.5 number"));
+        REQUIRE(has(toks, "8:5 self keyword"));
+        REQUIRE(has(toks, "8:10 thread keyword"));
+        REQUIRE(has(toks, "9:10 count property"));
+    }
+
+    SECTION("a builtin is a function of the engine")
+    {
+        REQUIRE(has(toks, "9:18 isdefined function +2"));
+    }
+
+    SECTION("a comment over several lines is one token a line")
+    {
+        auto const block = std::string_view{ "/* one\n   two */\nmain()\n{\n}\n" };
+
+        ed.open("block.gsc", block);
+
+        auto const out = ed.tokens("block.gsc", block);
+
+        REQUIRE(has(out, "1:1 /* one comment"));
+        REQUIRE(has(out, "2:1    two */ comment"));
+    }
+}
+
+TEST_CASE("lsp: completion offers what can be written there", "[lsp]")
+{
+    auto ed = editor{};
+
+    ed.open("maps/util.gsc", "helper( a, b )\n{\n}\n\nother()\n{\n}\n");
+    ed.open("main.gsc", "#include maps\\util;\n#define LIMIT 5\n\nmain()\n{\n    x = maps\\util::\n    // he\n    y = \"he\n    he\n}\n\nlocal()\n{\n}\n");
+
+    SECTION("behind 'path::' the functions of that script, and nothing else")
+    {
+        REQUIRE(ed.complete("main.gsc", 5, 19) == std::vector<std::string>{ "helper", "other" });
+    }
+
+    SECTION("anywhere else the functions in reach, the builtins, the macros and the keywords")
+    {
+        auto const list = ed.complete("main.gsc", 8, 6);
+
+        REQUIRE(has(list, "main"));
+        REQUIRE(has(list, "local"));
+        REQUIRE(has(list, "helper"));
+        REQUIRE(has(list, "getentarray"));
+        REQUIRE(has(list, "setmodel"));
+        REQUIRE(has(list, "LIMIT"));
+        REQUIRE(has(list, "waittill"));
+    }
+
+    SECTION("nothing inside a comment or a string")
+    {
+        REQUIRE(ed.complete("main.gsc", 6, 9).empty());
+        REQUIRE(ed.complete("main.gsc", 7, 10).empty());
+    }
+
+    SECTION("an item says what it is and how it is called")
+    {
+        auto const reply = ed.request("textDocument/completion", json::object{ { "textDocument", json::object{ { "uri", "file:///ws/main.gsc" } } }, { "position", json::object{ { "line", 5 }, { "character", 19 } } } });
+        auto const& item = reply["result"]["items"][0];
+
+        REQUIRE(item["kind"].num() == 3);
+        REQUIRE(item["detail"].str() == "helper( a, b )  maps/util");
+    }
+}
+
+TEST_CASE("lsp: the game decides the language", "[lsp][feature]")
+{
+    auto const text = std::string_view{ "#namespace demo;\n\nfunction main( a )\n{\n    b = a;\n}\n" };
+
+    SECTION("t7 has namespaces and the 'function' keyword")
+    {
+        auto ed = editor{ "t7" };
+
+        REQUIRE(ed.open("main.gsc", text)["diagnostics"].items().empty());
+        REQUIRE(has(ed.tokens("main.gsc", text), "3:1 function keyword"));
+        REQUIRE(has(ed.tokens("main.gsc", text), "3:10 main function +1"));
+    }
+
+    SECTION("iw5 has neither")
+    {
+        auto ed = editor{ "iw5" };
+
+        REQUIRE_FALSE(ed.open("main.gsc", text)["diagnostics"].items().empty());
+    }
+
+    SECTION("an editor that can repaint is told to when the settings change")
+    {
+        auto server = lsp::server{};
+
+        server.handle(json::object{ { "id", 1 }, { "method", "initialize" }, { "params", json::object{ { "capabilities", json::object{ { "workspace", json::object{ { "semanticTokens", json::object{ { "refreshSupport", true } } } } } } } } } });
+        server.handle(json::object{ { "method", "textDocument/didOpen" }, { "params", json::object{ { "textDocument", json::object{ { "uri", "file:///ws/main.gsc" }, { "text", "main()\n{\n}\n" } } } } } });
+
+        auto const out = server.handle(json::object{ { "method", "workspace/didChangeConfiguration" }, { "params", json::object{ { "settings", json::object{ { "gsc", json::object{ { "game", "iw6" } } } } } } } });
+
+        REQUIRE(out.size() == 2);
+        REQUIRE(out[1]["method"].str() == "workspace/semanticTokens/refresh");
+
+        // and its answer to that is not taken for a request
+        REQUIRE(server.handle(json::object{ { "id", "gsc-lsp/repaint" }, { "result", nullptr } }).empty());
+    }
+
+    SECTION("a change of settings reads the open documents again")
+    {
+        auto ed = editor{ "iw5" };
+
+        ed.open("main.gsc", text);
+
+        auto const out = ed.notify("workspace/didChangeConfiguration", json::object{ { "settings", json::object{ { "gsc", json::object{ { "game", "t7" } } } } } });
+
+        REQUIRE(out.size() == 1);
+        REQUIRE(out[0]["params"]["diagnostics"].items().empty());
+    }
+}
+
+} // namespace xsk::test

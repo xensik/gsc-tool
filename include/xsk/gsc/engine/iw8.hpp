@@ -6,7 +6,8 @@
 #pragma once
 
 #include "xsk/stdinc.hpp"
-#include "xsk/gsc/context.hpp"
+#include "xsk/gsc/engine/crypt.hpp"
+#include "xsk/gsc/ir/opcode.hpp"
 
 namespace xsk::gsc::iw8
 {
@@ -19,10 +20,12 @@ constexpr u32 max_string_id = 0x1472F;
 constexpr usize crypt_count = 2752;
 constexpr usize crypt_rots_count = 123444;
 
-struct context : public gsc::context
-{
-public:
-    explicit context(gsc::instance inst);
-};
+// the engine's tables, each in a file of its own
+extern std::array<std::pair<u8, opcode>, code_count> const code_list;
+extern std::array<std::pair<u16, char const*>, func_count> const func_list;
+extern std::array<std::pair<u16, char const*>, meth_count> const meth_list;
+extern std::array<std::pair<u32, char const*>, token_count> const token_list;
+extern std::array<std::pair<crypt, i32>, crypt_count> const crypt_list;
+extern std::array<u8, crypt_rots_count> const crypt_rots;
 
 } // namespace xsk::gsc::iw8

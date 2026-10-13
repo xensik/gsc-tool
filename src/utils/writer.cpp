@@ -208,7 +208,11 @@ auto writer::write_i24(i32 data) -> void
 
     if (!swap_)
     {
-        *reinterpret_cast<i32*>(data_ + pos_) = data & 0xFFFFFF;
+        // three bytes and no more: the one after belongs to whatever comes next,
+        // which may already be written when an offset is patched in later
+        (data_ + pos_)[0] = reinterpret_cast<u8*>(&data)[0];
+        (data_ + pos_)[1] = reinterpret_cast<u8*>(&data)[1];
+        (data_ + pos_)[2] = reinterpret_cast<u8*>(&data)[2];
     }
     else
     {

@@ -6,204 +6,151 @@
 #pragma once
 
 #include "xsk/stdinc.hpp"
-#include "xsk/gsc/engine/iw5_pc.hpp"
-#include "xsk/gsc/engine/iw6_pc.hpp"
-#include "xsk/gsc/engine/h1.hpp"
-#include "xsk/gsc/engine/iw5_xb.hpp"
-#include "xsk/gsc/engine/s1_ps.hpp"
-#include "xsk/arc/engine/t6_pc.hpp"
-#include "xsk/arc/engine/t7.hpp"
+#include "xsk/gsc/lang/checker.hpp"
+#include "xsk/gsc/lang/parser.hpp"
+#include "xsk/gsc/lang/printer.hpp"
 
 namespace xsk::test
 {
 
-// The lexer and the preprocessor are the same code in gsc and arc apart from the
-// feature flags, so generic cases are written once and instantiated for both
-// families with TEMPLATE_TEST_CASE. fam<Ctx> is the bridge: it hands out the types
-// of the family a context belongs to.
-
-struct gsc_family
+// The dialects the front-end cases run on. To the lexer and the preprocessor they
+// differ in the syntax flags and in the engine name that comes predefined.
+enum class dialect
 {
-    using asset = gsc::asset;
-    using buffer = gsc::buffer;
-    using token = gsc::token;
-    using lexer = gsc::lexer;
-    using preprocessor = gsc::preprocessor;
-    using comp_error = gsc::comp_error;
-    using ppr_error = gsc::ppr_error;
-    using instance = gsc::instance;
-    using build = gsc::build;
-    using spacing = gsc::spacing;
-    using assembly = gsc::assembly;
-    using function = gsc::function;
-    using instruction = gsc::instruction;
-    using opcode = gsc::opcode;
+    iw5,
+    t6,
+    t7,
 };
 
-struct arc_family
+inline auto dialect_syntax(dialect d) -> gsc::syntax
 {
-    using buffer = arc::buffer;
-    using token = arc::token;
-    using lexer = arc::lexer;
-    using preprocessor = arc::preprocessor;
-    using comp_error = arc::comp_error;
-    using ppr_error = arc::ppr_error;
-    using instance = arc::instance;
-    using build = arc::build;
-    using spacing = arc::spacing;
-    using assembly = arc::assembly;
-    using function = arc::function;
-    using instruction = arc::instruction;
-    using opcode = arc::opcode;
-};
-
-template <typename Ctx>
-struct fam;
-
-template <>
-struct fam<gsc::iw5_pc::context> : gsc_family
-{
-};
-
-template <>
-struct fam<gsc::iw6_pc::context> : gsc_family
-{
-};
-
-template <>
-struct fam<gsc::h1::context> : gsc_family
-{
-};
-
-template <>
-struct fam<gsc::iw5_xb::context> : gsc_family
-{
-};
-
-template <>
-struct fam<gsc::s1_ps::context> : gsc_family
-{
-};
-
-template <>
-struct fam<arc::t6::pc::context> : arc_family
-{
-};
-
-template <>
-struct fam<arc::t7::context> : arc_family
-{
-};
-
-// ponytail: deliberate leak, in both helpers below. Building a context costs
-// between 1 and 19 ms depending on the engine (t7 loads 180k hashes) and there is
-// nothing worth releasing at exit; a static with a destructor would also trip
-// -Wexit-time-destructors, which debug builds warn about.
-template <typename Ctx>
-auto ctx() -> Ctx*
-{
-    static Ctx* instance = [] {
-        auto* c = new Ctx(fam<Ctx>::instance::server);
-        c->init(fam<Ctx>::build::prod, nullptr);
-        return c;
-    }();
-
-    return instance;
+    switch (d)
+    {
+        case dialect::t6: return gsc::syntax::arc | gsc::syntax::hashstr;
+        case dialect::t7: return gsc::syntax::arc | gsc::syntax::hashstr | gsc::syntax::t7 | gsc::syntax::namespaces | gsc::syntax::refvarg | gsc::syntax::foreach_line;
+        default: return gsc::syntax::none;
+    }
 }
 
-// Context with dev blocks enabled: '/#' and '#/' are only tokens under build::dev.
-template <typename Ctx>
-auto ctx_dev() -> Ctx*
+inline auto dialect_engine(dialect d) -> std::string
 {
-    static Ctx* instance = [] {
-        auto* c = new Ctx(fam<Ctx>::instance::server);
-        c->init(fam<Ctx>::build::dev, nullptr);
-        return c;
-    }();
-
-    return instance;
+    switch (d)
+    {
+        case dialect::t6: return "T6";
+        case dialect::t7: return "T7";
+        default: return "IW5";
+    }
 }
 
-// The lexer keeps a pointer to the file name and tokens dereference it when
-// printing their location, so it must outlive every token. A function-local
-// static, not a namespace-scope one: the latter needs a global constructor,
-// which debug builds warn about.
-inline auto test_file() -> std::string const&
+// One source text, named test.gsc, with everything a front-end stage needs to read
+// it. Headers are served from 'headers', a path to text map a case fills in.
+struct unit
 {
-    static auto const* name = new std::string{ "test.gsc" };
-    return *name;
-}
+    std::unordered_map<std::string, std::string> headers;
+    gsc::sources files;
+    gsc::source_env env;
+    gsc::diagnostics diag;
+    u32 file;
 
-template <typename Ctx>
-auto lex_all(std::string_view src, Ctx* c = ctx<Ctx>()) -> std::vector<typename fam<Ctx>::token>
+    explicit unit(std::string_view src, dialect d = dialect::iw5) : files{ [this](std::string const& path) { return header(path); } }, env{ .syntax = dialect_syntax(d), .engine = dialect_engine(d), .files = &files }, file{ files.add("test.gsc", std::string{ src }) }
+    {
+    }
+
+    auto header(std::string const& path) const -> std::optional<std::string>
+    {
+        auto const itr = headers.find(path);
+        return itr != headers.end() ? std::optional{ itr->second } : std::nullopt;
+    }
+
+    // env points at files, and the loader at this
+    unit(unit const&) = delete;
+    auto operator=(unit const&) -> unit& = delete;
+};
+
+// What a stage made of a text: the tokens, and what it reported along the way.
+struct result
 {
-    using token = typename fam<Ctx>::token;
+    std::vector<gsc::token> toks;
+    gsc::diagnostics diag;
+};
 
-    auto lex = typename fam<Ctx>::lexer{ c, test_file(), src.data(), src.size() };
-    auto out = std::vector<token>{};
+// Every token the lexer gives, NEWLINEs and the closing EOS included.
+inline auto lex(std::string_view src, dialect d = dialect::iw5, bool comments = false) -> result
+{
+    auto u = unit{ src, d };
+    auto lexer = gsc::lexer{ &u.env, &u.diag, u.file, u.files.text(u.file), comments };
+    auto out = std::vector<gsc::token>{};
 
     while (true)
     {
-        auto tok = lex.lex();
-        auto const end = tok.type == token::EOS;
+        auto tok = lexer.lex();
+        auto const end = tok.type == gsc::token::EOS;
         out.push_back(std::move(tok));
 
         if (end)
-            return out;
+            return { std::move(out), std::move(u.diag) };
     }
+}
+
+inline auto lex_all(std::string_view src, dialect d = dialect::iw5) -> std::vector<gsc::token>
+{
+    return lex(src, d).toks;
 }
 
 // The kinds in order and by name, without the NEWLINEs or the trailing EOS.
 // Compared as text so a failure reads "expected '+' got 'integer'" instead of
 // dumping two vectors of integers.
-template <typename Ctx>
-auto lex_names(std::string_view src, Ctx* c = ctx<Ctx>()) -> std::string
+inline auto lex_names(std::string_view src, dialect d = dialect::iw5, bool comments = false) -> std::string
 {
-    using token = typename fam<Ctx>::token;
-
     auto out = std::string{};
 
-    for (auto const& tok : lex_all<Ctx>(src, c))
+    for (auto const& tok : lex(src, d, comments).toks)
     {
-        if (tok.type == token::NEWLINE || tok.type == token::EOS)
+        if (tok.type == gsc::token::NEWLINE || tok.type == gsc::token::EOS)
             continue;
 
         if (!out.empty())
             out.append(" ");
 
-        out.append(token::name(tok.type));
+        out.append(gsc::token::name(tok.type));
     }
 
     return out;
 }
 
-template <typename Ctx>
-auto ppr_all(std::string_view src, Ctx* c = ctx<Ctx>()) -> std::vector<typename fam<Ctx>::token>
+inline auto lex_errors(std::string_view src, dialect d = dialect::iw5) -> usize
 {
-    using token = typename fam<Ctx>::token;
+    return lex(src, d).diag.errors;
+}
 
-    auto ppr = typename fam<Ctx>::preprocessor{ c, test_file(), reinterpret_cast<u8 const*>(src.data()), src.size() };
-    auto out = std::vector<token>{};
+// Every token the preprocessor lets through, without the closing EOS.
+inline auto ppr(std::string_view src, dialect d = dialect::iw5) -> result
+{
+    auto u = unit{ src, d };
+    auto ppr = gsc::preprocessor{ &u.env, &u.diag, u.file };
+    auto out = std::vector<gsc::token>{};
 
     while (true)
     {
         auto tok = ppr.process();
 
-        if (tok.type == token::EOS)
-            return out;
+        if (tok.type == gsc::token::EOS)
+            return { std::move(out), std::move(u.diag) };
 
         out.push_back(std::move(tok));
     }
 }
 
-// The expansion as text, one space between tokens. This is the convenient way to
-// compare against what a C preprocessor produces.
-template <typename Ctx>
-auto ppr_text(std::string_view src, Ctx* c = ctx<Ctx>()) -> std::string
+inline auto ppr_all(std::string_view src, dialect d = dialect::iw5) -> std::vector<gsc::token>
+{
+    return ppr(src, d).toks;
+}
+
+inline auto text_of(std::vector<gsc::token> const& toks) -> std::string
 {
     auto out = std::string{};
 
-    for (auto const& tok : ppr_all<Ctx>(src, c))
+    for (auto const& tok : toks)
     {
         if (!out.empty())
             out.append(" ");
@@ -214,24 +161,111 @@ auto ppr_text(std::string_view src, Ctx* c = ctx<Ctx>()) -> std::string
     return out;
 }
 
-// Parse a source string and print the AST back out. The two generated header
-// lines are dropped so cases can spell out just the code they expect.
-template <typename Ctx>
-auto print_src(std::string_view src, Ctx* c = ctx<Ctx>()) -> std::string
+// The expansion as text, one space between tokens. This is the convenient way to
+// compare against what a C preprocessor produces.
+inline auto ppr_text(std::string_view src, dialect d = dialect::iw5) -> std::string
 {
-    auto prog = c->parser().parse_source(test_file(), reinterpret_cast<u8 const*>(src.data()), src.size());
-    auto out = c->printer().print(*prog);
-    auto str = std::string{ reinterpret_cast<char const*>(out.data()), out.size() };
-
-    return str.substr(str.find('\n', str.find('\n') + 1) + 1);
+    return text_of(ppr(src, d).toks);
 }
 
-// Same for the assembly printer, the assembly comes in already built.
-template <typename Ctx>
-auto print_asm(typename fam<Ctx>::assembly const& data, Ctx* c = ctx<Ctx>()) -> std::string
+inline auto ppr_errors(std::string_view src, dialect d = dialect::iw5) -> usize
 {
-    auto out = c->printer().print(data);
-    auto str = std::string{ reinterpret_cast<char const*>(out.data()), out.size() };
+    return ppr(src, d).diag.errors;
+}
+
+// A text run through the parser: the program, never null, and what was reported.
+struct parsed
+{
+    gsc::program::ptr prog;
+    gsc::diagnostics diag;
+
+    // "line:column: message" for each report, in order
+    auto messages() const -> std::vector<std::string>
+    {
+        auto out = std::vector<std::string>{};
+
+        for (auto const& entry : diag.list)
+            out.push_back(std::format("{}:{}: {}", entry.loc.begin.line, entry.loc.begin.column, entry.message));
+
+        return out;
+    }
+
+    // the functions that made it into the program, in order
+    auto functions() const -> std::vector<std::string>
+    {
+        auto out = std::vector<std::string>{};
+
+        for (auto const& dec : prog->declarations)
+        {
+            if (dec->is<gsc::decl_function>())
+                out.push_back(dec->as<gsc::decl_function>().name->value);
+        }
+
+        return out;
+    }
+};
+
+using header_map = std::unordered_map<std::string, std::string>;
+
+inline auto parse(std::string_view src, dialect d = dialect::iw5, header_map headers = {}) -> parsed
+{
+    auto u = unit{ src, d };
+    u.headers = std::move(headers);
+
+    auto prog = gsc::parser{ &u.env, &u.diag, u.file }.parse();
+
+    return { std::move(prog), std::move(u.diag) };
+}
+
+// A text run through the parser and the checker. Scripts it includes come from the
+// same map as headers, under their file name ("maps/util.gsc").
+struct checked
+{
+    gsc::program::ptr prog;
+    gsc::diagnostics diag;
+    gsc::analysis info;
+
+    // the messages alone, in order
+    auto messages() const -> std::vector<std::string>
+    {
+        auto out = std::vector<std::string>{};
+
+        for (auto const& entry : diag.list)
+            out.push_back(entry.message);
+
+        return out;
+    }
+};
+
+// 'natives' is the table of builtins, null for an engine that has none. With 'dev'
+// off what sits in a dev block is not checked.
+inline auto check(std::string_view src, dialect d = dialect::iw5, header_map files = {}, gsc::builtins const* natives = nullptr, bool dev = true) -> checked
+{
+    auto u = unit{ src, d };
+    u.headers = std::move(files);
+
+    auto scripts = gsc::index{ &u.env, ".gsc" };
+    auto prog = gsc::parser{ &u.env, &u.diag, u.file }.parse();
+    auto info = gsc::checker{ &u.env, &u.diag, &scripts, natives, dev }.check(*prog);
+
+    return { std::move(prog), std::move(u.diag), std::move(info) };
+}
+
+// Parse a source string and print the AST back out. The two generated header lines
+// are dropped so cases can spell out just the code they expect. A text that does not
+// parse gives its first error instead, so a case comparing the result fails loudly.
+inline auto print_src(std::string_view src, dialect d = dialect::iw5, header_map headers = {}) -> std::string
+{
+    auto u = unit{ src, d };
+    u.headers = std::move(headers);
+
+    auto const prog = gsc::parser{ &u.env, &u.diag, u.file }.parse();
+
+    if (u.diag.errors != 0)
+        return std::format("error: {}", u.diag.list.front().message);
+
+    auto const out = gsc::printer{ &u.env }.print(*prog);
+    auto const str = std::string{ reinterpret_cast<char const*>(out.data()), out.size() };
 
     return str.substr(str.find('\n', str.find('\n') + 1) + 1);
 }

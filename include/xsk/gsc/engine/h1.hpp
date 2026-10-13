@@ -6,7 +6,7 @@
 #pragma once
 
 #include "xsk/stdinc.hpp"
-#include "xsk/gsc/context.hpp"
+#include "xsk/gsc/ir/opcode.hpp"
 
 namespace xsk::gsc::h1
 {
@@ -17,10 +17,10 @@ constexpr usize meth_count = 1415;
 constexpr usize token_count = 42947;
 constexpr u32 max_string_id = 42989;
 
-struct context : public gsc::context
-{
-public:
-    explicit context(gsc::instance inst);
-};
+// the engine's tables, each in a file of its own
+extern std::array<std::pair<u8, opcode>, code_count> const code_list;
+extern std::array<std::pair<u16, char const*>, func_count> const func_list;
+extern std::array<std::pair<u16, char const*>, meth_count> const meth_list;
+extern std::array<std::pair<u32, char const*>, token_count> const token_list;
 
 } // namespace xsk::gsc::h1

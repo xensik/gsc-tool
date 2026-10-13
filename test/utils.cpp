@@ -216,4 +216,40 @@ TEST_CASE("string: assembly operands round trip", "[utils][string]")
     REQUIRE_THROWS_AS(utils::string::parse_operands("OP_GetString \"open"), utils::string::error);
 }
 
+TEST_CASE("writer and reader: a 24 bit value is three bytes", "[utils][writer][reader]")
+{
+    auto const swap = GENERATE(false, true);
+
+    // An offset is patched in after the code around it is written. Writing it as a
+    // 32 bit store used to zero the opcode that followed.
+    SECTION("writing leaves the byte after it alone")
+    {
+        writer w(8, swap);
+        w.write<u32>(0xAAAAAAAA);
+        w.write<u8>(0xBB);
+
+        w.pos(1);
+        w.write_i24(0x123456);
+
+        REQUIRE(w.pos() == 4);
+        REQUIRE(w.data()[4] == 0xBB);
+        REQUIRE(w.data()[0] == 0xAA);
+
+        reader r(w.data(), 5, swap);
+        r.seek(1);
+        REQUIRE(r.read_i24() == 0x123456);
+        REQUIRE(r.read<u8>() == 0xBB);
+    }
+
+    SECTION("a value that ends the buffer can be written and read")
+    {
+        writer w(3, swap);
+        w.write_i24(0x0A0B0C);
+
+        reader r(w.data(), 3, swap);
+        REQUIRE(r.read_i24() == 0x0A0B0C);
+        REQUIRE_FALSE(r.is_avail());
+    }
+}
+
 } // namespace xsk::test

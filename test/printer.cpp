@@ -9,20 +9,17 @@
 namespace xsk::test
 {
 
-using gsc_ctx = gsc::iw5_pc::context;
-using arc_ctx = arc::t6::pc::context;
-
-#define BOTH gsc_ctx, arc_ctx
-
 // The printer is checked through the parser: source in, canonical source out.
-// The two families print the same syntax the same way, so the generic cases run
-// on both and the family specific ones sit at the bottom.
+// The dialects print the same syntax the same way, so the generic cases run on an
+// Infinity Ward and a Treyarch one, and what only one has sits at the bottom.
 
-TEMPLATE_TEST_CASE("printer: declarations", "[printer]", BOTH)
+TEST_CASE("printer: declarations", "[printer]")
 {
+    auto const d = GENERATE(dialect::iw5, dialect::t6);
+
     SECTION("includes come first, one declaration per blank line")
     {
-        auto const out = print_src<TestType>("#include maps\\mp\\_utility;\nmain(){ x = 1; }\nfoo(a, b){ return a; }\n");
+        auto const out = print_src("#include maps\\mp\\_utility;\nmain(){ x = 1; }\nfoo(a, b){ return a; }\n", d);
 
         REQUIRE(out == R"(#include maps\mp\_utility;
 
@@ -40,7 +37,7 @@ foo( a, b )
 
     SECTION("using_animtree")
     {
-        auto const out = print_src<TestType>("#using_animtree(\"generic_human\");\nmain(){ x = 1; }\n");
+        auto const out = print_src("#using_animtree(\"generic_human\");\nmain(){ x = 1; }\n", d);
 
         REQUIRE(out == R"(
 #using_animtree("generic_human");
@@ -53,11 +50,13 @@ main()
     }
 }
 
-TEMPLATE_TEST_CASE("printer: statements", "[printer]", BOTH)
+TEST_CASE("printer: statements", "[printer]")
 {
+    auto const d = GENERATE(dialect::iw5, dialect::t6);
+
     SECTION("if / else if / else, single statements unbraced")
     {
-        auto const out = print_src<TestType>("main(){ if (a) x = 1; else if (b) x = 2; else x = 3; }");
+        auto const out = print_src("main(){ if (a) x = 1; else if (b) x = 2; else x = 3; }", d);
 
         REQUIRE(out == R"(
 main()
@@ -74,7 +73,7 @@ main()
 
     SECTION("loops")
     {
-        auto const out = print_src<TestType>("main(){ for (i = 0; i < 10; i++) { foo(); } while (1) { wait 0.05; } do { x--; } while (x > 0); foreach (k, v in arr) { v = k; } }");
+        auto const out = print_src("main(){ for (i = 0; i < 10; i++) { foo(); } while (1) { wait 0.05; } do { x--; } while (x > 0); foreach (k, v in arr) { v = k; } }", d);
 
         REQUIRE(out == R"(
 main()
@@ -105,7 +104,7 @@ main()
 
     SECTION("switch")
     {
-        auto const out = print_src<TestType>("main(){ switch (a) { case 1: case 2: break; default: return; } }");
+        auto const out = print_src("main(){ switch (a) { case 1: case 2: break; default: return; } }", d);
 
         REQUIRE(out == R"(
 main()
@@ -124,7 +123,7 @@ main()
 
     SECTION("thread control")
     {
-        auto const out = print_src<TestType>("main(){ self endon(\"death\"); self notify(\"x\", 1); self waittill(\"x\", a, b); waittillframeend; }");
+        auto const out = print_src("main(){ self endon(\"death\"); self notify(\"x\", 1); self waittill(\"x\", a, b); waittillframeend; }", d);
 
         REQUIRE(out == R"(
 main()
@@ -138,11 +137,13 @@ main()
     }
 }
 
-TEMPLATE_TEST_CASE("printer: for loop clauses", "[printer]", BOTH)
+TEST_CASE("printer: for loop clauses", "[printer]")
 {
+    auto const d = GENERATE(dialect::iw5, dialect::t6);
+
     SECTION("the init and iteration slots take calls and waits, not just assignments")
     {
-        auto const out = print_src<TestType>("main(){ for (;; wait 0.05) x = 1; for (; a; foo()) y = 2; for (; b; self bar()) z = 3; for (;;) w = 4; for (i = 0; i < 3;) v = 5; for (i = 0;;) u = 6; }");
+        auto const out = print_src("main(){ for (;; wait 0.05) x = 1; for (; a; foo()) y = 2; for (; b; self bar()) z = 3; for (;;) w = 4; for (i = 0; i < 3;) v = 5; for (i = 0;;) u = 6; }", d);
 
         REQUIRE(out == R"(
 main()
@@ -169,11 +170,13 @@ main()
     }
 }
 
-TEMPLATE_TEST_CASE("printer: expressions", "[printer]", BOTH)
+TEST_CASE("printer: expressions", "[printer]")
 {
+    auto const d = GENERATE(dialect::iw5, dialect::t6);
+
     SECTION("parentheses are kept only where they were written")
     {
-        auto const out = print_src<TestType>("main(){ f = (a + b) * c; g = a + b * c; h = (a && b) || (c == d); }");
+        auto const out = print_src("main(){ f = (a + b) * c; g = a + b * c; h = (a && b) || (c == d); }", d);
 
         REQUIRE(out == R"(
 main()
@@ -189,7 +192,7 @@ main()
     {
         // '( X ).f', '( X )[ i ]' and '( X ) m()' build the chain on X itself, so they
         // print — and compile — exactly like the unparenthesised form.
-        auto const out = print_src<TestType>("main(){ a = (foo()).size; b = (self getangles())[1]; c = (self make_ent()) spawn_tag(); d = (1, 2, 3)[0]; }");
+        auto const out = print_src("main(){ a = (foo()).size; b = (self getangles())[1]; c = (self make_ent()) spawn_tag(); d = (1, 2, 3)[0]; }", d);
 
         REQUIRE(out == R"(
 main()
@@ -206,7 +209,7 @@ main()
     {
         // The other half of the rule above: a postfix base binds tighter than any
         // operator, so dropping these parens would reparse as 'b + ( c.size )'.
-        auto const out = print_src<TestType>("main(){ a = (b + c).size; d = (e + f)[1]; g = (h ? i : j).size; k = (-l)[0]; }");
+        auto const out = print_src("main(){ a = (b + c).size; d = (e + f)[1]; g = (h ? i : j).size; k = (-l)[0]; }", d);
 
         REQUIRE(out == R"(
 main()
@@ -221,7 +224,7 @@ main()
 
     SECTION("calls, pointers and references")
     {
-        auto const out = print_src<TestType>("main(){ n = [[ p ]](1, 2); self thread [[ p ]](); p = ::main; a = &\"loc\"; }");
+        auto const out = print_src("main(){ n = [[ p ]](1, 2); self thread [[ p ]](); p = ::main; a = &\"loc\"; }", d);
 
         REQUIRE(out == R"(
 main()
@@ -236,7 +239,7 @@ main()
 
     SECTION("unary, subscript, field and vector")
     {
-        auto const out = print_src<TestType>("main(){ z = !a; y = -b; w = ~c; b = a[1][2].c; v = (1, 2, 3); e = []; }");
+        auto const out = print_src("main(){ z = !a; y = -b; w = ~c; b = a[1][2].c; v = (1, 2, 3); e = []; }", d);
 
         REQUIRE(out == R"(
 main()
@@ -253,7 +256,7 @@ main()
 
     SECTION("ternary")
     {
-        auto const out = print_src<TestType>("main(){ x = a ? b : c; }");
+        auto const out = print_src("main(){ x = a ? b : c; }", d);
 
         REQUIRE(out == R"(
 main()
@@ -264,18 +267,22 @@ main()
     }
 }
 
-TEMPLATE_TEST_CASE("printer: output reparses to itself", "[printer]", BOTH)
+TEST_CASE("printer: output reparses to itself", "[printer]")
 {
-    auto const src = "main(){ if (a > 3) { for (i = 0; i < 10; i++) self thread foo(i, 1.5); } else switch (a) { case 1: break; } }";
-    auto const once = print_src<TestType>(src);
+    auto const d = GENERATE(dialect::iw5, dialect::t6);
 
-    REQUIRE(print_src<TestType>(once) == once);
+    auto const src = "main(){ if (a > 3) { for (i = 0; i < 10; i++) self thread foo(i, 1.5); } else switch (a) { case 1: break; } }";
+    auto const once = print_src(src, d);
+
+    REQUIRE(print_src(once, d) == once);
 }
 
-TEMPLATE_TEST_CASE("printer: dev blocks", "[printer][feature]", BOTH)
+TEST_CASE("printer: dev blocks", "[printer][feature]")
 {
+    auto const d = GENERATE(dialect::iw5, dialect::t6);
+
     // '/#' and '#/' print flush left, the way the decompiler emits them.
-    auto const out = print_src<TestType>("main(){ x = 1; /# println(\"dev\"); #/ x = 2; }", ctx_dev<TestType>());
+    auto const out = print_src("main(){ x = 1; /# println(\"dev\"); #/ x = 2; }", d);
 
     REQUIRE(out == R"(
 main()
@@ -289,26 +296,12 @@ main()
 )");
 }
 
-TEMPLATE_TEST_CASE("printer: chained #inline headers", "[printer]", BOTH)
+TEST_CASE("printer: chained #inline headers", "[printer]")
 {
+    auto const d = GENERATE(dialect::iw5, dialect::t6);
+
     // #288: the token after '#inline x;' must come from the header, not the outer file.
-    // ponytail: deliberate leak, same reasoning as ctx() in common.hpp.
-    static auto* instance = [] {
-        auto* c = new TestType(fam<TestType>::instance::server);
-        auto const read = [](std::string const& name) {
-            auto const src = std::string_view{ name == "h1.gsh" ? "#inline h2;\nfoo(){ x = 1; }\n" : "#define HELLO \"hello\"\n" };
-            return std::vector<u8>{ src.begin(), src.end() };
-        };
-
-        if constexpr (std::is_same_v<TestType, gsc_ctx>)
-            c->init(fam<TestType>::build::prod, [read](auto const*, std::string const& name) { return std::pair<gsc::buffer, std::vector<u8>>{ {}, read(name) }; });
-        else
-            c->init(fam<TestType>::build::prod, read);
-        return c;
-    }();
-
-    auto const out = print_src<TestType>("#inline h1;\n\nmain()\n{\n    printf(HELLO);\n}\n", instance);
-
+    auto const out = print_src("#inline h1;\n\nmain()\n{\n    printf(HELLO);\n}\n", d, { { "h1.gsh", "#inline h2;\nfoo(){ x = 1; }\n" }, { "h2.gsh", "#define HELLO \"hello\"\n" } });
     REQUIRE(out == R"(
 foo()
 {
@@ -322,11 +315,11 @@ main()
 )");
 }
 
-TEST_CASE("printer: gsc technical statements are contextual keywords", "[printer][gsc]")
+TEST_CASE("printer: Infinity Ward technical statements are contextual keywords", "[printer][feature]")
 {
     // 'assert' and friends are keywords only when they are being called. maps/_spawner.gsc
     // has both spellings in the same file, so they have to coexist.
-    auto const out = print_src<gsc_ctx>("main(){ assert = false; assert(1 == 1); if (assert) assert = true; prof_end = assert; }");
+    auto const out = print_src("main(){ assert = false; assert(1 == 1); if (assert) assert = true; prof_end = assert; }", dialect::iw5);
 
     REQUIRE(out == R"(
 main()
@@ -342,11 +335,11 @@ main()
 )");
 }
 
-TEST_CASE("printer: gsc only syntax", "[printer][gsc]")
+TEST_CASE("printer: Infinity Ward only syntax", "[printer][feature]")
 {
     SECTION("far call and animation")
     {
-        auto const out = print_src<gsc_ctx>("main(){ self.x = self maps\\mp\\_utility::func(1); m = %idle; }");
+        auto const out = print_src("main(){ self.x = self maps\\mp\\_utility::func(1); m = %idle; }", dialect::iw5);
 
         REQUIRE(out == R"(
 main()
@@ -358,11 +351,11 @@ main()
     }
 }
 
-TEST_CASE("printer: arc only syntax", "[printer][arc][feature]")
+TEST_CASE("printer: Treyarch only syntax", "[printer][feature]")
 {
     SECTION("t7 headers, modifiers and operators")
     {
-        auto const out = print_src<arc::t7::context>("#using scripts\\shared\\util_shared;\n#namespace mytest;\n#precache(\"model\", \"foo\");\nfunction private init(a, b) { x = a === b; y = a !== b; self.z = level thread [[ p ]]->func(1); n = a[#\"hash\"]; }");
+        auto const out = print_src("#using scripts\\shared\\util_shared;\n#namespace mytest;\n#precache(\"model\", \"foo\");\nfunction private init(a, b) { x = a === b; y = a !== b; self.z = level thread [[ p ]]->func(1); n = a[#\"hash\"]; }", dialect::t7);
 
         REQUIRE(out == R"(#using scripts\shared\util_shared;
 
@@ -379,47 +372,6 @@ function private init( a, b )
 }
 )");
     }
-}
-
-TEMPLATE_TEST_CASE("printer: assembly", "[printer]", BOTH)
-{
-    using assembly = typename fam<TestType>::assembly;
-    using function = typename fam<TestType>::function;
-    using instruction = typename fam<TestType>::instruction;
-    using opcode = typename fam<TestType>::opcode;
-
-    auto index = usize{ 0 };
-
-    auto make_inst = [&index](opcode op, std::vector<std::string> data)
-    {
-        auto inst = instruction::make();
-        inst->index = index++;
-        inst->opcode = op;
-        inst->data = std::move(data);
-        return inst;
-    };
-
-    auto func = function::make();
-    func->name = "main";
-    func->labels[0] = "loc_1";
-    func->instructions.push_back(make_inst(opcode::OP_GetByte, { "1" }));
-    func->instructions.push_back(make_inst(opcode::OP_GetString, { "a" }));
-    func->instructions.push_back(make_inst(opcode::OP_End, {}));
-
-    auto data = assembly::make();
-    data->functions.push_back(std::move(func));
-
-    // arc exports carry the parameter count and flags, so its header prints both
-    auto const head = std::is_same_v<assembly, arc::assembly> ? "sub:main 0 0" : "sub:main";
-
-    REQUIRE(print_asm<TestType>(*data) == std::format(R"(
-{}
-	loc_1
-		OP_GetByte 1
-		OP_GetString "a"
-		OP_End
-end:main
-)", head));
 }
 
 } // namespace xsk::test

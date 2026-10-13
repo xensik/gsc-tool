@@ -1,0 +1,103 @@
+{
+  "name": "gsc-lsp",
+  "displayName": "GSC Language Support",
+  "description": "Call of Duty game scripts (GSC/CSC) through gsc-lsp: diagnostics, semantic highlighting and completion.",
+  "version": "0.1.0",
+  "publisher": "xensik",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xensik/gsc-tool.git",
+    "directory": "editors/vscode"
+  },
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "gsc",
+        "aliases": [
+          "GSC",
+          "gsc"
+        ],
+        "extensions": [
+          ".gsc",
+          ".csc",
+          ".gsh"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "gsc.restartServer",
+        "title": "GSC: Restart Language Server"
+      }
+    ],
+    "configuration": {
+      "title": "GSC",
+      "properties": {
+        "gsc.serverPath": {
+          "type": "string",
+          "default": "gsc-lsp",
+          "scope": "machine-overridable",
+          "description": "The gsc-lsp executable: a full path, or a name to look up on PATH."
+        },
+        "gsc.game": {
+          "type": "string",
+          "default": "iw5",
+          "enum": [
+            "iw5",
+            "iw6",
+            "iw7",
+            "iw8",
+            "iw9",
+            "s1",
+            "s2",
+            "s4",
+            "h1",
+            "h2",
+            "t6",
+            "t7"
+          ],
+          "description": "The game the scripts are written for. It decides the syntax and the builtin functions."
+        },
+        "gsc.system": {
+          "type": "string",
+          "default": "pc",
+          "enum": [
+            "pc",
+            "pc32",
+            "pc64",
+            "ps3",
+            "ps4",
+            "ps5",
+            "xb2",
+            "xb3",
+            "xb4",
+            "wiiu"
+          ],
+          "description": "The system the scripts are written for. The older consoles have builtin tables of their own."
+        },
+        "gsc.workdir": {
+          "type": "string",
+          "default": "",
+          "description": "Where included scripts and headers are looked up, absolute or relative to the workspace. Empty for the workspace itself. Whatever it is, the directories above a script are searched too."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[gsc]": {
+        "editor.semanticHighlighting.enabled": true
+      }
+    }
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  }
+}

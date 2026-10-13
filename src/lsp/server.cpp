@@ -1,0 +1,367 @@
+// Copyright 2026 xensik. All rights reserved.
+//
+// Use of this source code is governed by a GNU GPLv3 license
+// that can be found in the LICENSE file.
+
+#include "xsk/stdinc.hpp"
+#include "xsk/gsc/lang/checker.hpp"
+#include "xsk/gsc/lang/parser.hpp"
+#include "xsk/lsp/complete.hpp"
+#include "xsk/lsp/highlight.hpp"
+#include "xsk/lsp/server.hpp"
+#include "xsk/lsp/text.hpp"
+#include "xsk/lsp/unit.hpp"
+#include "xsk/lsp/uri.hpp"
+#include "xsk/version.hpp"
+
+namespace xsk::lsp
+{
+
+namespace
+{
+
+using json = utils::json;
+
+// the error codes of the protocol this server gives
+constexpr auto method_not_found = -32601;
+constexpr auto internal_error = -32603;
+
+auto respond(json const& id, json result) -> json
+{
+    return json::object{ { "jsonrpc", "2.0" }, { "id", id }, { "result", std::move(result) } };
+}
+
+auto fail(json const& id, i32 code, std::string_view message) -> json
+{
+    return json::object{ { "jsonrpc", "2.0" }, { "id", id }, { "error", json::object{ { "code", code }, { "message", message } } } };
+}
+
+auto notify(std::string_view method, json params) -> json
+{
+    return json::object{ { "jsonrpc", "2.0" }, { "method", method }, { "params", std::move(params) } };
+}
+
+// 'pc' means whatever the game originally shipped as, and the consoles after the
+// seventh generation run the pc64 bytecode
+auto resolve_system(std::string_view game, std::string_view system) -> std::string
+{
+    if (system == "ps4" || system == "ps5" || system == "xb3" || system == "xb4")
+        return "pc64";
+
+    if (system == "pc")
+        return (game == "iw5" || game == "t6") ? "pc32" : "pc64";
+
+    return std::string{ system };
+}
+
+// a place in a document the way the protocol counts it
+auto position(document const& doc, gsc::position const& at) -> json
+{
+    auto const line = static_cast<usize>(std::max(at.line, 1) - 1);
+    auto const text = doc.line(line);
+    auto const column = std::min(static_cast<usize>(std::max(at.column, 1) - 1), text.size());
+
+    return json::object{ { "line", line }, { "character", utf16_length(text.substr(0, column)) } };
+}
+
+auto range(document const& doc, gsc::location const& loc) -> json
+{
+    return json::object{ { "start", position(doc, loc.begin) }, { "end", position(doc, loc.end) } };
+}
+
+} // namespace
+
+auto server::handle(json const& msg) -> std::vector<json>
+{
+    auto out = std::vector<json>{};
+    auto const method = msg["method"].str();
+    auto const& id = msg["id"];
+    auto const& params = msg["params"];
+    auto const request = !id.is_null();
+
+    // an answer to something the server asked: it asks nothing that needs one
+    if (method.empty())
+        return out;
+
+    try
+    {
+        if (method == "initialize")
+        {
+            out.push_back(respond(id, initialize(params)));
+
+            if (lang_ == nullptr)
+                out.push_back(notify("window/showMessage", json::object{ { "type", 1 }, { "message", std::format("gsc-lsp: no language support for game '{}'", cfg_.game) } }));
+        }
+        else if (method == "shutdown")
+        {
+            shutdown_ = true;
+            out.push_back(respond(id, nullptr));
+        }
+        else if (method == "exit")
+        {
+            exited_ = true;
+        }
+        else if (method == "textDocument/didOpen")
+        {
+            open(params, out);
+        }
+        else if (method == "textDocument/didChange")
+        {
+            change(params, out);
+        }
+        else if (method == "textDocument/didClose")
+        {
+            close(params, out);
+        }
+        else if (method == "textDocument/didSave")
+        {
+            // a script that includes the one just saved reads differently now
+            refresh(out);
+        }
+        else if (method == "workspace/didChangeConfiguration")
+        {
+            configure(params["settings"]["gsc"]);
+            refresh(out);
+        }
+        else if (method == "textDocument/completion")
+        {
+            out.push_back(respond(id, completion(params)));
+        }
+        else if (method == "textDocument/semanticTokens/full")
+        {
+            out.push_back(respond(id, tokens(params)));
+        }
+        else if (request)
+        {
+            out.push_back(fail(id, method_not_found, std::format("method '{}' is not implemented", method)));
+        }
+    }
+    catch (std::exception const& e)
+    {
+        // one request going wrong is no reason to stop answering the rest
+        if (request)
+            out.push_back(fail(id, internal_error, e.what()));
+    }
+
+    return out;
+}
+
+auto server::initialize(json const& params) -> json
+{
+    if (auto const& folder = params["workspaceFolders"][0]["uri"]; folder.is_string())
+        root_ = uri_to_path(folder.str());
+    else if (auto const& uri = params["rootUri"]; uri.is_string())
+        root_ = uri_to_path(uri.str());
+    else
+        root_ = params["rootPath"].str();
+
+    repaint_ = params["capabilities"]["workspace"]["semanticTokens"]["refreshSupport"].flag();
+    configure(params["initializationOptions"]);
+
+    auto types = json::array{};
+    auto modifiers = json::array{};
+
+    for (auto const name : token_types)
+        types.emplace_back(name);
+
+    for (auto const name : token_modifiers)
+        modifiers.emplace_back(name);
+
+    return json::object{
+        { "capabilities", json::object{
+                              // 1: the whole text comes with every change
+                              { "textDocumentSync", json::object{ { "openClose", true }, { "change", 1 }, { "save", true } } },
+                              { "completionProvider", json::object{ { "triggerCharacters", json::array{ ":" } } } },
+                              { "semanticTokensProvider", json::object{ { "legend", json::object{ { "tokenTypes", std::move(types) }, { "tokenModifiers", std::move(modifiers) } } }, { "full", true } } },
+                          } },
+        { "serverInfo", json::object{ { "name", "gsc-lsp" }, { "version", XSK_VERSION_STR } } },
+    };
+}
+
+// what is not said keeps the value it has
+auto server::configure(json const& options) -> void
+{
+    cfg_.game = options["game"].str(cfg_.game);
+    cfg_.system = options["system"].str(cfg_.system);
+
+    auto const workdir = options["workdir"].str();
+
+    // a relative one is counted from the workspace
+    if (workdir.empty())
+        cfg_.workdir = root_;
+    else if (std::filesystem::path{ workdir }.is_absolute() || root_.empty())
+        cfg_.workdir = workdir;
+    else
+        cfg_.workdir = (std::filesystem::path{ root_ } / workdir).lexically_normal().generic_string();
+
+    lang_ = gsc::dialect::find(cfg_.game);
+    natives_ = lang_ != nullptr ? gsc::builtins::load(lang_->game, resolve_system(cfg_.game, cfg_.system)) : std::nullopt;
+}
+
+auto server::open(json const& params, std::vector<json>& out) -> void
+{
+    auto const& item = params["textDocument"];
+    auto const uri = item["uri"].str();
+    auto& doc = docs_[uri];
+
+    doc.uri = uri;
+    doc.path = std::filesystem::path{ uri_to_path(uri) }.lexically_normal().generic_string();
+    doc.text = item["text"].str();
+    doc.version = item["version"].num();
+
+    analyze(doc);
+    out.push_back(report(doc));
+}
+
+auto server::change(json const& params, std::vector<json>& out) -> void
+{
+    auto* doc = find(params);
+
+    if (doc == nullptr)
+        return;
+
+    // the text comes whole, so only the last change counts
+    if (auto const& changes = params["contentChanges"].items(); !changes.empty())
+        doc->text = changes.back()["text"].str();
+
+    doc->version = params["textDocument"]["version"].num(doc->version);
+
+    analyze(*doc);
+    out.push_back(report(*doc));
+}
+
+auto server::close(json const& params, std::vector<json>& out) -> void
+{
+    auto const uri = params["textDocument"]["uri"].str();
+
+    if (docs_.erase(uri) != 0)
+        out.push_back(notify("textDocument/publishDiagnostics", json::object{ { "uri", uri }, { "diagnostics", json::array{} } }));
+}
+
+auto server::refresh(std::vector<json>& out) -> void
+{
+    for (auto& [uri, doc] : docs_)
+    {
+        analyze(doc);
+        out.push_back(report(doc));
+    }
+
+    // what a document is colored by can have changed with no edit to it
+    if (repaint_ && !docs_.empty())
+        out.push_back(json::object{ { "jsonrpc", "2.0" }, { "id", "gsc-lsp/repaint" }, { "method", "workspace/semanticTokens/refresh" } });
+}
+
+// Reads a document again: parses it, checks it when it parsed, and keeps what the
+// editor will ask about until the next edit.
+auto server::analyze(document& doc) -> void
+{
+    doc.lines = line_starts(doc.text);
+    doc.info = analysis{};
+
+    if (lang_ == nullptr)
+        return;
+
+    auto world = unit{ cfg_, *lang_, doc, docs_ };
+    auto diag = gsc::diagnostics{};
+    auto reader = gsc::parser{ &world.env, &diag, world.file };
+    auto const prog = reader.parse();
+
+    doc.info.functions = world.scripts.add(doc.path, *prog, diag.errors).functions;
+
+    for (auto const& inc : prog->includes)
+        doc.info.includes.push_back(inc->path->value);
+
+    for (auto const& [name, macro] : reader.ppr().macros())
+    {
+        // the ones a script defines, not the ones every script is given
+        if (macro.pos.file != 0)
+            doc.info.macros.push_back(name);
+    }
+
+    std::ranges::sort(doc.info.macros);
+
+    for (auto const& skipped : reader.ppr().inactive())
+    {
+        if (skipped.file == world.file)
+            doc.info.inactive.push_back(skipped);
+    }
+
+    // a tree with holes in it would only add reports about what is missing
+    if (diag.errors == 0)
+        gsc::checker{ &world.env, &diag, &world.scripts, natives_.has_value() ? &*natives_ : nullptr, true }.check(*prog);
+
+    for (auto& entry : diag.list)
+    {
+        if (entry.loc.file == world.file)
+        {
+            doc.info.reports.push_back(std::move(entry));
+        }
+        else if (entry.expanded_from.file == world.file)
+        {
+            // what came out of a macro of a header is shown where the macro was used
+            entry.loc = entry.expanded_from;
+            doc.info.reports.push_back(std::move(entry));
+        }
+        else
+        {
+            // and what is wrong inside a header is shown at the top, with its own place
+            entry.message = std::format("{}: {}", world.files.describe(entry.loc), entry.message);
+            entry.loc = gsc::location{};
+            doc.info.reports.push_back(std::move(entry));
+        }
+    }
+}
+
+auto server::report(document const& doc) const -> json
+{
+    auto list = json::array{};
+
+    for (auto const& entry : doc.info.reports)
+    {
+        list.push_back(json::object{
+            { "range", range(doc, entry.loc) },
+            { "severity", entry.severity == gsc::diagnostic::level::error ? 1 : 2 },
+            { "source", "gsc" },
+            { "message", entry.message },
+        });
+    }
+
+    return notify("textDocument/publishDiagnostics", json::object{ { "uri", doc.uri }, { "version", doc.version }, { "diagnostics", std::move(list) } });
+}
+
+auto server::completion(json const& params) -> json
+{
+    auto const* doc = find(params);
+
+    if (doc == nullptr || lang_ == nullptr)
+        return json::array{};
+
+    auto const line = static_cast<usize>(params["position"]["line"].num());
+    auto const column = utf8_offset(doc->line(line), static_cast<u32>(params["position"]["character"].num()));
+    auto world = unit{ cfg_, *lang_, *doc, docs_ };
+
+    return json::object{ { "isIncomplete", false }, { "items", complete(*doc, world, natives_.has_value() ? &*natives_ : nullptr, line, column) } };
+}
+
+auto server::tokens(json const& params) -> json
+{
+    auto const* doc = find(params);
+    auto data = json::array{};
+
+    if (doc != nullptr && lang_ != nullptr)
+    {
+        for (auto const value : highlight(*doc, lang_->syntax, natives_.has_value() ? &*natives_ : nullptr))
+            data.emplace_back(value);
+    }
+
+    return json::object{ { "data", std::move(data) } };
+}
+
+auto server::find(json const& params) -> document*
+{
+    auto const itr = docs_.find(params["textDocument"]["uri"].str());
+
+    return itr != docs_.end() ? &itr->second : nullptr;
+}
+
+} // namespace xsk::lsp

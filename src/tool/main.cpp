@@ -4,33 +4,25 @@
 // that can be found in the LICENSE file.
 
 #include "xsk/stdinc.hpp"
-#include "xsk/utils/zlib.hpp"
 #include "xsk/utils/file.hpp"
 #include "xsk/utils/string.hpp"
-#include "xsk/gsc/engine/iw5_pc.hpp"
-#include "xsk/gsc/engine/iw5_ps.hpp"
-#include "xsk/gsc/engine/iw5_xb.hpp"
-#include "xsk/gsc/engine/iw6_pc.hpp"
-#include "xsk/gsc/engine/iw6_ps.hpp"
-#include "xsk/gsc/engine/iw6_xb.hpp"
-#include "xsk/gsc/engine/iw7.hpp"
-#include "xsk/gsc/engine/iw8.hpp"
-#include "xsk/gsc/engine/iw9.hpp"
-#include "xsk/gsc/engine/s1_pc.hpp"
-#include "xsk/gsc/engine/s1_ps.hpp"
-#include "xsk/gsc/engine/s1_xb.hpp"
-#include "xsk/gsc/engine/s2.hpp"
-#include "xsk/gsc/engine/s4.hpp"
-#include "xsk/gsc/engine/h1.hpp"
-#include "xsk/gsc/engine/h2.hpp"
-#include "xsk/arc/engine/t6_pc.hpp"
-#include "xsk/arc/engine/t6_ps3.hpp"
-#include "xsk/arc/engine/t6_xb2.hpp"
-#include "xsk/arc/engine/t6_wiiu.hpp"
-#include "xsk/arc/engine/t7.hpp"
-#include "xsk/arc/engine/t8.hpp"
-#include "xsk/arc/engine/t9.hpp"
-#include "xsk/arc/engine/jup.hpp"
+#include "xsk/gsc/container/gscbin.hpp"
+#include "xsk/gsc/ir/devmap.hpp"
+#include "xsk/gsc/ir/text.hpp"
+#include "xsk/gsc/isa/arc/assembler.hpp"
+#include "xsk/gsc/isa/arc/compiler.hpp"
+#include "xsk/gsc/isa/arc/decompiler.hpp"
+#include "xsk/gsc/isa/arc/disassembler.hpp"
+#include "xsk/gsc/isa/arc/layout.hpp"
+#include "xsk/gsc/isa/iw/assembler.hpp"
+#include "xsk/gsc/isa/iw/compiler.hpp"
+#include "xsk/gsc/isa/iw/decompiler.hpp"
+#include "xsk/gsc/isa/iw/disassembler.hpp"
+#include "xsk/gsc/isa/iw/layout.hpp"
+#include "xsk/gsc/lang/checker.hpp"
+#include "xsk/gsc/lang/dialect.hpp"
+#include "xsk/gsc/lang/parser.hpp"
+#include "xsk/gsc/lang/printer.hpp"
 #include "xsk/version.hpp"
 #include "cxxopts.hpp"
 
@@ -39,18 +31,110 @@ namespace fs = std::filesystem;
 namespace xsk
 {
 
-enum class result : i32 { success = 0, failure = 1 };
-enum class fenc { _, source, assembly, binary, src_bin };
-enum class mode { _, assemble, disassemble, compile, decompile, parse, rename };
-enum class game { _, iw5, iw6, iw7, iw8, iw9, s1, s2, s4, h1, h2, t6, t7, t8, t9, jup };
-enum class mach { _, pc, pc32, pc64, ps3, ps4, ps5, xb2, xb3, xb4, wiiu };
-enum class inst { _, server, client };
-
-auto dry_run = false;
-auto workdir = fs::current_path();
-
-std::unordered_map<std::string_view, fenc> const gsc_exts =
+enum class result : i32
 {
+    success = 0,
+    failure = 1
+};
+
+enum class fenc
+{
+    _,
+    source,
+    assembly,
+    binary,
+    src_bin
+};
+
+enum class mode
+{
+    _,
+    assemble,
+    disassemble,
+    compile,
+    decompile,
+    parse,
+    check,
+    rename
+};
+
+enum class game
+{
+    _,
+    iw5,
+    iw6,
+    iw7,
+    iw8,
+    iw9,
+    s1,
+    s2,
+    s4,
+    h1,
+    h2,
+    t6,
+    t7,
+    t8,
+    t9,
+    jup
+};
+
+enum class mach
+{
+    _,
+    pc,
+    pc32,
+    pc64,
+    ps3,
+    ps4,
+    ps5,
+    xb2,
+    xb3,
+    xb4,
+    wiiu
+};
+
+enum class inst
+{
+    _,
+    server,
+    client
+};
+
+// what the command line asks for besides the mode, the game and the path
+struct options
+{
+    fs::path workdir;
+    std::string system;
+    bool client{ false };
+    bool dev{ false };
+    bool dry_run{ false };
+    bool zonetool{ false };
+    bool t6fixup{ false };
+};
+
+template <typename T>
+using table_entry = std::pair<std::string_view, T>;
+
+// The tables are arrays searched in order: they are a handful of rows, and unlike a
+// map they need no constructor before main nor a destructor after it.
+template <typename T, usize N>
+auto lookup(std::array<table_entry<T>, N> const& table, std::string_view name) -> std::optional<T>
+{
+    auto const it = std::ranges::find(table, name, &table_entry<T>::first);
+
+    return it != table.end() ? std::optional{ it->second } : std::nullopt;
+}
+
+// the name a value goes by on the command line
+template <typename T, usize N>
+auto name_of(std::array<table_entry<T>, N> const& table, T value) -> std::string_view
+{
+    auto const it = std::ranges::find(table, value, &table_entry<T>::second);
+
+    return it != table.end() ? it->first : std::string_view{};
+}
+
+constexpr auto gsc_exts = std::to_array<table_entry<fenc>>({
     { ".gsc", fenc::source },
     { ".csc", fenc::source },
     { ".cgsc", fenc::binary },
@@ -59,30 +143,28 @@ std::unordered_map<std::string_view, fenc> const gsc_exts =
     { ".cscbin", fenc::binary },
     { ".gscasm", fenc::assembly },
     { ".cscasm", fenc::assembly },
-};
+});
 
-std::unordered_map<std::string_view, fenc> const arc_exts =
-{
+constexpr auto arc_exts = std::to_array<table_entry<fenc>>({
     { ".gsc", fenc::src_bin },
     { ".csc", fenc::src_bin },
     { ".gscc", fenc::binary },
     { ".cscc", fenc::binary },
     { ".gscasm", fenc::assembly },
     { ".cscasm", fenc::assembly },
-};
+});
 
-std::unordered_map<std::string_view, mode> const modes =
-{
+constexpr auto modes = std::to_array<table_entry<mode>>({
     { "asm", mode::assemble },
     { "disasm", mode::disassemble },
     { "comp", mode::compile },
     { "decomp", mode::decompile },
     { "parse", mode::parse },
+    { "check", mode::check },
     { "rename", mode::rename },
-};
+});
 
-std::unordered_map<std::string_view, game> const games =
-{
+constexpr auto games = std::to_array<table_entry<game>>({
     { "iw5", game::iw5 },
     { "iw6", game::iw6 },
     { "iw7", game::iw7 },
@@ -98,727 +180,470 @@ std::unordered_map<std::string_view, game> const games =
     { "t8", game::t8 },
     { "t9", game::t9 },
     { "jup", game::jup },
-};
+});
 
-std::map<game, std::string_view> const games_rev =
-{
-    { game::iw5, "iw5" },
-    { game::iw6, "iw6" },
-    { game::iw7, "iw7" },
-    { game::iw8, "iw8" },
-    { game::iw9, "iw9" },
-    { game::s1, "s1" },
-    { game::s2, "s2" },
-    { game::s4, "s4" },
-    { game::h1, "h1" },
-    { game::h2, "h2" },
-    { game::t6, "t6" },
-    { game::t7, "t7" },
-    { game::t8, "t8" },
-    { game::t9, "t9" },
-    { game::jup, "jup" },
-};
-
-std::unordered_map<std::string_view, mach> const machs =
-{
-    { "pc",   mach::pc   },
+constexpr auto machs = std::to_array<table_entry<mach>>({
+    { "pc", mach::pc },
     { "pc32", mach::pc32 },
     { "pc64", mach::pc64 },
-    { "ps3",  mach::ps3  },
-    { "ps4",  mach::ps4  },
-    { "ps5",  mach::ps5  },
-    { "xb2",  mach::xb2  },
-    { "xb3",  mach::xb3  },
-    { "xb4",  mach::xb4  },
+    { "ps3", mach::ps3 },
+    { "ps4", mach::ps4 },
+    { "ps5", mach::ps5 },
+    { "xb2", mach::xb2 },
+    { "xb3", mach::xb3 },
+    { "xb4", mach::xb4 },
     { "wiiu", mach::wiiu },
-};
+});
 
-std::unordered_map<std::string_view, inst> const insts =
-{
+constexpr auto insts = std::to_array<table_entry<inst>>({
     { "server", inst::server },
     { "client", inst::client },
-};
+});
 
 auto operator|=(result& lhs, result rhs) -> void
 {
     lhs = static_cast<result>(static_cast<i32>(lhs) | static_cast<i32>(rhs));
 }
 
-auto overwrite_prompt(std::string const& file) -> bool
+// Headers and includes are looked up below the working directory. Nothing when
+// there is no such file.
+auto read_text(fs::path const& workdir, std::string const& name) -> std::optional<std::string>
 {
-    auto overwrite = true;
-
-    if (utils::file::exists(file))
-    {
-        do
-        {
-            std::cout << "File \"" << file << "\" already exists, overwrite? [Y/n]: ";
-            auto result = std::getchar();
-
-            if (result == '\n' || result == 'Y' || result == 'y')
-            {
-                break;
-            }
-            else if (result == 'N' || result == 'n')
-            {
-                overwrite = false;
-                break;
-            }
-        } while (true);
-    }
-
-    return overwrite;
-}
-
-namespace gsc
-{
-
-std::map<game, std::map<mach, std::unique_ptr<context>>> contexts;
-std::map<mode, std::function<result(game game, mach mach, fs::path file, fs::path rel)>> funcs;
-bool zonetool = false;
-
-auto assemble_file(game game, mach mach, const fs::path& file, fs::path rel) -> result
-{
-    try
-    {
-        rel = fs::path{ games_rev.at(game) } / rel / file.filename().replace_extension((zonetool ? ".cgsc" : ".gscbin"));
-
-        auto data = utils::file::read(file);
-        auto outasm = contexts[game][mach]->parser().parse_assembly(data);
-        auto outbin = contexts[game][mach]->assembler().assemble(*outasm);
-
-        if (true /*overwrite_prompt(file + (zonetool ? ".cgsc" : ".gscbin"))*/)
-        {
-            if (zonetool)
-            {
-                auto path = fs::path{ "assembled" } / rel;
-
-                if (!dry_run)
-                {
-                    utils::file::save(path, std::get<0>(outbin).data, std::get<0>(outbin).size);
-                    utils::file::save(path.replace_extension(".cgsc.stack"), std::get<1>(outbin).data, std::get<1>(outbin).size);
-                }
-
-                std::cout << std::format("assembled {}\n", rel.generic_string());
-            }
-            else
-            {
-                asset script;
-                script.name = "GSC"s;
-
-                script.bytecode.resize(std::get<0>(outbin).size);
-                std::memcpy(script.bytecode.data(), std::get<0>(outbin).data, script.bytecode.size());
-
-                script.buffer.resize(std::get<1>(outbin).size);
-                std::memcpy(script.buffer.data(), std::get<1>(outbin).data, script.buffer.size());
-                script.buffer = utils::zlib::compress(script.buffer);
-
-                script.length = static_cast<u32>(std::get<1>(outbin).size);
-                script.compressed_length = static_cast<u32>(script.buffer.size());
-                script.bytecode_length = static_cast<u32>(script.bytecode.size());
-
-                auto result = script.serialize();
-
-                if (!dry_run)
-                    utils::file::save(fs::path{ "assembled" } / rel, result);
-
-                std::cout << std::format("assembled {}\n", rel.generic_string());
-            }
-        }
-
-        return result::success;
-    }
-    catch (std::exception const& e)
-    {
-        std::cerr << std::format("{} at {}\n", e.what(), file.generic_string());
-        return result::failure;
-    }
-}
-
-auto disassemble_file(game game, mach mach, const fs::path& file, fs::path rel) -> result
-{
-    try
-    {
-        auto script = std::vector<std::uint8_t>{};
-        auto stack = std::vector<std::uint8_t>{};
-
-        if (zonetool)
-        {
-            if (file.extension() != ".cgsc")
-                throw std::runtime_error("expected .cgsc file");
-
-            auto fbuf = file;
-            rel = fs::path{ games_rev.at(game) } / rel / file.filename().replace_extension(".gsc");
-
-            script = utils::file::read(file);
-            stack = utils::file::read(fbuf.replace_extension(".cgsc.stack"));
-        }
-        else
-        {
-            rel = fs::path{ games_rev.at(game) } / rel / file.filename().replace_extension(file.extension() == ".gscbin" ? ".gscasm" : ".cscasm");
-
-            auto data = utils::file::read(file);
-
-            asset asset;
-            asset.deserialize(data);
-
-            script = std::move(asset.bytecode);
-            stack = utils::zlib::decompress(asset.buffer, asset.length);
-        }
-
-        auto outasm = contexts[game][mach]->disassembler().disassemble(script, stack);
-        auto outsrc = contexts[game][mach]->printer().print(*outasm);
-
-        if (!dry_run)
-            utils::file::save(fs::path{ "disassembled" } / rel, outsrc);
-
-        std::cout << std::format("disassembled {}\n", rel.generic_string());
-        return result::success;
-    }
-    catch (std::exception const& e)
-    {
-        std::cerr << std::format("{} at {}\n", e.what(), file.generic_string());
-        return result::failure;
-    }
-}
-
-auto compile_file(game game, mach mach, const fs::path& file, fs::path rel) -> result
-{
-    try
-    {
-        rel = fs::path{ games_rev.at(game) } / rel / file.filename().replace_extension((zonetool ? ".cgsc" : ".gscbin"));
-
-        auto data = utils::file::read(file);
-        auto outasm = contexts[game][mach]->compiler().compile(file.string(), data);
-        auto outbin = contexts[game][mach]->assembler().assemble(*outasm);
-
-        if (true /*overwrite_prompt(file + (zonetool ? ".cgsc" : ".gscbin"))*/)
-        {
-            if (zonetool)
-            {
-                auto path = fs::path{ "compiled" } / rel;
-
-                if (!dry_run)
-                {
-                    utils::file::save(path, std::get<0>(outbin).data, std::get<0>(outbin).size);
-                    utils::file::save(path.replace_extension(".cgsc.stack"), std::get<1>(outbin).data, std::get<1>(outbin).size);
-                }
-
-                std::cout << std::format("compiled {}\n", rel.generic_string());
-            }
-            else
-            {
-                asset script;
-                script.name = "GSC"s;
-
-                script.bytecode.resize(std::get<0>(outbin).size);
-                std::memcpy(script.bytecode.data(), std::get<0>(outbin).data, script.bytecode.size());
-
-                script.buffer.resize(std::get<1>(outbin).size);
-                std::memcpy(script.buffer.data(), std::get<1>(outbin).data, script.buffer.size());
-                script.buffer = utils::zlib::compress(script.buffer);
-
-                script.length = static_cast<std::uint32_t>(std::get<1>(outbin).size);
-                script.compressed_length = static_cast<std::uint32_t>(script.buffer.size());
-                script.bytecode_length = static_cast<std::uint32_t>(script.bytecode.size());
-
-                auto result = script.serialize();
-
-                if (!dry_run)
-                    utils::file::save(fs::path{ "compiled" } / rel, result);
-
-                std::cout << std::format("compiled {}\n", rel.generic_string());
-
-                if ((contexts[game][mach]->build() & build::dev_maps) != build::prod)
-                {
-                    if (!dry_run)
-                        utils::file::save(fs::path{ "compiled" } / fs::path{ "developer_maps" } / rel.replace_extension(".gscmap"), std::get<2>(outbin).data, std::get<2>(outbin).size);
-
-                    std::cout << std::format("saved developer map {}\n", rel.generic_string());
-                }
-            }
-        }
-
-        return result::success;
-    }
-    catch (std::exception const& e)
-    {
-        std::cerr << std::format("{} at {}\n", e.what(), file.generic_string());
-        return result::failure;
-    }
-}
-
-auto decompile_file(game game, mach mach, const fs::path& file, fs::path rel) -> result
-{
-    try
-    {
-        auto script = std::vector<std::uint8_t>{};
-        auto stack = std::vector<std::uint8_t>{};
-
-        if (zonetool)
-        {
-            if (file.extension() != ".cgsc")
-                throw std::runtime_error("expected .cgsc file");
-
-            auto fbuf = file;
-            rel = fs::path{ games_rev.at(game) } / rel / file.filename().replace_extension(".gsc");
-
-            script = utils::file::read(file);
-            stack = utils::file::read(fbuf.replace_extension(".cgsc.stack"));
-        }
-        else
-        {
-            rel = fs::path{ games_rev.at(game) } / rel / file.filename().replace_extension((file.extension() == ".gscbin" ? ".gsc" : ".csc"));
-
-            auto data = utils::file::read(file);
-
-            asset asset;
-            asset.deserialize(data);
-
-            script = std::move(asset.bytecode);
-            stack = utils::zlib::decompress(asset.buffer, asset.length);
-        }
-
-        auto outasm = contexts[game][mach]->disassembler().disassemble(script, stack);
-        auto outast = contexts[game][mach]->decompiler().decompile(*outasm);
-        auto outsrc = contexts[game][mach]->printer().print(*outast);
-
-        if (!dry_run)
-            utils::file::save(fs::path{ "decompiled" } / rel, outsrc);
-
-        std::cout << std::format("decompiled {}\n", rel.generic_string());
-        return result::success;
-    }
-    catch (std::exception const& e)
-    {
-        std::cerr << std::format("{} at {}\n", e.what(), file.generic_string());
-        return result::failure;
-    }
-}
-
-auto parse_file(game game, mach mach, const fs::path& file, fs::path rel) -> result
-{
-    try
-    {
-        rel = fs::path{ games_rev.at(game) } / rel / file.filename();
-
-        auto data = utils::file::read(file);
-
-        auto prog = contexts[game][mach]->parser().parse_source(file.string(), data);
-
-        if (!dry_run)
-            utils::file::save(fs::path{ "parsed" } / rel, contexts[game][mach]->printer().print(*prog));
-
-        std::cout << std::format("parsed {}\n", rel.generic_string());
-        return result::success;
-    }
-    catch (std::exception const& e)
-    {
-        std::cerr << std::format("{} at {}\n", e.what(), file.generic_string());
-        return result::failure;
-    }
-}
-
-auto rename_file(game game, mach mach, fs::path file, fs::path rel) -> result
-{
-    try
-    {
-        if (file.extension() != ".cgsc" && file.extension() != ".gsc" && file.extension() != ".csc" && file.extension() != ".gscbin" && file.extension() != ".cscbin")
-            return result::success;
-
-        auto ext = file.extension();
-        auto zt = file.extension() == ".cgsc";
-
-        if (game == game::iw9)
-        {
-            return result::success;
-        }
-        else
-        {
-            auto name = file.filename().replace_extension().string();
-
-            if (utils::string::is_number(name))
-            {
-                name = contexts[game][mach]->token_name(std::stoul(name));
-            }
-            else if (utils::string::is_hex_number(name))
-            {
-                name = contexts[game][mach]->token_name(std::stoul(name, nullptr, 16));
-            }
-
-            if (!name.starts_with("_id_"))
-            {
-                rel = fs::path{ games_rev.at(game) } / rel / name;
-                rel.replace_extension(ext);
-            }
-            else
-            {
-                rel = fs::path{ games_rev.at(game) } / rel / file.filename();
-            }
-        }
-
-        auto data = utils::file::read(file);
-
-        if (!dry_run)
-            utils::file::save(fs::path{ "renamed" } / rel, data);
-
-        std::cout << std::format("renamed {} -> {}\n", file.filename().generic_string(), rel.generic_string());
-
-        if (zt)
-        {
-            auto stack = utils::file::read(file.replace_extension(".cgsc.stack"));
-
-            if (!dry_run)
-                utils::file::save(fs::path{ "renamed" } / rel.replace_extension(".cgsc.stack"), stack);
-
-            std::cout << std::format("renamed {} -> {}\n", file.filename().generic_string(), rel.generic_string());
-        }
-
-        return result::success;
-    }
-    catch (std::exception const& e)
-    {
-        std::cerr << std::format("{} at {}\n", e.what(), file.generic_string());
-        return result::failure;
-    }
-}
-
-std::unordered_map<std::string, std::vector<std::uint8_t>> files;
-
-auto fs_read(context const* ctx, std::string const& name) -> std::pair<buffer, std::vector<u8>>
-{
-    auto path = workdir / fs::path{ name };
-
-    const auto* bin_ext = ".gscbin";
-    const auto* gsc_ext = ".gsc";
-    const auto* gsh_ext = ".gsh";
-
-    if (ctx->instance() == gsc::instance::client)
-    {
-        bin_ext = ".cscbin";
-        gsc_ext = ".csc";
-    }
+    auto const path = workdir / fs::path{ name };
 
     if (!utils::file::exists(path))
+        return std::nullopt;
+
+    auto const data = utils::file::read(path);
+
+    return std::string{ data.begin(), data.end() };
+}
+
+// What the front end keeps for a whole run: the texts it has read, the functions of
+// the scripts that were included, and the names the engine implements.
+// ponytail: every text read stays in the table until the run ends. Drop a script's
+// text once it is done with if a directory ever gets too big for that.
+struct frontend
+{
+    gsc::dialect const* lang;
+    gsc::sources files;
+    gsc::source_env env;
+    gsc::index scripts;
+    std::optional<gsc::builtins> natives;
+
+    // 'compiled' lists the functions of a script there is no source for
+    frontend(options const& opts, gsc::dialect const& lang, gsc::index::provider compiled = nullptr) : lang{ &lang }, files{ [workdir = opts.workdir](std::string const& name) { return read_text(workdir, name); } }, env{ .syntax = lang.syntax, .engine = std::string{ lang.engine }, .files = &files }, scripts{ &env, opts.client ? ".csc" : ".gsc", std::move(compiled) }, natives{ gsc::builtins::load(lang.game, opts.system) }
     {
-        auto const name_noext = path.replace_extension("").string();
-
-        auto id = ctx->token_id(name_noext);
-        if (id > 0)
-        {
-            path = fs::path{ std::to_string(id) + bin_ext };
-        }
-
-        if (!utils::file::exists(path))
-        {
-            path = fs::path{ name_noext + bin_ext };
-        }
     }
 
-    auto data = utils::file::read(path);
+    // env points at files, and the index at env
+    frontend(frontend const&) = delete;
+    auto operator=(frontend const&) -> frontend& = delete;
+};
 
-    if (path.extension().string() == bin_ext || (path.extension().string() != gsh_ext && path.extension().string() != gsc_ext))
+// One line per diagnostic on stderr, 'path:line:column: error: message', with the
+// place a macro was used on a line of its own when the error came out of one.
+auto print_diagnostics(gsc::sources const& files, gsc::diagnostics const& diag) -> void
+{
+    for (auto const& entry : diag.list)
     {
-        asset s;
-        s.deserialize(data);
-        auto stk = utils::zlib::decompress(s.buffer, s.length);
-        auto res = files.insert({ path.filename().string(), std::move(s.bytecode) });
+        auto const* level = entry.severity == gsc::diagnostic::level::error ? "error" : "warning";
 
-        if (res.second)
-        {
-            return { { res.first->second.data(), res.first->second.size() }, stk };
-        }
+        std::cerr << std::format("{}: {}: {}\n", files.describe(entry.loc), level, entry.message);
+
+        if (entry.expanded_from.file != 0)
+            std::cerr << std::format("{}: note: in the expansion of the macro used here\n", files.describe(entry.expanded_from));
+    }
+}
+
+// Reads a source file into the table. 0 for a file that is compiled already, which
+// a Treyarch directory mixes in under the same extension.
+auto read_source(frontend& fe, fs::path const& file) -> u32
+{
+    auto const data = utils::file::read(file);
+
+    if (data.size() >= 4 && !std::memcmp(data.data(), "\x80GSC", 4))
+    {
+        std::cerr << std::format("{} at {}\n", "already compiled", file.generic_string());
+        return 0;
+    }
+
+    return fe.files.add(file.string(), std::string{ data.begin(), data.end() });
+}
+
+auto parse_file(options const& opts, frontend& fe, fs::path const& file, fs::path rel) -> result
+{
+    rel = fs::path{ fe.lang->game } / rel / file.filename();
+
+    auto const id = read_source(fe, file);
+
+    if (id == 0)
+        return result::success;
+
+    auto diag = gsc::diagnostics{};
+    auto const prog = gsc::parser{ &fe.env, &diag, id }.parse();
+
+    print_diagnostics(fe.files, diag);
+
+    if (diag.errors != 0)
+        return result::failure;
+
+    if (!opts.dry_run)
+        utils::file::save(fs::path{ "parsed" } / rel, gsc::printer{ &fe.env }.print(*prog));
+
+    std::cout << std::format("parsed {}\n", rel.generic_string());
+    return result::success;
+}
+
+// Parses and checks, and writes nothing: what a compile would reject, without compiling.
+auto check_file(options const& opts, frontend& fe, fs::path const& file, fs::path rel) -> result
+{
+    rel = fs::path{ fe.lang->game } / rel / file.filename();
+
+    auto const id = read_source(fe, file);
+
+    if (id == 0)
+        return result::success;
+
+    auto diag = gsc::diagnostics{};
+    auto const prog = gsc::parser{ &fe.env, &diag, id }.parse();
+
+    // a tree with holes in it would only add reports about what is missing
+    if (diag.errors == 0)
+        gsc::checker{ &fe.env, &diag, &fe.scripts, fe.natives.has_value() ? &*fe.natives : nullptr, opts.dev }.check(*prog);
+
+    print_diagnostics(fe.files, diag);
+
+    if (diag.errors != 0)
+        return result::failure;
+
+    std::cout << std::format("checked {}\n", rel.generic_string());
+    return result::success;
+}
+
+// What the back end keeps for a whole run: the engine, with its tables loaded. A game
+// has one instruction set, so one of the two is there.
+struct backend
+{
+    std::string_view game;
+    std::string_view title;
+    std::unique_ptr<gsc::iw::engine> iw;
+    std::unique_ptr<gsc::arc::engine> arc;
+    std::unique_ptr<gsc::arc::engine> arc_1b; // t7 scripts of the older bytecode version
+    gsc::source_env env;                      // what the printer needs to write a decompiled script
+};
+
+// t7 scripts come in two bytecode versions and a directory can mix them: the version
+// byte of the header picks the engine that reads a file. Everything written is 0x1C.
+auto reader_of(options const& opts, backend& be, std::vector<u8> const& data) -> gsc::arc::engine const*
+{
+    if (be.game != "t7" || data.size() < 8 || data[7] != 0x1B)
+        return be.arc.get();
+
+    if (be.arc_1b == nullptr)
+        be.arc_1b = gsc::arc::engine::load(be.game, opts.system, opts.client, 0x1B);
+
+    return be.arc_1b.get();
+}
+
+// The two streams of an Infinity Ward script come in one .gscbin, or for zonetool in
+// a .cgsc with its .cgsc.stack beside it. The Treyarch games have no such mode.
+auto read_image(options const& opts, fs::path const& file) -> gsc::iw::image
+{
+    if (!opts.zonetool)
+        return gsc::gscbin::read(utils::file::read(file));
+
+    if (file.extension() != ".cgsc")
+        throw std::runtime_error("expected .cgsc file");
+
+    auto stack = file;
+
+    return { utils::file::read(file), utils::file::read(stack.replace_extension(".cgsc.stack")) };
+}
+
+auto save_image(options const& opts, fs::path const& path, gsc::iw::image const& image) -> void
+{
+    if (opts.dry_run)
+        return;
+
+    if (!opts.zonetool)
+        return utils::file::save(path, gsc::gscbin::write(image));
+
+    auto stack = path;
+
+    utils::file::save(path, image.script);
+    utils::file::save(stack.replace_extension(".cgsc.stack"), image.stack);
+}
+
+// client scripts keep a 'c' where server ones have a 'g': .csc, .cscc and .cscbin
+auto is_client(fs::path const& file) -> bool
+{
+    return file.extension().string().starts_with(".csc");
+}
+
+auto disassemble_file(options const& opts, backend& be, fs::path const& file, fs::path rel) -> result
+{
+    rel = fs::path{ be.game } / rel / file.filename().replace_extension(is_client(file) ? ".cscasm" : ".gscasm");
+
+    auto text = std::string{};
+
+    if (be.arc != nullptr)
+    {
+        auto const data = utils::file::read(file);
+
+        text = gsc::print_assembly(gsc::arc::disassembler{ reader_of(opts, be, data) }.disassemble(data), gsc::arc::layouts, be.title);
     }
     else
     {
-        return { {}, data };
+        auto const image = read_image(opts, file);
+
+        text = gsc::print_assembly(gsc::iw::disassembler{ be.iw.get() }.disassemble(image.script, image.stack), gsc::iw::layouts, be.title);
     }
 
-    throw std::runtime_error("file read error");
+    if (!opts.dry_run)
+        utils::file::save(fs::path{ "disassembled" } / rel, std::vector<u8>{ text.begin(), text.end() });
+
+    std::cout << std::format("disassembled {}\n", rel.generic_string());
+    return result::success;
 }
 
-auto init_iw5(mach mach, inst inst, bool dev) -> void
+auto decompile_file(options const& opts, backend& be, fs::path const& file, fs::path rel) -> result
 {
-    if (contexts[game::iw5].contains(mach)) return;
+    // '.gscc' and '.cscc' are compiled only, the source they came from is '.gsc' and '.csc'
+    rel = fs::path{ be.game } / rel / file.filename().replace_extension(is_client(file) ? ".csc" : ".gsc");
 
-    switch (mach)
+    auto prog = gsc::program::ptr{};
+
+    if (be.arc != nullptr)
     {
-        case mach::pc32:
-        case mach::pc64:
-        {
-            contexts[game::iw5][mach] = std::make_unique<iw5_pc::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server, mach == mach::pc64 ? gsc::system::pc64 : gsc::system::pc32);
-            contexts[game::iw5][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        case mach::ps3:
-        {
-            contexts[game::iw5][mach] = std::make_unique<iw5_ps::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw5][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        case mach::xb2:
-        {
-            contexts[game::iw5][mach] = std::make_unique<iw5_xb::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw5][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        default:
-            throw std::runtime_error("not implemented");
+        auto const data = utils::file::read(file);
+        auto const* eng = reader_of(opts, be, data);
+
+        prog = gsc::arc::decompiler{ eng, be.env.syntax }.decompile(gsc::arc::disassembler{ eng }.disassemble(data));
     }
-}
-
-auto init_iw6(mach mach, inst inst, bool dev) -> void
-{
-    if (contexts[game::iw6].contains(mach)) return;
-
-    switch (mach)
+    else
     {
-        case mach::pc64:
-        {
-            contexts[game::iw6][mach] = std::make_unique<iw6_pc::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw6][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        case mach::ps3:
-        {
-            contexts[game::iw6][mach] = std::make_unique<iw6_ps::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw6][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        case mach::xb2:
-        {
-            contexts[game::iw6][mach] = std::make_unique<iw6_xb::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw6][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        default:
-            throw std::runtime_error("not implemented");
+        auto const image = read_image(opts, file);
+
+        prog = gsc::iw::decompiler{ be.iw.get(), be.env.syntax }.decompile(gsc::iw::disassembler{ be.iw.get() }.disassemble(image.script, image.stack));
     }
+
+    if (!opts.dry_run)
+        utils::file::save(fs::path{ "decompiled" } / rel, gsc::printer{ &be.env }.print(*prog));
+
+    std::cout << std::format("decompiled {}\n", rel.generic_string());
+    return result::success;
 }
 
-auto init_iw7(mach mach, inst inst, bool dev) -> void
+auto assemble_file(options const& opts, backend& be, fs::path const& file, fs::path rel) -> result
 {
-    if (contexts[game::iw7].contains(mach)) return;
+    auto const server = file.extension() == ".gscasm";
+    auto const data = utils::file::read(file);
 
-    switch (mach)
+    if (be.arc != nullptr)
     {
-        case mach::pc64:
-        {
-            contexts[game::iw7][mach] = std::make_unique<iw7::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw7][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        default:
-            throw std::runtime_error("not implemented");
+        rel = fs::path{ be.game } / rel / file.filename().replace_extension(server ? ".gsc" : ".csc");
+
+        auto script = gsc::parse_assembly(data, gsc::arc::layouts);
+        auto const output = gsc::arc::assembler{ be.arc.get() }.assemble(script);
+
+        if (!opts.dry_run)
+            utils::file::save(fs::path{ "assembled" } / rel, output);
     }
-}
-
-auto init_iw8(mach mach, inst inst, bool dev) -> void
-{
-    if (contexts[game::iw8].contains(mach)) return;
-
-    switch (mach)
+    else
     {
-        case mach::pc64:
-        {
-            contexts[game::iw8][mach] = std::make_unique<iw8::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw8][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        default:
-            throw std::runtime_error("not implemented");
+        rel = fs::path{ be.game } / rel / file.filename().replace_extension(opts.zonetool ? ".cgsc" : (server ? ".gscbin" : ".cscbin"));
+
+        auto script = gsc::parse_assembly(data, gsc::iw::layouts);
+
+        save_image(opts, fs::path{ "assembled" } / rel, gsc::iw::assembler{ be.iw.get() }.assemble(script));
     }
+
+    std::cout << std::format("assembled {}\n", rel.generic_string());
+    return result::success;
 }
 
-auto init_iw9(mach mach, inst inst, bool dev) -> void
+// The functions of a script that is only there compiled, for another one that
+// includes it. Such a file goes by the path of the script, or by the id the engine
+// knows that path by. Nothing when there is none, or it cannot be read.
+// ponytail: Infinity Ward .gscbin only. Zonetool pairs and the Treyarch games, whose
+// compiler resolves nothing through its includes, are left out.
+auto compiled_functions(options const& opts, backend& be, std::string const& script) -> std::optional<std::vector<gsc::symbol>>
 {
-    if (contexts[game::iw9].contains(mach)) return;
+    if (be.iw == nullptr)
+        return std::nullopt;
 
-    switch (mach)
+    auto const* ext = opts.client ? ".cscbin" : ".gscbin";
+    auto file = opts.workdir / fs::path{ script + ext };
+
+    if (auto const id = be.iw->token_id(script); !utils::file::exists(file) && id != 0)
+        file = opts.workdir / fs::path{ std::to_string(id) + ext };
+
+    if (!utils::file::exists(file))
+        return std::nullopt;
+
+    try
     {
-        case mach::pc64:
-        {
-            contexts[game::iw9][mach] = std::make_unique<iw9::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw9][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        default:
-            throw std::runtime_error("not implemented");
+        auto const image = gsc::gscbin::read(utils::file::read(file));
+        auto out = std::vector<gsc::symbol>{};
+
+        for (auto const& func : gsc::iw::disassembler{ be.iw.get() }.disassemble(image.script, image.stack).functions)
+            out.push_back({ func.name, {}, {} });
+
+        return out;
     }
-}
-
-auto init_s1(mach mach, inst inst, bool dev) -> void
-{
-    if (contexts[game::s1].contains(mach)) return;
-
-    switch (mach)
+    catch (std::exception const&)
     {
-        case mach::pc64:
-        {
-            contexts[game::s1][mach] = std::make_unique<s1_pc::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::s1][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        case mach::ps3:
-        {
-            contexts[game::s1][mach] = std::make_unique<s1_ps::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::s1][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        case mach::xb2:
-        {
-            contexts[game::s1][mach] = std::make_unique<s1_xb::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::s1][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        default:
-            throw std::runtime_error("not implemented");
+        return std::nullopt;
     }
 }
 
-auto init_s2(mach mach, inst inst, bool dev) -> void
+// A script named after the id the engine knows it by gets its name back: 1234.gscbin
+// becomes maps/mp/_utility.gscbin. The file itself is copied as it is, and so is one
+// that has its name already.
+auto rename_file(options const& opts, backend& be, fs::path const& file, fs::path rel) -> result
 {
-    if (contexts[game::s2].contains(mach)) return;
+    auto const ext = file.extension();
+    auto name = file.filename().replace_extension().string();
 
-    switch (mach)
+    if (ext != ".cgsc" && ext != ".gsc" && ext != ".csc" && ext != ".gscbin" && ext != ".cscbin")
+        return result::success;
+
+    if (utils::string::is_number(name))
+        name = be.iw->token_name(static_cast<u32>(std::stoul(name)));
+    else if (utils::string::is_hex_number(name))
+        name = be.iw->token_name(static_cast<u32>(std::stoul(name, nullptr, 16)));
+
+    // an id the engine has no name for stays as it is
+    rel = fs::path{ be.game } / rel / (name.starts_with("_id_") ? file.filename() : fs::path{ name + ext.string() });
+
+    if (!opts.dry_run)
+        utils::file::save(fs::path{ "renamed" } / rel, utils::file::read(file));
+
+    std::cout << std::format("renamed {} -> {}\n", file.filename().generic_string(), rel.generic_string());
+
+    if (ext == ".cgsc")
     {
-        case mach::pc64:
+        auto stack = file;
+
+        if (!opts.dry_run)
+            utils::file::save(fs::path{ "renamed" } / rel.replace_extension(".cgsc.stack"), utils::file::read(stack.replace_extension(".cgsc.stack")));
+
+        std::cout << std::format("renamed {} -> {}\n", stack.filename().generic_string(), rel.generic_string());
+    }
+
+    return result::success;
+}
+
+// What a run works with. Only what its mode needs is there.
+struct session
+{
+    std::unique_ptr<frontend> front;
+    std::unique_ptr<backend> back;
+};
+
+// With 'dev' on, a developer map is saved next to what was compiled: where in the
+// source each instruction came from. Zonetool has no use for one.
+auto compile_file(options const& opts, frontend& fe, backend& be, fs::path const& file, fs::path rel) -> result
+{
+    // the name a Treyarch script carries in its header is its path below the input directory
+    auto const name = (rel / file.filename()).generic_string();
+
+    rel = fs::path{ be.game } / rel / (be.arc != nullptr ? file.filename() : file.filename().replace_extension(opts.zonetool ? ".cgsc" : ".gscbin"));
+
+    auto const id = read_source(fe, file);
+
+    if (id == 0)
+        return result::success;
+
+    auto diag = gsc::diagnostics{};
+    auto const prog = gsc::parser{ &fe.env, &diag, id }.parse();
+    auto names = gsc::analysis{};
+    auto output = std::vector<u8>{};
+    auto image = gsc::iw::image{};
+    auto map = gsc::devmap{};
+    auto const mapped = opts.dev && (be.arc != nullptr || !opts.zonetool);
+
+    // a tree with holes in it would only add reports about what is missing
+    if (diag.errors == 0)
+        names = gsc::checker{ &fe.env, &diag, &fe.scripts, fe.natives.has_value() ? &*fe.natives : nullptr, opts.dev }.check(*prog);
+
+    try
+    {
+        if (diag.errors != 0)
         {
-            contexts[game::s2][mach] = std::make_unique<s2::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::s2][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
+            // nothing to compile
         }
-        default:
-            throw std::runtime_error("not implemented");
-    }
-}
-
-auto init_s4(mach mach, inst inst, bool dev) -> void
-{
-    if (contexts[game::s4].contains(mach)) return;
-
-    switch (mach)
-    {
-        case mach::pc64:
+        else if (be.arc != nullptr)
         {
-            contexts[game::s4][mach] = std::make_unique<s4::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::s4][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
+            auto script = gsc::arc::compiler{ be.arc.get(), &fe.env, &diag }.compile(*prog, file.string());
+
+            script.name = name;
+            output = gsc::arc::assembler{ be.arc.get() }.assemble(script, mapped ? &map : nullptr);
         }
-        default:
-            throw std::runtime_error("not implemented");
-    }
-}
-
-auto init_h1(mach mach, inst inst, bool dev) -> void
-{
-    if (contexts[game::h1].contains(mach)) return;
-
-    switch (mach)
-    {
-        case mach::pc64:
+        else
         {
-            contexts[game::h1][mach] = std::make_unique<h1::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::h1][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
+            auto script = gsc::iw::compiler{ be.iw.get(), &fe.env, &names, &diag, opts.dev }.compile(*prog);
+
+            image = gsc::iw::assembler{ be.iw.get() }.assemble(script, mapped ? &map : nullptr);
         }
-        default:
-            throw std::runtime_error("not implemented");
     }
-}
-
-auto init_h2(mach mach, inst inst, bool dev) -> void
-{
-    if (contexts[game::h2].contains(mach)) return;
-
-    switch (mach)
+    catch (std::exception const& e)
     {
-        case mach::pc64:
-        {
-            contexts[game::h2][mach] = std::make_unique<h2::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::h2][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        default:
-            throw std::runtime_error("not implemented");
+        // what the compiler gave up on is in the list already, with its place
+        if (diag.errors == 0)
+            throw;
     }
-}
 
-auto init(game game, mach mach, inst inst, bool dev) -> void
-{
-    funcs[mode::assemble] = assemble_file;
-    funcs[mode::disassemble] = disassemble_file;
-    funcs[mode::compile] = compile_file;
-    funcs[mode::decompile] = decompile_file;
-    funcs[mode::parse] = parse_file;
-    funcs[mode::rename] = rename_file;
+    print_diagnostics(fe.files, diag);
 
-    if (!contexts.contains(game))
+    if (diag.errors != 0)
+        return result::failure;
+
+    if (be.arc == nullptr)
+        save_image(opts, fs::path{ "compiled" } / rel, image);
+    else if (!opts.dry_run)
+        utils::file::save(fs::path{ "compiled" } / rel, output);
+
+    std::cout << std::format("compiled {}\n", rel.generic_string());
+
+    if (mapped)
     {
-        contexts.insert({ game, std::map<xsk::mach, std::unique_ptr<context>>() });
+        rel.replace_extension(is_client(file) && be.arc != nullptr ? ".cscmap" : ".gscmap");
+
+        if (!opts.dry_run)
+            utils::file::save(fs::path{ "compiled" } / "developer_maps" / rel, map.data);
+
+        std::cout << std::format("saved developer map {}\n", rel.generic_string());
     }
 
-    switch (game)
-    {
-        case game::iw5: init_iw5(mach, inst, dev); break;
-        case game::iw6: init_iw6(mach, inst, dev); break;
-        case game::iw7: init_iw7(mach, inst, dev); break;
-        case game::iw8: init_iw8(mach, inst, dev); break;
-        case game::iw9: init_iw9(mach, inst, dev); break;
-        case game::s1:  init_s1(mach, inst, dev);  break;
-        case game::s2:  init_s2(mach, inst, dev);  break;
-        case game::s4:  init_s4(mach, inst, dev);  break;
-        case game::h1:  init_h1(mach, inst, dev);  break;
-        case game::h2:  init_h2(mach, inst, dev);  break;
-        default: break;
-    }
+    return result::success;
 }
 
-} // namespace gsc
-
-namespace arc
-{
-
-std::map<game, std::map<mach, std::unique_ptr<context>>> contexts;
-std::map<mode, std::function<result(game game, mach mach, fs::path const& file, fs::path rel)>> funcs;
-std::unique_ptr<context> t7_v1b;
-bool t6fixup = false;
-
-// t7 scripts come in two bytecode versions and a directory can mix them: the header's
-// version byte picks the context that reads a file. Everything written is 0x1C.
-auto reader(game game, mach mach, std::vector<u8> const& data) -> context&
-{
-    if (game == game::t7 && data.size() > 7 && data[7] == 0x1B)
-        return *t7_v1b;
-
-    return *contexts[game][mach];
-}
-
-auto assemble_file(game game, mach mach, fs::path const& file, fs::path rel) -> result
+auto run_file(options const& opts, session& ses, mode mode, fs::path const& file, fs::path const& rel) -> result
 {
     try
     {
-        if (game > game::t7)
-            throw std::runtime_error("not implemented");
-
-        rel = fs::path{ games_rev.at(game) } / rel / file.filename().replace_extension((file.extension() == ".gscasm" ? ".gsc" : ".csc"));
-
-        auto data = utils::file::read(file);
-
-        if (data.size() >= 4 && !std::memcmp(data.data(), "\x80GSC", 4))
+        switch (mode)
         {
-            std::cerr << std::format("{} at {}\n", "already assembled", file.generic_string());
-            return result::success;
+            case mode::parse:
+                return parse_file(opts, *ses.front, file, rel);
+            case mode::check:
+                return check_file(opts, *ses.front, file, rel);
+            case mode::disassemble:
+                return disassemble_file(opts, *ses.back, file, rel);
+            case mode::assemble:
+                return assemble_file(opts, *ses.back, file, rel);
+            case mode::decompile:
+                return decompile_file(opts, *ses.back, file, rel);
+            case mode::compile:
+                return compile_file(opts, *ses.front, *ses.back, file, rel);
+            case mode::rename:
+                return rename_file(opts, *ses.back, file, rel);
+            default:
+                std::cerr << std::format("mode not implemented in this build at {}\n", file.generic_string());
+                return result::failure;
         }
-
-        auto outasm = contexts[game][mach]->parser().parse_assembly(data);
-        auto outbin = contexts[game][mach]->assembler().assemble(*outasm, outasm->name);
-
-        if (!dry_run)
-            utils::file::save(fs::path{ "assembled" } / rel, outbin.first.data, outbin.first.size);
-
-        std::cout << std::format("assembled {}\n", rel.generic_string());
-        return result::success;
     }
     catch (std::exception const& e)
     {
@@ -826,318 +651,74 @@ auto assemble_file(game game, mach mach, fs::path const& file, fs::path rel) -> 
         return result::failure;
     }
 }
-
-auto disassemble_file(game game, mach mach, fs::path const& file, fs::path rel) -> result
-{
-    try
-    {
-        if (game > game::t7)
-            throw std::runtime_error("not implemented");
-
-        rel = fs::path{ games_rev.at(game) } / rel / file.filename().replace_extension((file.extension().string().starts_with(".gsc") ? ".gscasm" : ".cscasm"));
-
-        auto data = utils::file::read(file.string());
-        auto& ctx = reader(game, mach, data);
-        auto outasm = ctx.disassembler().disassemble(data);
-        auto outsrc = ctx.printer().print(*outasm);
-
-        if (!dry_run)
-            utils::file::save(fs::path{ "disassembled" } / rel, outsrc);
-
-        std::cout << std::format("disassembled {}\n", rel.generic_string());
-        return result::success;
-    }
-    catch (std::exception const& e)
-    {
-        std::cerr << std::format("{} at {}\n", e.what(), file.generic_string());
-        return result::failure;
-    }
-}
-
-auto compile_file(game game, mach mach, fs::path const& file, fs::path rel) -> result
-{
-    try
-    {
-        if (game > game::t7)
-            throw std::runtime_error("not implemented");
-
-        // the name a script carries in its header is its path below the input directory
-        auto const name = (rel / file.filename()).generic_string();
-
-        rel = fs::path{ games_rev.at(game) } / rel / file.filename();
-
-        auto data = utils::file::read(file);
-
-        if (data.size() >= 4 && !std::memcmp(data.data(), "\x80GSC", 4))
-        {
-            std::cerr << std::format("{} at {}\n", "already compiled", file.generic_string());
-            return result::success;
-        }
-
-        auto outasm = contexts[game][mach]->compiler().compile(file.string(), data);
-        auto outbin = contexts[game][mach]->assembler().assemble(*outasm, name);
-
-        if (!dry_run)
-            utils::file::save(fs::path{ "compiled" } / rel, outbin.first.data, outbin.first.size);
-
-        std::cout << std::format("compiled {}\n", rel.generic_string());
-
-        if ((contexts[game][mach]->build() & build::dev_maps) != build::prod)
-        {
-            if (!dry_run)
-                utils::file::save(fs::path{ "compiled" } / fs::path{ "developer_maps" } / rel.replace_extension((rel.extension().string().starts_with(".gsc") ? ".gscmap" : ".cscmap")), outbin.second.data, outbin.second.size);
-
-            std::cout << std::format("saved developer map {}\n", rel.generic_string());
-        }
-
-        return result::success;
-    }
-    catch (std::exception const& e)
-    {
-        std::cerr << std::format("{} at {}\n", e.what(), file.generic_string());
-        return result::failure;
-    }
-}
-
-auto decompile_file(game game, mach mach, fs::path const& file, fs::path rel) -> result
-{
-    try
-    {
-        if (game > game::t7)
-            throw std::runtime_error("not implemented");
-
-        // '.gscc' and '.cscc' are compiled only, the source they came from is '.gsc' and '.csc'
-        rel = fs::path{ games_rev.at(game) } / rel / file.filename().replace_extension((file.extension().string().starts_with(".gsc") ? ".gsc" : ".csc"));
-
-        auto data = utils::file::read(file);
-        auto& ctx = reader(game, mach, data);
-
-        auto outasm = ctx.disassembler().disassemble(data);
-        auto outsrc = ctx.decompiler().decompile(*outasm);
-        auto output = ctx.printer().print(*outsrc);
-
-        if (!dry_run)
-            utils::file::save(fs::path{ "decompiled" } / rel, output);
-
-        std::cout << std::format("decompiled {}\n", rel.generic_string());
-        return result::success;
-    }
-    catch (std::exception const& e)
-    {
-        std::cerr << std::format("{} at {}\n", e.what(), file.generic_string());
-        return result::failure;
-    }
-}
-
-auto parse_file(game game, mach mach, const fs::path& file, fs::path rel) -> result
-{
-    try
-    {
-        if (game > game::t7)
-            throw std::runtime_error("not implemented");
-
-        rel = fs::path{ games_rev.at(game) } / rel / file.filename();
-
-        auto data = utils::file::read(file);
-
-        if (data.size() >= 4 && !std::memcmp(data.data(), "\x80GSC", 4))
-        {
-            std::cerr << std::format("{} at {}\n", "already compiled", file.generic_string());
-            return result::success;
-        }
-
-        auto prog = contexts[game][mach]->parser().parse_source(file.string(), data);
-
-        if (!dry_run)
-            utils::file::save(fs::path{ "parsed" } / rel, contexts[game][mach]->printer().print(*prog));
-
-        std::cout << std::format("parsed {}\n", rel.generic_string());
-        return result::success;
-    }
-    catch (std::exception const& e)
-    {
-        std::cerr << std::format("{} at {}\n", e.what(), file.generic_string());
-        return result::failure;
-    }
-}
-
-auto rename_file(game /*unused*/, mach /*unused*/, fs::path const& /*unused*/, const fs::path& /*unused*/) -> result
-{
-    std::cerr << std::format("not implemented for treyarch\n");
-    return result::failure;
-}
-
-auto fs_read(std::string const& name) -> std::vector<u8>
-{
-    auto path = workdir / fs::path{ name };
-
-    if (!utils::file::exists(path))
-    {
-        throw std::runtime_error("file not found: " + path.string());
-    }
-
-    return utils::file::read(path);
-}
-
-auto init_t6(mach mach, inst inst, bool dev) -> void
-{
-    if (contexts[game::t6].contains(mach)) return;
-
-    switch (mach)
-    {
-        case mach::pc32:
-        {
-            contexts[game::t6][mach] = std::make_unique<t6::pc::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t6][mach]->init(dev ? build::dev : build::prod, fs_read);
-            contexts[game::t6][mach]->fixup(t6fixup);
-            break;
-        }
-        case mach::ps3:
-        {
-            contexts[game::t6][mach] = std::make_unique<t6::ps3::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t6][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        case mach::xb2:
-        {
-            contexts[game::t6][mach] = std::make_unique<t6::xb2::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t6][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        case mach::wiiu:
-        {
-            contexts[game::t6][mach] = std::make_unique<t6::wiiu::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t6][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        default:
-            throw std::runtime_error("not implemented");
-    }
-}
-
-auto init_t7(mach mach, inst inst, bool dev) -> void
-{
-    if (contexts[game::t7].contains(mach)) return;
-
-    switch (mach)
-    {
-        case mach::pc64:
-        {
-            contexts[game::t7][mach] = std::make_unique<t7::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t7][mach]->init(dev ? build::dev : build::prod, fs_read);
-            // ponytail: built up front, 0x1B file or not. Build it on first use if the second hash map costs too much.
-            t7_v1b = std::make_unique<t7::context>(inst == inst::client ? arc::instance::client : arc::instance::server, t7::version::v1b);
-            t7_v1b->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        default:
-            throw std::runtime_error("not implemented");
-    }
-}
-
-auto init_t8(mach mach, inst inst, bool dev) -> void
-{
-    if (contexts[game::t8].contains(mach)) return;
-
-    switch (mach)
-    {
-        case mach::pc64:
-        {
-            contexts[game::t8][mach] = std::make_unique<t8::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t8][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        default:
-            throw std::runtime_error("not implemented");
-    }
-}
-
-auto init_t9(mach mach, inst inst, bool dev) -> void
-{
-    if (contexts[game::t9].contains(mach)) return;
-
-    switch (mach)
-    {
-        case mach::pc64:
-        {
-            contexts[game::t9][mach] = std::make_unique<t9::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t9][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        default:
-            throw std::runtime_error("not implemented");
-    }
-}
-
-auto init_jup(mach mach, inst inst, bool dev) -> void
-{
-    if (contexts[game::jup].contains(mach)) return;
-
-    switch (mach)
-    {
-        case mach::pc64:
-        {
-            contexts[game::jup][mach] = std::make_unique<jup::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::jup][mach]->init(dev ? build::dev : build::prod, fs_read);
-            break;
-        }
-        default:
-            throw std::runtime_error("not implemented");
-    }
-}
-
-auto init(game game, mach mach, inst inst, bool dev) -> void
-{
-    funcs[mode::assemble] = assemble_file;
-    funcs[mode::disassemble] = disassemble_file;
-    funcs[mode::compile] = compile_file;
-    funcs[mode::decompile] = decompile_file;
-    funcs[mode::parse] = parse_file;
-    funcs[mode::rename] = rename_file;
-
-    if (!contexts.contains(game))
-    {
-        contexts.insert({ game, std::map<xsk::mach, std::unique_ptr<context>>() });
-    }
-
-    switch (game)
-    {
-        case game::t6: init_t6(mach, inst, dev); break;
-        case game::t7: init_t7(mach, inst, dev); break;
-        case game::t8: init_t8(mach, inst, dev); break;
-        case game::t9: init_t9(mach, inst, dev); break;
-        case game::jup: init_jup(mach, inst, dev); break;
-        default: break;
-    }
-}
-
-} // namespace arc
 
 auto extension_match(fs::path const& ext, mode mode, game game) -> bool
 {
-    auto enc = fenc::_;
-
-    if (game < game::t6 && gsc_exts.contains(ext.string()))
-        enc = gsc_exts.at(ext.string());
-    else if (arc_exts.contains(ext.string()))
-        enc = arc_exts.at(ext.string());
+    // the Infinity Ward games come first in the enum, and have extensions of their own
+    auto const enc = (game < game::t6 ? lookup(gsc_exts, ext.string()) : lookup(arc_exts, ext.string())).value_or(fenc::_);
 
     switch (mode)
     {
-        case mode::assemble:    return enc == fenc::assembly;
-        case mode::disassemble: return enc == fenc::binary || enc == fenc::src_bin;
-        case mode::compile:     return enc == fenc::source || enc == fenc::src_bin;
-        case mode::decompile:   return enc == fenc::binary || enc == fenc::src_bin;
-        case mode::parse:       return enc == fenc::source || enc == fenc::src_bin;
-        case mode::rename:      return enc != fenc::_;
-        default:                return false;
+        case mode::assemble:
+            return enc == fenc::assembly;
+        case mode::disassemble:
+        case mode::decompile:
+            return enc == fenc::binary || enc == fenc::src_bin;
+        case mode::compile:
+        case mode::parse:
+        case mode::check:
+            return enc == fenc::source || enc == fenc::src_bin;
+        case mode::rename:
+            return enc != fenc::_;
+        default:
+            return false;
     }
 }
 
-auto execute(mode mode, game game, mach mach, inst inst, fs::path const& path, bool dev) -> result
+auto execute(options const& opts, mode mode, game game, fs::path const& path) -> result
 {
-    gsc::init(game, mach, inst, dev);
-    arc::init(game, mach, inst, dev);
+    // ponytail: t8, t9 and jup have no dialect, nothing was checked against their source
+    auto const* lang = gsc::dialect::find(name_of(games, game));
+
+    if (lang == nullptr)
+    {
+        std::cerr << std::format("game '{}' not implemented in this build\n", name_of(games, game));
+        return result::failure;
+    }
+
+    auto ses = session{};
+
+    if (mode == mode::assemble || mode == mode::disassemble || mode == mode::decompile || mode == mode::compile || mode == mode::rename)
+    {
+        ses.back = std::make_unique<backend>(lang->game, lang->engine, gsc::iw::engine::load(lang->game, opts.system, opts.client), gsc::arc::engine::load(lang->game, opts.system, opts.client), nullptr, gsc::source_env{ .syntax = lang->syntax, .engine = std::string{ lang->engine }, .files = nullptr });
+
+        if (ses.back->iw == nullptr && ses.back->arc == nullptr)
+        {
+            std::cerr << std::format("mode not implemented for game '{}' in this build\n", lang->game);
+            return result::failure;
+        }
+
+        if (ses.back->arc != nullptr)
+            ses.back->arc->fixup = opts.t6fixup;
+
+        // ponytail: the Treyarch games and iw9 know their scripts by hash, and there
+        // is no table from hash to path to rename them by
+        if (mode == mode::rename && (ses.back->iw == nullptr || (ses.back->iw->features & gsc::iw::feature::hash)))
+        {
+            std::cerr << std::format("rename not implemented for game '{}'\n", lang->game);
+            return result::failure;
+        }
+    }
+
+    if (mode == mode::parse || mode == mode::check)
+    {
+        ses.front = std::make_unique<frontend>(opts, *lang);
+    }
+    else if (mode == mode::compile)
+    {
+        // an include can be a script that only exists compiled, the back end reads those
+        ses.front = std::make_unique<frontend>(opts, *lang, [&opts, be = ses.back.get()](std::string const& script) { return compiled_functions(opts, *be, script); });
+    }
 
     if (fs::is_directory(path))
     {
@@ -1147,18 +728,16 @@ auto execute(mode mode, game game, mach mach, inst inst, fs::path const& path, b
         {
             if (entry.is_regular_file() && extension_match(entry.path().extension(), mode, game))
             {
-                auto rel = fs::relative(entry, path).remove_filename();
+                auto const rel = fs::relative(entry, path).remove_filename();
 
-                if (game < game::t6)
-                    exit_code |= gsc::funcs[mode](game, mach, entry.path().generic_string(), rel);
-                else
-                    exit_code |= arc::funcs[mode](game, mach, fs::path{ entry.path().generic_string(), fs::path::format::generic_format }, rel);
+                exit_code |= run_file(opts, ses, mode, fs::path{ entry.path().generic_string(), fs::path::format::generic_format }, rel);
             }
         }
 
         return exit_code;
     }
-    else if (fs::is_regular_file(path))
+
+    if (fs::is_regular_file(path))
     {
         if (!extension_match(path.extension(), mode, game))
         {
@@ -1166,84 +745,24 @@ auto execute(mode mode, game game, mach mach, inst inst, fs::path const& path, b
             return result::failure;
         }
 
-        if (game < game::t6)
-            return gsc::funcs[mode](game, mach, path, fs::path{});
-        else
-            return arc::funcs[mode](game, mach, fs::path(path, fs::path::format::generic_format), fs::path{});
+        return run_file(opts, ses, mode, fs::path{ path, fs::path::format::generic_format }, fs::path{});
     }
-    else
-    {
-        std::cerr << std::format("bad path '{}'\n", path.generic_string());
-        return result::failure;
-    }
+
+    std::cerr << std::format("bad path '{}'\n", path.generic_string());
+    return result::failure;
 }
 
-auto parse_mode(std::string const& arg, mode& out) -> bool
+// 'pc' means whatever the game originally shipped as, and the consoles after the
+// seventh generation run the pc64 bytecode
+auto resolve_system(mach mach, game game) -> xsk::mach
 {
-    auto mode = utils::string::to_lower(arg);
+    if (mach == mach::ps4 || mach == mach::ps5 || mach == mach::xb3 || mach == mach::xb4)
+        return mach::pc64;
 
-    auto const it = modes.find(mode);
+    if (mach == mach::pc)
+        return (game == game::iw5 || game == game::t6) ? mach::pc32 : mach::pc64;
 
-    if (it != modes.end())
-    {
-        out = it->second;
-        return true;
-    }
-
-    return false;
-}
-
-auto parse_game(std::string const& arg, game& out) -> bool
-{
-    auto game = utils::string::to_lower(arg);
-
-    auto const it = games.find(game);
-
-    if (it != games.end())
-    {
-        out = it->second;
-        return true;
-    }
-
-    return false;
-}
-
-auto parse_system(std::string const& arg, game game, mach& out) -> bool
-{
-    auto mach = utils::string::to_lower(arg);
-
-    auto const it = machs.find(mach);
-
-    if (it != machs.end())
-    {
-        out = it->second;
-
-        if (out == mach::ps4 || out == mach::ps5 || out == mach::xb3 || out == mach::xb4)
-            out = mach::pc64;
-
-        // bare 'pc' keeps working: it means whatever the game originally shipped as
-        if (out == mach::pc)
-            out = (game == game::iw5 || game == game::t6) ? mach::pc32 : mach::pc64;
-
-        return true;
-    }
-
-    return false;
-}
-
-auto parse_instance(std::string const& arg, inst& out) -> bool
-{
-    auto inst = utils::string::to_lower(arg);
-
-    auto const it = insts.find(inst);
-
-    if (it != insts.end())
-    {
-        out = it->second;
-        return true;
-    }
-
-    return false;
+    return mach;
 }
 
 auto branding() -> std::string
@@ -1258,19 +777,19 @@ auto main(u32 argc, char** argv) -> result
     options.positional_help("<path>");
     options.set_width(120);
 
-    options.add_options()
-        ("m,mode","[REQUIRED] one of: asm, disasm, comp, decomp, parse, rename", cxxopts::value<std::string>(), "<mode>")
-        ("g,game", "[REQUIRED] one of: iw5, iw6, iw7, iw8, iw9, s1, s2, s4, h1, h2, t6, t7, t8, t9, jup", cxxopts::value<std::string>(), "<game>")
-        ("s,system", "[REQUIRED] one of: pc, pc32, pc64, ps3, ps4, ps5, xb2 (360), xb3 (One), xb4 (Series X|S), wiiu", cxxopts::value<std::string>(), "<system>")
-        ("i,instance", "Instance to use (server, client).", cxxopts::value<std::string>()->default_value("server"), "<instance>")
-        ("p,path", "File or directory to process.", cxxopts::value<std::string>())
-        ("w,workdir", "Working directory for includes or headers.", cxxopts::value<std::string>()->default_value("."), "<path>")
-        ("y,dry", "Dry run (do not write files).", cxxopts::value<bool>()->implicit_value("true"))
-        ("d,dev", "Enable developer mode (dev blocks & generate bytecode map).", cxxopts::value<bool>()->implicit_value("true"))
-        ("z,zonetool", "Enable zonetool mode (use .cgsc files).", cxxopts::value<bool>()->implicit_value("true"))
-        ("t6fixup", "Decompile t6 files from broken compilers.", cxxopts::value<bool>()->implicit_value("true"))
-        ("h,help", "Display help.")
-        ("v,version", "Display version.");
+    auto add = options.add_options();
+    add("m,mode", "[REQUIRED] one of: asm, disasm, comp, decomp, parse, check, rename", cxxopts::value<std::string>(), "<mode>");
+    add("g,game", "[REQUIRED] one of: iw5, iw6, iw7, iw8, iw9, s1, s2, s4, h1, h2, t6, t7, t8, t9, jup", cxxopts::value<std::string>(), "<game>");
+    add("s,system", "[REQUIRED] one of: pc, pc32, pc64, ps3, ps4, ps5, xb2 (360), xb3 (One), xb4 (Series X|S), wiiu", cxxopts::value<std::string>(), "<system>");
+    add("i,instance", "Instance to use (server, client).", cxxopts::value<std::string>()->default_value("server"), "<instance>");
+    add("p,path", "File or directory to process.", cxxopts::value<std::string>());
+    add("w,workdir", "Working directory for includes or headers.", cxxopts::value<std::string>()->default_value("."), "<path>");
+    add("y,dry", "Dry run (do not write files).", cxxopts::value<bool>()->implicit_value("true"));
+    add("d,dev", "Enable developer mode (dev blocks & generate bytecode map).", cxxopts::value<bool>()->implicit_value("true"));
+    add("z,zonetool", "Enable zonetool mode (use .cgsc files).", cxxopts::value<bool>()->implicit_value("true"));
+    add("t6fixup", "Decompile t6 files from broken compilers.", cxxopts::value<bool>()->implicit_value("true"));
+    add("h,help", "Display help.");
+    add("v,version", "Display version.");
 
     options.parse_positional({ "path" });
 
@@ -1290,80 +809,72 @@ auto main(u32 argc, char** argv) -> result
             return result::success;
         }
 
-        if (!result.count("mode"))
+        for (auto const* required : { "mode", "game", "system", "path" })
         {
-            std::cerr << "[ERROR] missing required argument <mode>\n";
-            return result::failure;
+            if (!result.count(required))
+            {
+                std::cerr << "[ERROR] missing required argument <" << required << ">\n";
+                return result::failure;
+            }
         }
 
-        if (!result.count("game"))
-        {
-            std::cerr << "[ERROR] missing required argument <game>\n";
-            return result::failure;
-        }
+        auto const mode_arg = utils::string::to_lower(result["mode"].as<std::string>());
+        auto const game_arg = utils::string::to_lower(result["game"].as<std::string>());
+        auto const mach_arg = utils::string::to_lower(result["system"].as<std::string>());
+        auto const inst_arg = utils::string::to_lower(result["instance"].as<std::string>());
+        auto const path_arg = result["path"].as<std::string>();
+        auto const wdir_arg = result["workdir"].as<std::string>();
 
-        if (!result.count("system"))
-        {
-            std::cerr << "[ERROR] missing required argument <system>\n";
-            return result::failure;
-        }
+        auto const mode = lookup(modes, mode_arg);
 
-        if (!result.count("path"))
-        {
-            std::cerr << "[ERROR] missing required argument <path>\n";
-            return result::failure;
-        }
-
-        auto mode_arg = utils::string::to_lower(result["mode"].as<std::string>());
-        auto game_arg = utils::string::to_lower(result["game"].as<std::string>());
-        auto mach_arg = utils::string::to_lower(result["system"].as<std::string>());
-        auto inst_arg = utils::string::to_lower(result["instance"].as<std::string>());
-        auto path_arg = result["path"].as<std::string>();
-        auto wdir_arg = result["workdir"].as<std::string>();
-        auto path = fs::path{};
-        auto mode = mode::_;
-        auto game = game::_;
-        auto mach = mach::_;
-        auto inst = inst::_;
-        auto dev = result["dev"].as<bool>();
-        gsc::zonetool = result["zonetool"].as<bool>();
-        arc::t6fixup = result["t6fixup"].as<bool>();
-        dry_run = result["dry"].as<bool>();
-
-        if (!parse_mode(mode_arg, mode))
+        if (!mode.has_value())
         {
             std::cerr << "[ERROR] unknown mode '" << mode_arg << "'\n";
             return result::failure;
         }
 
-        if (!parse_game(game_arg, game))
+        auto const game = lookup(games, game_arg);
+
+        if (!game.has_value())
         {
             std::cerr << "[ERROR] unknown game '" << game_arg << "'\n";
             return result::failure;
         }
 
-        if (!parse_system(mach_arg, game, mach))
+        auto const mach = lookup(machs, mach_arg);
+
+        if (!mach.has_value())
         {
             std::cerr << "[ERROR] unknown system '" << mach_arg << "'\n";
             return result::failure;
         }
 
-        if (!parse_instance(inst_arg, inst))
+        auto const inst = lookup(insts, inst_arg);
+
+        if (!inst.has_value())
         {
             std::cerr << "[ERROR] unknown instance '" << inst_arg << "'\n";
             return result::failure;
         }
 
-        path = fs::path{ utils::string::fordslash(path_arg), fs::path::format::generic_format };
-        workdir = fs::path{ utils::string::fordslash(wdir_arg), fs::path::format::generic_format };
+        auto opts = xsk::options{};
+        opts.t6fixup = result["t6fixup"].as<bool>();
+        opts.system = std::string{ name_of(machs, resolve_system(*mach, *game)) };
+        opts.client = *inst == inst::client;
+        opts.dev = result["dev"].as<bool>();
+        opts.dry_run = result["dry"].as<bool>();
+        opts.zonetool = result["zonetool"].as<bool>();
+        opts.workdir = fs::path{ utils::string::fordslash(wdir_arg), fs::path::format::generic_format };
 
-        if (!workdir.is_absolute())
+        if (!opts.workdir.is_absolute())
         {
-            workdir = fs::absolute(workdir);
+            opts.workdir = fs::absolute(opts.workdir);
         }
 
+        auto const path = fs::path{ utils::string::fordslash(path_arg), fs::path::format::generic_format };
+
         std::cout << branding();
-        return execute(mode, game, mach, inst, path, dev);
+        return execute(opts, *mode, *game, path);
     }
     catch (std::exception const& e)
     {

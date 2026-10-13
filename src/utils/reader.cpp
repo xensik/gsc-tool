@@ -208,7 +208,9 @@ auto reader::read_i24() -> i32
 
     if (!swap_)
     {
-        auto const value = *reinterpret_cast<i32 const*>(data_ + pos_) & 0xFFFFFF;
+        // byte by byte: a 32 bit load would read one past the value, and past the
+        // buffer when the value is the last thing in it
+        auto const value = (data_ + pos_)[0] | ((data_ + pos_)[1] << 8) | ((data_ + pos_)[2] << 16);
         pos_ += 3;
         return value;
     }

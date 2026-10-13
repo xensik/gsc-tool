@@ -6,7 +6,7 @@
 #pragma once
 
 #include "xsk/stdinc.hpp"
-#include "xsk/gsc/context.hpp"
+#include "xsk/gsc/ir/opcode.hpp"
 
 namespace xsk::gsc::iw9
 {
@@ -17,10 +17,29 @@ constexpr usize meth_count = 1469;
 constexpr usize path_count = 1467;
 constexpr usize hash_count = 73500;
 
-struct context : public gsc::context
+// the engine's tables, each in a file of its own
+extern std::array<std::pair<u8, opcode>, code_count> const code_list;
+extern std::array<std::pair<u64, char const*>, func_count> const func_list;
+extern std::array<std::pair<u64, char const*>, meth_count> const meth_list;
+extern std::array<std::pair<u64, char const*>, path_count> const path_list;
+extern std::array<std::pair<u64, char const*>, hash_count> const hash_list;
+
+// the 64 bit hash the engine knows a name by, lower case, builtins included
+constexpr auto hash(std::string_view name) -> u64
 {
-public:
-    explicit context(gsc::instance inst);
-};
+    auto out = u64{ 0x79D6530B0BB9B5D1 };
+
+    for (auto const c : name)
+    {
+        auto byte = static_cast<u8>(c);
+
+        if (static_cast<u8>(byte - 65) <= 25)
+            byte += 32;
+
+        out = u64{ 0x10000000233 } * (u64{ byte } ^ out);
+    }
+
+    return out;
+}
 
 } // namespace xsk::gsc::iw9

@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+> **Rewrite in progress on `new-arch`.** `new.arch.md` is the plan and tracks what has landed. On this branch the old `src/gsc`, `src/arc`, `src/tool` and their headers are gone, apart from the engine tables. The new front end lives in `src/gsc/lang` and `include/xsk/gsc/lang`: lexer, preprocessor, parser, AST and printer, one set for every game, reporting to a diagnostics sink and never throwing. A checker runs after the parser (name resolution and the rules a grammar cannot express), with a symbol index for includes. The back end is being rebuilt under `src/gsc/ir` (one opcode enum, typed operands, layout tables, text assembly), `src/gsc/isa/iw`, `src/gsc/isa/arc` and `src/gsc/container`. `gsc-tool` builds with `parse` and `check` for every game with a dialect, and every other mode and switch of the old tool for the Infinity Ward ones, t6 and t7. t8, t9 and jup are not implemented. `gsc-lsp` (`src/lsp`, `src/server`, tests tagged `[lsp]`) is the language server on top of that front end, and `editors/vscode` the extension that runs it. The old tree is checked out at `../gsc-tool-old`, with reference outputs to diff against (`scripts/reference.sh`). One type per header. Everything below still describes the old layout, except the conventions, which hold.
+
 Knowledge base and working guidelines for this repo. Core code is in `include/xsk/` (public headers) and `src/` (implementation). Headers mirror the `src/` layout 1:1.
 
 ## What this is
