@@ -249,7 +249,7 @@ parameter is (`if ( !I_stricmp( String, "weapon" ) )`), optional.
 | `uo` | curated from the single player `uo_gamex86.dll` and the multiplayer `uo/uo_game_mp_x86.dll`, the same way | curated | 450, 73 multiplayer only |
 | `iw2` | [voron00/CoD2rev_Server](https://github.com/voron00/CoD2rev_Server) @ `19e9c64`, the dedicated server | native | 293, 15 with no code |
 | `iw3` | curated from KisakCOD @ `b3199b90`, its single and multiplayer builds read builtin by builtin | curated | 813, 105 multiplayer only |
-| `iw4` | mw2-decomp @ `0c8c60a42`, a reconstruction of `iw4mp.exe` (`mw2-decomp`) | native | 725, 27 with no code |
+| `iw4` | curated from mw2-decomp @ `0c8c60a42`, a reconstruction of `iw4mp.exe`, read builtin by builtin | curated | 725, multiplayer only |
 | `iw6` | the IDA database of `iw6_ds.exe`, the Ghosts dedicated server (`iw6-ds`) | native | 1163 |
 
 Checked against what shipped: the 807 Call of Duty scripts of its `.pk3`s pass
@@ -260,6 +260,11 @@ than listed go to builtins that ignore them.
 
 Call of Duty 4's 823 scripts, the curated `raw` and `raw_sp` of a fastfile dump,
 pass 39,655 calls, of which 2 pass too few (`getent` again).
+
+Modern Warfare 2's 291 multiplayer scripts, the `raw` of a fastfile dump, pass
+10,615 calls, none too few. `playsound` and `playsoundasmaster` take the notify
+single player reads: `common_scripts/utility.gsc` passes it on the single
+player branch, and multiplayer raises an error for it only when it runs.
 
 When the two builds of a game read a builtin differently, the entry takes what
 either takes and says which build reads what: United Offensive's multiplayer

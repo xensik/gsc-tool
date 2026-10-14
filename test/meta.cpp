@@ -74,19 +74,19 @@ TEST_CASE("meta: a curated table takes what either build of a game takes", "[met
     REQUIRE(lib->find("setvotestring", false) != nullptr);
 }
 
-TEST_CASE("meta: a builtin written in assembly is not read as one that takes nothing", "[meta]")
+TEST_CASE("meta: a curated builtin keeps what its code reads where an importer saw nothing", "[meta]")
 {
     auto const* lib = gsc::catalog::library_of("iw4");
 
     REQUIRE(lib != nullptr);
 
-    // mw2-decomp writes tan in inline assembly, which calls the getter where the importer cannot see
+    // mw2-decomp writes tan in inline assembly, which hides its getter from an importer; read by hand it takes the angle
     auto const* tan = lib->find("tan", false);
 
-    REQUIRE(tan->params.empty());
-    REQUIRE_FALSE(tan->checked);
+    REQUIRE(tan->params.size() == 1);
+    REQUIRE(tan->checked);
 
-    // and what it can read comes out whole: getdvar took a default in Modern Warfare 2
+    // and getdvar took a default in Modern Warfare 2
     auto const* getdvar = lib->find("getdvar", false);
 
     REQUIRE(getdvar->params.size() == 2);

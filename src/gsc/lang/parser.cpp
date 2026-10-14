@@ -190,7 +190,9 @@ auto parser::parse_decl_constant() -> decl::ptr
     auto value = parse_expr();
     expect(token::SEMICOLON);
     ban_header(loc);
-    diag_->warning(loc, "constants deprecated, use #define instead", {}, "deprecated-constant");
+    if (env_->syntax & syntax::deprecated_constants)
+        diag_->warning(loc, "constants deprecated, use #define instead", {}, "deprecated-constant");
+
     return decl_constant::make(loc, std::move(name), std::move(value));
 }
 

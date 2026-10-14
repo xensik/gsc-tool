@@ -177,6 +177,9 @@ TEST_CASE("parser: constants are deprecated, not wrong", "[parser][feature]")
     REQUIRE(res.diag.errors == 0);
     REQUIRE(res.diag.list.size() == 1);
     REQUIRE(res.diag.list[0].severity == gsc::diagnostic::level::warning);
+
+    // Modern Warfare 2 has no #define to point to: its constants are plain
+    REQUIRE(parse("VALUE = 5;\nmain(){ x = VALUE; }\n", dialect::iw4).diag.list.empty());
 }
 
 // --- dialect specific ---
@@ -271,6 +274,28 @@ TEST_CASE("parser: Call of Duty 4 drops what Call of Duty had and keeps the base
         CAPTURE(text);
         REQUIRE(parse(text, dialect::iw3).diag.errors > 0);
         REQUIRE(parse(text, dialect::iw1).diag.errors == 0);
+    }
+}
+
+TEST_CASE("parser: Modern Warfare 2 adds to Call of Duty 4 what its compiler builds", "[parser][feature]")
+{
+    SECTION("its own: foreach, childthread, thisthread, file constants, a /# #/ branch body")
+    {
+        auto const res = parse("#include maps\\_utility;\nlimit = 3;\nmain(){ foreach ( p in level.players ) p childthread f(); foreach ( k, v in level.players ) v = thisthread; if ( 1 ) /# b = 1; #/ waittillframeend; c = []; }\nf(){}\n", dialect::iw4);
+        REQUIRE(res.diag.errors == 0);
+    }
+
+    SECTION("what it does not have")
+    {
+        auto const text = GENERATE(as<std::string>{},
+                                   "main(){ do { wait 1; } while( 1 ); }\n",
+                                   "main(){ a = 1 ? 2 : 3; }\n",
+                                   "main(){ a = (int) b; }\n",
+                                   "main(){ a = [ 1, 2 ]; }\n",
+                                   "main(){ self f( , a ); }\n");
+
+        CAPTURE(text);
+        REQUIRE(parse(text, dialect::iw4).diag.errors > 0);
     }
 }
 
