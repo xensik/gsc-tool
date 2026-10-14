@@ -250,7 +250,7 @@ parameter is (`if ( !I_stricmp( String, "weapon" ) )`), optional.
 | `iw2` | [voron00/CoD2rev_Server](https://github.com/voron00/CoD2rev_Server) @ `19e9c64`, the dedicated server | native | 293, 15 with no code |
 | `iw3` | curated from KisakCOD @ `b3199b90`, its single and multiplayer builds read builtin by builtin | curated | 813, 105 multiplayer only |
 | `iw4` | curated from mw2-decomp @ `0c8c60a42`, a reconstruction of `iw4mp.exe`, read builtin by builtin | curated | 725, multiplayer only |
-| `iw6` | the IDA database of `iw6_ds.exe`, the Ghosts dedicated server (`iw6-ds`) | native | 1163 |
+| `iw6` | curated from the IDA database of `iw6_ds.exe`, the Ghosts dedicated server, read builtin by builtin | curated | 1163, 54 the server leaves empty |
 
 Checked against what shipped: the 807 Call of Duty scripts of its `.pk3`s pass
 21,011 calls to builtins, of which 4 pass too few (`getent( self.target )`, as in
@@ -271,10 +271,16 @@ either takes and says which build reads what: United Offensive's multiplayer
 `dodamage` takes an attacker, an inflictor and a means of death the single player
 one does not.
 
-For Ghosts, the 621 scripts in `data/bin/iw6`,
-decompiled and opened in the language server with this table, draw 8 errors and
-4 warnings. Each of the errors is a call the engine's code cannot take as
-written (`getent( self.target )` reads a second argument that is not there).
+For Ghosts, the 621 scripts in `data/bin/iw6`, decompiled into `data/raw/iw6`,
+pass 43,335 calls. Opened in the language server they draw one error and one
+warning about builtins, both the scripts' own: `getent( self.target )`, and
+`randomint( 0, n )`, which the engine refuses for its second argument. The
+dedicated server strips its error messages and leaves 54 builtins, the debug
+draws, file I/O and console only ones, as one empty function: those take their
+arguments from the scripts and the games around it, and say they do nothing on
+the dedicated server. Identical functions are merged too, so a table entry can
+point at another builtin's code (`assertmsg` at `Scr_SetPathnodeField`,
+`spawnloopsound` at `spawn`); a builtin whose code only raises an error says so.
 
 A decompilation carries its own mistakes: KisakCOD's single player `cansee`
 reads its timeout from parameter 0, CoD2rev's `finishplayerdamage` its inflictor

@@ -94,16 +94,16 @@ TEST_CASE("meta: a curated builtin keeps what its code reads where an importer s
     REQUIRE(getdvar->checked);
 }
 
-TEST_CASE("meta: an engine read out of IDA, checked against its own shipped scripts", "[meta]")
+TEST_CASE("meta: an engine curated from IDA, checked against its own shipped scripts", "[meta]")
 {
     auto const* lib = gsc::catalog::library_of("iw6");
 
     REQUIRE(lib != nullptr);
 
-    // spawn reads four arguments and does not count them: a fifth, as shipped scripts pass, is ignored
+    // spawn reads four arguments and does not count them; the fifth is read by trigger_radius's own spawn function
     auto const* spawn = lib->find("spawn", false);
 
-    REQUIRE(spawn->params.size() == 4);
+    REQUIRE(spawn->params.size() == 5);
     REQUIRE(spawn->required == 2);
     REQUIRE_FALSE(spawn->bounded);
 
@@ -113,9 +113,9 @@ TEST_CASE("meta: an engine read out of IDA, checked against its own shipped scri
     // iprintlnbold builds its message from every argument it is given
     REQUIRE(lib->find("iprintlnbold", false)->variadic);
 
-    // a dedicated server leaves what only a client does as natives that ignore their
-    // arguments: one that reads nothing says nothing it could be checked by
-    REQUIRE_FALSE(lib->find("stoploopsound", true)->checked);
+    // curated by hand, so a builtin that reads nothing is still checked: stoploopsound takes no argument
+    REQUIRE(lib->find("stoploopsound", true)->checked);
+    REQUIRE(lib->find("stoploopsound", true)->params.empty());
 }
 
 } // namespace xsk::test
