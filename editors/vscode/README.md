@@ -12,6 +12,10 @@ What you get in `.gsc`, `.csc` and `.gsh` files:
 - **Completion.** The functions of the script and of the ones it includes, the
   engine's builtin functions and methods, macros and keywords. Behind
   `maps\mp\_utility::` only the functions of that script.
+- **Hover and go to definition.** A function shows how it is declared and the
+  comment written above it, and jumps to that declaration in its own script. So
+  do macros, parameters, locals, and the scripts and headers an include names.
+  A builtin says it is one.
 
 ## Setup
 

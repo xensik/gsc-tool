@@ -18,7 +18,7 @@ namespace fs = std::filesystem;
 // how far above a document an include is looked for
 constexpr auto max_levels = 16;
 
-auto read(settings const& cfg, document const& doc, unit::documents const& open, std::string const& name) -> std::optional<std::string>
+auto read(settings const& cfg, document const& doc, unit::documents const& open, std::string const& name, std::string& found) -> std::optional<std::string>
 {
     auto roots = std::vector<fs::path>{};
 
@@ -45,7 +45,10 @@ auto read(settings const& cfg, document const& doc, unit::documents const& open,
         for (auto const& [uri, other] : open)
         {
             if (other.path == path)
+            {
+                found = path;
                 return other.text;
+            }
         }
 
         auto ec = std::error_code{};
@@ -57,6 +60,7 @@ auto read(settings const& cfg, document const& doc, unit::documents const& open,
         {
             auto const data = utils::file::read(path);
 
+            found = path;
             return std::string{ data.begin(), data.end() };
         }
         catch (std::exception const&)
@@ -71,7 +75,7 @@ auto read(settings const& cfg, document const& doc, unit::documents const& open,
 } // namespace
 
 unit::unit(settings const& cfg, gsc::dialect const& lang, document const& doc, documents const& open)
-    : files{ [&cfg, &doc, &open](std::string const& name) { return read(cfg, doc, open, name); } },
+    : files{ [this, &cfg, &doc, &open](std::string const& name) { return read(cfg, doc, open, name, located[name]); } },
       env{ .syntax = lang.syntax, .engine = std::string{ lang.engine }, .files = &files },
       scripts{ &env, doc.path.ends_with(".csc") ? ".csc" : ".gsc" },
       file{ files.add(doc.path, doc.text) }

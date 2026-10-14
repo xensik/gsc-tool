@@ -83,6 +83,24 @@ struct editor
         return out;
     }
 
+    // what the editor shows for the name at a place, empty for nothing
+    auto hover(std::string_view name, i64 line, i64 character) -> std::string
+    {
+        return request("textDocument/hover", json::object{ { "textDocument", json::object{ { "uri", std::format("file:///ws/{}", name) } } }, { "position", json::object{ { "line", line }, { "character", character } } } })["result"]["contents"]["value"].str();
+    }
+
+    // 'uri line:begin-end' of where the name at a place is declared, empty for nowhere
+    auto declared(std::string_view name, i64 line, i64 character) -> std::string
+    {
+        auto const reply = request("textDocument/definition", json::object{ { "textDocument", json::object{ { "uri", std::format("file:///ws/{}", name) } } }, { "position", json::object{ { "line", line }, { "character", character } } } });
+        auto const& at = reply["result"];
+
+        if (at.is_null())
+            return {};
+
+        return std::format("{} {}:{}-{}", at["uri"].str(), at["range"]["start"]["line"].num(), at["range"]["start"]["character"].num(), at["range"]["end"]["character"].num());
+    }
+
     // 'line:column text type' for every token, with a '+' for each modifier bit set
     auto tokens(std::string_view name, std::string_view text) -> std::vector<std::string>
     {
@@ -187,11 +205,13 @@ TEST_CASE("lsp: the server says what it can do", "[lsp]")
     REQUIRE(caps["textDocumentSync"]["change"].num() == 1);
     REQUIRE(caps["completionProvider"]["triggerCharacters"][0].str() == ":");
     REQUIRE(caps["semanticTokensProvider"]["full"].flag());
+    REQUIRE(caps["hoverProvider"].flag());
+    REQUIRE(caps["definitionProvider"].flag());
     REQUIRE(caps["semanticTokensProvider"]["legend"]["tokenTypes"].items().size() == lsp::token_types.size());
 
     SECTION("a request it does not know gets an error, a notification nothing")
     {
-        REQUIRE(ed.request("textDocument/hover", json::object{})["error"]["code"].num() == -32601);
+        REQUIRE(ed.request("textDocument/references", json::object{})["error"]["code"].num() == -32601);
         REQUIRE(ed.notify("$/setTrace", json::object{}).empty());
     }
 
@@ -397,6 +417,56 @@ TEST_CASE("lsp: completion offers what can be written there", "[lsp]")
     }
 }
 
+TEST_CASE("lsp: a name says what it is and where it is declared", "[lsp]")
+{
+    auto ed = editor{};
+
+    ed.open("maps/util.gsc", "// waits for a thing\n// then for another\nhelper( a, b )\n{\n}\n");
+    ed.open("common.gsh", "#define LIMIT 5\n");
+    ed.open("main.gsc", "#include maps\\util;\n#inline common;\n\n/*\n * starts it all\n */\nmain( who )\n{\n    x = LIMIT;\n    helper( x, who );\n    maps\\util::helper( x, x );\n    other();\n    who setmodel( \"a\" );\n    self.field = x;\n}\n\nother()\n{\n    thread main( 1 );\n    x = 2;\n}\n");
+
+    SECTION("a function of an included script, with the comment above it")
+    {
+        REQUIRE(ed.hover("main.gsc", 9, 6) == "```gsc\nhelper( a, b )\n```\n\nwaits for a thing  \nthen for another\n\n*maps/util.gsc*");
+        REQUIRE(ed.declared("main.gsc", 9, 6) == "file:///ws/maps/util.gsc 2:0-6");
+        REQUIRE(ed.declared("main.gsc", 10, 16) == "file:///ws/maps/util.gsc 2:0-6");
+    }
+
+    SECTION("a function of the document, with its block comment")
+    {
+        REQUIRE(ed.hover("main.gsc", 11, 5) == "```gsc\nother()\n```");
+        REQUIRE(ed.hover("main.gsc", 18, 12) == "```gsc\nmain( who )\n```\n\nstarts it all");
+        REQUIRE(ed.declared("main.gsc", 18, 12) == "file:///ws/main.gsc 6:0-4");
+    }
+
+    SECTION("a script or a header named by an include")
+    {
+        REQUIRE(ed.declared("main.gsc", 0, 12) == "file:///ws/maps/util.gsc 0:0-0");
+        REQUIRE(ed.declared("main.gsc", 1, 9) == "file:///ws/common.gsh 0:0-0");
+        REQUIRE(ed.declared("main.gsc", 10, 6) == "file:///ws/maps/util.gsc 0:0-0");
+    }
+
+    SECTION("a macro, a builtin, a parameter and a local")
+    {
+        REQUIRE(ed.hover("main.gsc", 8, 9) == "```gsc\n#define LIMIT 5\n```\n\n*macro in common.gsh*");
+        REQUIRE(ed.declared("main.gsc", 8, 9) == "file:///ws/common.gsh 0:8-13");
+        REQUIRE(ed.hover("main.gsc", 12, 10) == "```gsc\nsetmodel\n```\n\n*builtin method*");
+        REQUIRE(ed.declared("main.gsc", 12, 10).empty());
+        REQUIRE(ed.declared("main.gsc", 9, 16) == "file:///ws/main.gsc 6:6-9");
+        REQUIRE(ed.hover("main.gsc", 12, 4) == "```gsc\nwho\n```\n\n*parameter*");
+        REQUIRE(ed.declared("main.gsc", 13, 18) == "file:///ws/main.gsc 8:4-5");
+        REQUIRE(ed.declared("main.gsc", 19, 4) == "file:///ws/main.gsc 19:4-5");
+    }
+
+    SECTION("nothing for a field, a keyword or a blank")
+    {
+        REQUIRE(ed.hover("main.gsc", 13, 10).empty());
+        REQUIRE(ed.hover("main.gsc", 13, 5).empty());
+        REQUIRE(ed.hover("main.gsc", 18, 6).empty());
+        REQUIRE(ed.hover("main.gsc", 2, 0).empty());
+    }
+}
+
 TEST_CASE("lsp: the game decides the language", "[lsp][feature]")
 {
     auto const text = std::string_view{ "#namespace demo;\n\nfunction main( a )\n{\n    b = a;\n}\n" };
@@ -408,6 +478,19 @@ TEST_CASE("lsp: the game decides the language", "[lsp][feature]")
         REQUIRE(ed.open("main.gsc", text)["diagnostics"].items().empty());
         REQUIRE(has(ed.tokens("main.gsc", text), "3:1 function keyword"));
         REQUIRE(has(ed.tokens("main.gsc", text), "3:10 main function +1"));
+    }
+
+    SECTION("a t7 call names a namespace, and '&' takes a function")
+    {
+        auto ed = editor{ "t7" };
+
+        ed.open("scripts/shared/util_shared.gsc", "#namespace util;\n\nfunction private wait_for( a )\n{\n}\n");
+        ed.open("main.gsc", "#using scripts\\shared\\util_shared;\n\n#namespace demo;\n\nfunction main( a )\n{\n    util::wait_for( a );\n    f = &main;\n}\n");
+
+        REQUIRE(ed.declared("main.gsc", 6, 12) == "file:///ws/scripts/shared/util_shared.gsc 2:17-25");
+        REQUIRE(ed.declared("main.gsc", 7, 10) == "file:///ws/main.gsc 4:9-13");
+        REQUIRE(ed.declared("main.gsc", 0, 10) == "file:///ws/scripts/shared/util_shared.gsc 0:0-0");
+        REQUIRE(ed.hover("main.gsc", 6, 20) == "```gsc\na\n```\n\n*parameter*");
     }
 
     SECTION("iw5 has neither")

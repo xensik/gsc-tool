@@ -28,6 +28,7 @@ struct unit
 {
     using documents = std::unordered_map<std::string, document>;
 
+    std::unordered_map<std::string, std::string> located; // by the name asked for, the file it was found at
     gsc::sources files;
     gsc::source_env env;
     gsc::index scripts;
@@ -35,7 +36,7 @@ struct unit
 
     unit(settings const& cfg, gsc::dialect const& lang, document const& doc, documents const& open);
 
-    // env points at files, and the index at env
+    // the files point back at this, env at the files, and the index at env
     unit(unit const&) = delete;
     auto operator=(unit const&) -> unit& = delete;
 };

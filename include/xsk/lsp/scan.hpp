@@ -1,0 +1,28 @@
+// Copyright 2026 xensik. All rights reserved.
+//
+// Use of this source code is governed by a GNU GPLv3 license
+// that can be found in the LICENSE file.
+
+#pragma once
+
+#include "xsk/stdinc.hpp"
+#include "xsk/gsc/lang/syntax.hpp"
+#include "xsk/gsc/lang/token.hpp"
+#include "xsk/lsp/document.hpp"
+
+namespace xsk::lsp
+{
+
+// A document read token by token as it is written: comments and line breaks
+// included, no macro expanded, no header spliced in. What the editor points at is
+// in here, and nowhere else is it where the editor sees it.
+auto scan(document const& doc, gsc::syntax flags) -> std::vector<gsc::token>;
+
+// the token before or after one that is not a line break nor a comment, null at either end
+auto near(std::vector<gsc::token> const& toks, usize at, int step) -> gsc::token const*;
+
+// The parameters of the function a name declares, when it reads 'name ( ... ) {'.
+// Whether a function can be declared where the name is, the caller knows.
+auto declares(std::vector<gsc::token> const& toks, usize at) -> std::optional<std::vector<std::string>>;
+
+} // namespace xsk::lsp

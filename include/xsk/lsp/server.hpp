@@ -11,6 +11,7 @@
 #include "xsk/gsc/lang/dialect.hpp"
 #include "xsk/lsp/document.hpp"
 #include "xsk/lsp/settings.hpp"
+#include "xsk/lsp/target.hpp"
 
 namespace xsk::lsp
 {
@@ -22,6 +23,7 @@ namespace xsk::lsp
 // - diagnostics: what the lexer, the preprocessor, the parser and the checker report
 // - semantic tokens: the document as it is written, token by token
 // - completion: functions, methods, macros and keywords
+// - hover and definition: what a name stands for and where it is declared
 struct server
 {
 private:
@@ -57,6 +59,9 @@ private:
     auto report(document const& doc) const -> json;
     auto completion(json const& params) -> json;
     auto tokens(json const& params) -> json;
+    auto hover(json const& params) -> json;
+    auto definition(json const& params) -> json;
+    auto lookup(json const& params) -> std::optional<target>;
     auto find(json const& params) -> document*;
 };
 

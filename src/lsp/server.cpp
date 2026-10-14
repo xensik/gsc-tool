@@ -9,6 +9,7 @@
 #include "xsk/gsc/lang/parser.hpp"
 #include "xsk/lsp/complete.hpp"
 #include "xsk/lsp/highlight.hpp"
+#include "xsk/lsp/resolve.hpp"
 #include "xsk/lsp/server.hpp"
 #include "xsk/lsp/text.hpp"
 #include "xsk/lsp/unit.hpp"
@@ -132,6 +133,14 @@ auto server::handle(json const& msg) -> std::vector<json>
         {
             out.push_back(respond(id, tokens(params)));
         }
+        else if (method == "textDocument/hover")
+        {
+            out.push_back(respond(id, hover(params)));
+        }
+        else if (method == "textDocument/definition")
+        {
+            out.push_back(respond(id, definition(params)));
+        }
         else if (request)
         {
             out.push_back(fail(id, method_not_found, std::format("method '{}' is not implemented", method)));
@@ -173,6 +182,8 @@ auto server::initialize(json const& params) -> json
                               // 1: the whole text comes with every change
                               { "textDocumentSync", json::object{ { "openClose", true }, { "change", 1 }, { "save", true } } },
                               { "completionProvider", json::object{ { "triggerCharacters", json::array{ ":" } } } },
+                              { "hoverProvider", true },
+                              { "definitionProvider", true },
                               { "semanticTokensProvider", json::object{ { "legend", json::object{ { "tokenTypes", std::move(types) }, { "tokenModifiers", std::move(modifiers) } } }, { "full", true } } },
                           } },
         { "serverInfo", json::object{ { "name", "gsc-lsp" }, { "version", XSK_VERSION_STR } } },
@@ -356,6 +367,78 @@ auto server::tokens(json const& params) -> json
     }
 
     return json::object{ { "data", std::move(data) } };
+}
+
+// The declaration in a block of code, then the comment above it, then what it is
+// and where: what a name tells about itself in the editor.
+auto server::hover(json const& params) -> json
+{
+    auto const found = lookup(params);
+
+    if (!found.has_value())
+        return nullptr;
+
+    auto text = std::format("```gsc\n{}\n```", found->detail);
+
+    if (!found->about.empty())
+    {
+        // a line break of the comment is one in the hover too, not a space
+        text += "\n\n";
+
+        for (auto const c : found->about)
+            text += c == '\n' ? std::string{ "  \n" } : std::string{ c };
+    }
+
+    auto label = std::string{};
+
+    switch (found->type)
+    {
+        case target::kind::script: label = found->path; break;
+        case target::kind::function: label = found->script; break;
+        case target::kind::builtin_function: label = "builtin function"; break;
+        case target::kind::builtin_method: label = "builtin method"; break;
+        case target::kind::macro:
+            if (found->path.empty())
+                label = "predefined macro";
+            else
+                label = found->script.empty() ? "macro" : std::format("macro in {}", found->script);
+            break;
+        case target::kind::parameter: label = "parameter"; break;
+        case target::kind::local: label = "local variable"; break;
+    }
+
+    if (!label.empty())
+        text += std::format("\n\n*{}*", label);
+
+    return json::object{ { "contents", json::object{ { "kind", "markdown" }, { "value", std::move(text) } } } };
+}
+
+// where a name is declared, nothing for what the engine or the preprocessor gives
+auto server::definition(json const& params) -> json
+{
+    auto const found = lookup(params);
+
+    if (!found.has_value() || found->path.empty())
+        return nullptr;
+
+    auto const start = json::object{ { "line", found->line }, { "character", found->begin } };
+    auto const end = json::object{ { "line", found->line }, { "character", found->end } };
+
+    return json::object{ { "uri", path_to_uri(found->path) }, { "range", json::object{ { "start", start }, { "end", end } } } };
+}
+
+auto server::lookup(json const& params) -> std::optional<target>
+{
+    auto const* doc = find(params);
+
+    if (doc == nullptr || lang_ == nullptr)
+        return std::nullopt;
+
+    auto const line = static_cast<usize>(params["position"]["line"].num());
+    auto const column = utf8_offset(doc->line(line), static_cast<u32>(params["position"]["character"].num()));
+    auto world = unit{ cfg_, *lang_, *doc, docs_ };
+
+    return resolve(*doc, world, natives_.has_value() ? &*natives_ : nullptr, line, column);
 }
 
 auto server::find(json const& params) -> document*

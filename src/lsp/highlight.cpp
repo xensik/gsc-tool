@@ -5,9 +5,8 @@
 
 #include "xsk/stdinc.hpp"
 #include "xsk/gsc/lang/keywords.hpp"
-#include "xsk/gsc/lang/lexer.hpp"
-#include "xsk/gsc/lang/source.hpp"
 #include "xsk/lsp/highlight.hpp"
+#include "xsk/lsp/scan.hpp"
 #include "xsk/lsp/text.hpp"
 
 namespace xsk::lsp
@@ -52,18 +51,9 @@ struct painter
     u32 last_line{ 0 };
     u32 last_start{ 0 };
 
-    // the token before or after one that is not a line break nor a comment, null at either end
     auto near(usize at, int step) const -> token const*
     {
-        for (auto i = static_cast<i64>(at) + step; i >= 0 && i < static_cast<i64>(toks.size()); i += step)
-        {
-            auto const& tok = toks[static_cast<usize>(i)];
-
-            if (tok.type != token::NEWLINE && tok.type != token::COMMENT)
-                return &tok;
-        }
-
-        return nullptr;
+        return lsp::near(toks, at, step);
     }
 
     // one line of a token: the protocol has no token that runs over a line break
@@ -110,30 +100,12 @@ struct painter
         if (depth > ((flags & gsc::syntax::arc) ? 1u : 0u))
             return false;
 
-        auto found = std::vector<std::string>{};
-        auto level = 0;
-        auto i = at + 1;
+        auto const found = lsp::declares(toks, at);
 
-        for (; i < toks.size(); i++)
-        {
-            auto const& tok = toks[i];
-
-            if (tok.type == token::LPAREN)
-                level++;
-            else if (tok.type == token::RPAREN && --level == 0)
-                break;
-            else if (tok.type == token::NAME && level == 1)
-                found.push_back(gsc::make_token(tok.data));
-            else if (tok.type == token::LBRACE || tok.type == token::RBRACE || tok.type == token::SEMICOLON)
-                return false;
-        }
-
-        auto const* next = i < toks.size() ? near(i, 1) : nullptr;
-
-        if (next == nullptr || next->type != token::LBRACE)
+        if (!found.has_value())
             return false;
 
-        params.insert(found.begin(), found.end());
+        params.insert(found->begin(), found->end());
         return true;
     }
 
@@ -273,15 +245,7 @@ struct painter
 
 auto highlight(document const& doc, gsc::syntax flags, gsc::builtins const* natives) -> std::vector<u32>
 {
-    auto files = gsc::sources{};
-    auto const env = gsc::source_env{ .syntax = flags, .engine = {}, .files = &files };
-    auto const file = files.add(doc.path, doc.text);
-    auto diag = gsc::diagnostics{};
-    auto lexer = gsc::lexer{ &env, &diag, file, files.text(file), true };
-    auto paint = painter{ doc, flags, natives, {}, {} };
-
-    for (auto tok = lexer.lex(); tok.type != token::EOS; tok = lexer.lex())
-        paint.toks.push_back(std::move(tok));
+    auto paint = painter{ doc, flags, natives, scan(doc, flags), {} };
 
     paint.run();
     return std::move(paint.out);
