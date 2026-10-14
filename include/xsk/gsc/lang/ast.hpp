@@ -6,7 +6,7 @@
 #pragma once
 
 #include "xsk/stdinc.hpp"
-#include "xsk/pool.hpp"
+#include "xsk/utils/pooled.hpp"
 #include "xsk/gsc/lang/export_flags.hpp"
 #include "xsk/gsc/lang/location.hpp"
 
@@ -15,7 +15,8 @@ namespace xsk::gsc
 
 // One node set for every dialect. A node a dialect does not have never comes out of
 // its parser.
-struct node
+// every node comes from the pool, see utils::pooled
+struct node : public utils::pooled
 {
     using ptr = std::unique_ptr<node>;
 
@@ -154,7 +155,6 @@ struct node
     auto operator=(node const&) -> node& = delete;
     auto operator=(node&&) -> node& = delete;
     virtual ~node() = default;
-    XSK_POOLED
     auto kind() const -> type { return kind_; }
     auto loc() const -> location const& { return loc_; }
     // for the nodes the decompiler builds: the offset of the instruction they come from,

@@ -339,7 +339,7 @@ Neither piece fills a per-function table of locals for the LSP yet.
 
 The index maps a file to its functions, with name, params, location and doc comment. That is the query `include_cache_` answers for the compiler today. One index serves the compiler and the LSP, and `include_cache_` goes away.
 
-- Keep ASTs only for open documents. The comment in `include/xsk/pool.hpp` already warns about holding many programs alive.
+- Keep ASTs only for open documents. The comment in `include/xsk/utils/pool.hpp` already warns about holding many programs alive.
 - The fallback that disassembles a compiled include becomes a provider callback. Stock scripts with no source still resolve, and `gsc-lang` does not link the back end.
 
 ### LSP features

@@ -17,7 +17,7 @@ They do **not** share a base class. They share a design, not code. A change in o
 
 Shared code is small and lives in two places:
 - `xsk::utils` (`src/utils/`, `include/xsk/utils/`) — file I/O, endian-aware `reader`/`writer`, zlib wrappers, string helpers.
-- `include/xsk/stdinc.hpp` (std umbrella + integer aliases) and `include/xsk/pool.hpp` (node allocator), both at the `xsk` root.
+- `include/xsk/stdinc.hpp` (std umbrella + integer aliases), at the `xsk` root. The AST node allocator is `utils::pool`, with `utils::pooled` as the base a type derives from to use it.
 
 ## Pipeline
 
@@ -142,11 +142,11 @@ scripts/tidy.sh              # clang-tidy; --fix to apply
 - Type aliases from `xsk/stdinc.hpp`: `u8 u16 u32 u64`, `i8..i64`, `f32 f64`, `usize`. Use them, never the raw `std::uint32_t` spellings (older code in `main.cpp` still does; new code shouldn't).
 - `#include "xsk/stdinc.hpp"` first (it pulls the whole std lib + aliases), then component headers. `common/*.hpp` headers rely on `types.hpp` having included `stdinc.hpp` and include nothing themselves — keep that order. Keep `.cpp` includes minimal.
 - AST: every node has `using ptr = std::unique_ptr<T>` and a static `make()`; node kind via the `node::type` enum (`common/ast.hpp`); test/cast with the node's own `is<T>()`/`as<T>()` template helpers, never `dynamic_cast`.
-- AST nodes and assembly instructions are **pool-allocated**: they declare `XSK_POOLED` (`include/xsk/pool.hpp`), a thread-local size-class free list. Only the *sized* `operator delete` is declared, on purpose, so any deletion path that can't supply the size fails to compile. New hot small types can opt in the same way; anything else uses the normal allocator.
+- AST nodes are **pool-allocated**: `node` derives from `utils::pooled` (`include/xsk/utils/pooled.hpp`), whose `operator new` and sized `operator delete` go to `utils::pool`, a thread-local size-class free list. Only the *sized* `operator delete` is declared, on purpose, so any deletion path that can't supply the size fails to compile. A hot small type can opt in by deriving from `utils::pooled` (with a virtual destructor if it is deleted through a base); anything else uses the normal allocator. IR instructions and operands live by value in vectors and need none of it.
 - Ownership is `unique_ptr` end to end. The decompiler rebuilds the AST by simulating a stack of `node::ptr`.
 - Binary I/O: always go through `utils::reader`/`utils::writer`; they handle endianness via a swap flag. Never raw-cast pointers into the byte buffer.
 - Errors are exceptions, one identical set per family (`common/exception.hpp`): `comp_error`/`ppr_error` carry a `location`; `error`/`asm_error`/`disasm_error`/`decomp_error` are message-only. `main.cpp` catches `std::exception` per file and continues.
-- Mark deliberate shortcuts with a `ponytail:` comment naming the ceiling and the upgrade path (see `pool.hpp` for the pattern).
+- Mark deliberate shortcuts with a `ponytail:` comment naming the ceiling and the upgrade path (see `utils/pool.hpp` for the pattern).
 
 ## File formats
 
