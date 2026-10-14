@@ -4,6 +4,8 @@
 // that can be found in the LICENSE file.
 
 #include "common.hpp"
+#include "xsk/gsc/catalog/builtins.hpp"
+#include "xsk/gsc/engine/iw5_pc.hpp"
 #include <catch_amalgamated.hpp>
 
 namespace xsk::test
@@ -20,7 +22,7 @@ auto iw5() -> gsc::builtins const*
 {
     // ponytail: deliberate leak. A static with a destructor would trip
     // -Wexit-time-destructors, which debug builds warn about.
-    static auto const* table = new gsc::builtins{ *gsc::builtins::load("iw5", "pc32") };
+    static auto const* table = new gsc::builtins{ gsc::iw5_pc::builtins() };
     return table;
 }
 
@@ -606,14 +608,14 @@ TEST_CASE("builtins: the table of a game", "[checker]")
 
     SECTION("the consoles have tables of their own, the Treyarch engines none")
     {
-        REQUIRE(gsc::builtins::load("iw5", "ps3").has_value());
-        REQUIRE(gsc::builtins::load("h1", "pc64").has_value());
-        REQUIRE_FALSE(gsc::builtins::load("t6", "pc32").has_value());
+        REQUIRE(gsc::catalog::builtins_of("iw5", "ps3").has_value());
+        REQUIRE(gsc::catalog::builtins_of("h1", "pc64").has_value());
+        REQUIRE_FALSE(gsc::catalog::builtins_of("t6", "pc32").has_value());
     }
 
     SECTION("iw9 keeps its builtins by hash, a name is one when its hash is")
     {
-        auto const iw9 = gsc::builtins::load("iw9", "pc64");
+        auto const iw9 = gsc::catalog::builtins_of("iw9", "pc64");
 
         REQUIRE(iw9.has_value());
         REQUIRE(iw9->is_function("abs"));

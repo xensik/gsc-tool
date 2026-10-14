@@ -11,6 +11,7 @@
 #include "xsk/gsc/isa/iw/assembler.hpp"
 #include "xsk/gsc/isa/iw/disassembler.hpp"
 #include "xsk/gsc/isa/iw/layout.hpp"
+#include "xsk/gsc/catalog/contexts.hpp"
 #include <catch_amalgamated.hpp>
 
 namespace xsk::test
@@ -25,14 +26,14 @@ namespace
 // a destructor would trip -Wexit-time-destructors, which debug builds warn about.
 auto engine_of(std::string_view game, std::string_view system) -> iw::engine const*
 {
-    static auto* loaded = new std::map<std::string, std::unique_ptr<iw::engine>>{};
+    static auto* loaded = new std::map<std::string, std::unique_ptr<iw::context>>{};
 
     auto& slot = (*loaded)[std::format("{}/{}", game, system)];
 
     if (slot == nullptr)
-        slot = iw::engine::load(game, system, false);
+        slot = catalog::iw_context(game, system, false);
 
-    return slot.get();
+    return &slot->engine();
 }
 
 auto bytes_of(std::string_view text) -> std::span<u8 const>

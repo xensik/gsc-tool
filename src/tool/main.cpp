@@ -6,6 +6,8 @@
 #include "xsk/stdinc.hpp"
 #include "xsk/utils/file.hpp"
 #include "xsk/utils/string.hpp"
+#include "xsk/gsc/catalog/builtins.hpp"
+#include "xsk/gsc/catalog/contexts.hpp"
 #include "xsk/gsc/container/gscbin.hpp"
 #include "xsk/gsc/ir/devmap.hpp"
 #include "xsk/gsc/ir/text.hpp"
@@ -232,7 +234,7 @@ struct frontend
     std::optional<gsc::builtins> natives;
 
     // 'compiled' lists the functions of a script there is no source for
-    frontend(options const& opts, gsc::dialect const& lang, gsc::index::provider compiled = nullptr) : lang{ &lang }, files{ [workdir = opts.workdir](std::string const& name) { return read_text(workdir, name); } }, env{ .syntax = lang.syntax, .engine = std::string{ lang.engine }, .files = &files }, scripts{ &env, opts.client ? ".csc" : ".gsc", std::move(compiled) }, natives{ gsc::builtins::load(lang.game, opts.system) }
+    frontend(options const& opts, gsc::dialect const& lang, gsc::index::provider compiled = nullptr) : lang{ &lang }, files{ [workdir = opts.workdir](std::string const& name) { return read_text(workdir, name); } }, env{ .syntax = lang.syntax, .engine = std::string{ lang.engine }, .files = &files }, scripts{ &env, opts.client ? ".csc" : ".gsc", std::move(compiled) }, natives{ gsc::catalog::builtins_of(lang.game, opts.system) }
     {
     }
 
@@ -327,10 +329,10 @@ struct backend
 {
     std::string_view game;
     std::string_view title;
-    std::unique_ptr<gsc::iw::engine> iw;
-    std::unique_ptr<gsc::arc::engine> arc;
-    std::unique_ptr<gsc::arc::engine> arc_1b; // t7 scripts of the older bytecode version
-    gsc::source_env env;                      // what the printer needs to write a decompiled script
+    std::unique_ptr<gsc::iw::context> iw;
+    std::unique_ptr<gsc::arc::context> arc;
+    std::unique_ptr<gsc::arc::context> arc_1b; // t7 scripts of the older bytecode version
+    gsc::source_env env;                       // what the printer needs to write a decompiled script
 };
 
 // t7 scripts come in two bytecode versions and a directory can mix them: the version
@@ -338,12 +340,12 @@ struct backend
 auto reader_of(options const& opts, backend& be, std::vector<u8> const& data) -> gsc::arc::engine const*
 {
     if (be.game != "t7" || data.size() < 8 || data[7] != 0x1B)
-        return be.arc.get();
+        return &be.arc->engine();
 
     if (be.arc_1b == nullptr)
-        be.arc_1b = gsc::arc::engine::load(be.game, opts.system, opts.client, 0x1B);
+        be.arc_1b = gsc::catalog::arc_context(be.game, opts.system, opts.client, 0x1B);
 
-    return be.arc_1b.get();
+    return &be.arc_1b->engine();
 }
 
 // The two streams of an Infinity Ward script come in one .gscbin, or for zonetool in
@@ -397,7 +399,7 @@ auto disassemble_file(options const& opts, backend& be, fs::path const& file, fs
     {
         auto const image = read_image(opts, file);
 
-        text = gsc::print_assembly(gsc::iw::disassembler{ be.iw.get() }.disassemble(image.script, image.stack), gsc::iw::layouts, be.title);
+        text = gsc::print_assembly(gsc::iw::disassembler{ &be.iw->engine() }.disassemble(image.script, image.stack), gsc::iw::layouts, be.title);
     }
 
     if (!opts.dry_run)
@@ -425,7 +427,7 @@ auto decompile_file(options const& opts, backend& be, fs::path const& file, fs::
     {
         auto const image = read_image(opts, file);
 
-        prog = gsc::iw::decompiler{ be.iw.get(), be.env.syntax }.decompile(gsc::iw::disassembler{ be.iw.get() }.disassemble(image.script, image.stack));
+        prog = gsc::iw::decompiler{ &be.iw->engine(), be.env.syntax }.decompile(gsc::iw::disassembler{ &be.iw->engine() }.disassemble(image.script, image.stack));
     }
 
     if (!opts.dry_run)
@@ -445,7 +447,7 @@ auto assemble_file(options const& opts, backend& be, fs::path const& file, fs::p
         rel = fs::path{ be.game } / rel / file.filename().replace_extension(server ? ".gsc" : ".csc");
 
         auto script = gsc::parse_assembly(data, gsc::arc::layouts);
-        auto const output = gsc::arc::assembler{ be.arc.get() }.assemble(script);
+        auto const output = gsc::arc::assembler{ &be.arc->engine() }.assemble(script);
 
         if (!opts.dry_run)
             utils::file::save(fs::path{ "assembled" } / rel, output);
@@ -456,7 +458,7 @@ auto assemble_file(options const& opts, backend& be, fs::path const& file, fs::p
 
         auto script = gsc::parse_assembly(data, gsc::iw::layouts);
 
-        save_image(opts, fs::path{ "assembled" } / rel, gsc::iw::assembler{ be.iw.get() }.assemble(script));
+        save_image(opts, fs::path{ "assembled" } / rel, gsc::iw::assembler{ &be.iw->engine() }.assemble(script));
     }
 
     std::cout << std::format("assembled {}\n", rel.generic_string());
@@ -476,7 +478,7 @@ auto compiled_functions(options const& opts, backend& be, std::string const& scr
     auto const* ext = opts.client ? ".cscbin" : ".gscbin";
     auto file = opts.workdir / fs::path{ script + ext };
 
-    if (auto const id = be.iw->token_id(script); !utils::file::exists(file) && id != 0)
+    if (auto const id = be.iw->engine().token_id(script); !utils::file::exists(file) && id != 0)
         file = opts.workdir / fs::path{ std::to_string(id) + ext };
 
     if (!utils::file::exists(file))
@@ -487,7 +489,7 @@ auto compiled_functions(options const& opts, backend& be, std::string const& scr
         auto const image = gsc::gscbin::read(utils::file::read(file));
         auto out = std::vector<gsc::symbol>{};
 
-        for (auto const& func : gsc::iw::disassembler{ be.iw.get() }.disassemble(image.script, image.stack).functions)
+        for (auto const& func : gsc::iw::disassembler{ &be.iw->engine() }.disassemble(image.script, image.stack).functions)
             out.push_back({ func.name, {}, {} });
 
         return out;
@@ -510,9 +512,9 @@ auto rename_file(options const& opts, backend& be, fs::path const& file, fs::pat
         return result::success;
 
     if (utils::string::is_number(name))
-        name = be.iw->token_name(static_cast<u32>(std::stoul(name)));
+        name = be.iw->engine().token_name(static_cast<u32>(std::stoul(name)));
     else if (utils::string::is_hex_number(name))
-        name = be.iw->token_name(static_cast<u32>(std::stoul(name, nullptr, 16)));
+        name = be.iw->engine().token_name(static_cast<u32>(std::stoul(name, nullptr, 16)));
 
     // an id the engine has no name for stays as it is
     rel = fs::path{ be.game } / rel / (name.starts_with("_id_") ? file.filename() : fs::path{ name + ext.string() });
@@ -576,16 +578,16 @@ auto compile_file(options const& opts, frontend& fe, backend& be, fs::path const
         }
         else if (be.arc != nullptr)
         {
-            auto script = gsc::arc::compiler{ be.arc.get(), &fe.env, &diag }.compile(*prog, file.string());
+            auto script = gsc::arc::compiler{ &be.arc->engine(), &fe.env, &diag }.compile(*prog, file.string());
 
             script.name = name;
-            output = gsc::arc::assembler{ be.arc.get() }.assemble(script, mapped ? &map : nullptr);
+            output = gsc::arc::assembler{ &be.arc->engine() }.assemble(script, mapped ? &map : nullptr);
         }
         else
         {
-            auto script = gsc::iw::compiler{ be.iw.get(), &fe.env, &names, &diag, opts.dev }.compile(*prog);
+            auto script = gsc::iw::compiler{ &be.iw->engine(), &fe.env, &names, &diag, opts.dev }.compile(*prog);
 
-            image = gsc::iw::assembler{ be.iw.get() }.assemble(script, mapped ? &map : nullptr);
+            image = gsc::iw::assembler{ &be.iw->engine() }.assemble(script, mapped ? &map : nullptr);
         }
     }
     catch (std::exception const& e)
@@ -690,7 +692,7 @@ auto execute(options const& opts, mode mode, game game, fs::path const& path) ->
 
     if (mode == mode::assemble || mode == mode::disassemble || mode == mode::decompile || mode == mode::compile || mode == mode::rename)
     {
-        ses.back = std::make_unique<backend>(lang->game, lang->engine, gsc::iw::engine::load(lang->game, opts.system, opts.client), gsc::arc::engine::load(lang->game, opts.system, opts.client), nullptr, gsc::source_env{ .syntax = lang->syntax, .engine = std::string{ lang->engine }, .files = nullptr });
+        ses.back = std::make_unique<backend>(lang->game, lang->engine, gsc::catalog::iw_context(lang->game, opts.system, opts.client), gsc::catalog::arc_context(lang->game, opts.system, opts.client), nullptr, gsc::source_env{ .syntax = lang->syntax, .engine = std::string{ lang->engine }, .files = nullptr });
 
         if (ses.back->iw == nullptr && ses.back->arc == nullptr)
         {
@@ -699,11 +701,11 @@ auto execute(options const& opts, mode mode, game game, fs::path const& path) ->
         }
 
         if (ses.back->arc != nullptr)
-            ses.back->arc->fixup = opts.t6fixup;
+            ses.back->arc->engine().fixup = opts.t6fixup;
 
         // ponytail: the Treyarch games and iw9 know their scripts by hash, and there
         // is no table from hash to path to rename them by
-        if (mode == mode::rename && (ses.back->iw == nullptr || (ses.back->iw->features & gsc::iw::feature::hash)))
+        if (mode == mode::rename && (ses.back->iw == nullptr || (ses.back->iw->engine().features & gsc::iw::feature::hash)))
         {
             std::cerr << std::format("rename not implemented for game '{}'\n", lang->game);
             return result::failure;

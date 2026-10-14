@@ -8,6 +8,11 @@
 #include "xsk/stdinc.hpp"
 #include "xsk/gsc/ir/opcode.hpp"
 
+namespace xsk::gsc
+{
+struct builtins;
+}
+
 namespace xsk::gsc::s1_pc
 {
 
@@ -22,5 +27,8 @@ extern std::array<std::pair<u8, opcode>, code_count> const code_list;
 extern std::array<std::pair<u16, char const*>, func_count> const func_list;
 extern std::array<std::pair<u16, char const*>, meth_count> const meth_list;
 extern std::array<std::pair<u32, char const*>, token_count> const token_list;
+
+// the names of the engine's builtins, which is all the front end needs of it
+auto builtins() -> gsc::builtins;
 
 } // namespace xsk::gsc::s1_pc

@@ -6,22 +6,7 @@
 #include "xsk/stdinc.hpp"
 #include "xsk/gsc/error.hpp"
 #include "xsk/gsc/isa/iw/engine.hpp"
-#include "xsk/gsc/engine/h1.hpp"
-#include "xsk/gsc/engine/h2.hpp"
-#include "xsk/gsc/engine/iw5_pc.hpp"
-#include "xsk/gsc/engine/iw5_ps.hpp"
-#include "xsk/gsc/engine/iw5_xb.hpp"
-#include "xsk/gsc/engine/iw6_pc.hpp"
-#include "xsk/gsc/engine/iw6_ps.hpp"
-#include "xsk/gsc/engine/iw6_xb.hpp"
-#include "xsk/gsc/engine/iw7.hpp"
-#include "xsk/gsc/engine/iw8.hpp"
 #include "xsk/gsc/engine/iw9.hpp"
-#include "xsk/gsc/engine/s1_pc.hpp"
-#include "xsk/gsc/engine/s1_ps.hpp"
-#include "xsk/gsc/engine/s1_xb.hpp"
-#include "xsk/gsc/engine/s2.hpp"
-#include "xsk/gsc/engine/s4.hpp"
 
 namespace xsk::gsc::iw
 {
@@ -53,13 +38,76 @@ engine::engine()
     op_to_code_.fill(-1);
 }
 
-auto engine::add_codes(auto const& list) -> void
+auto engine::add_codes(std::span<std::pair<u8, opcode> const> list) -> void
 {
     for (auto const& entry : list)
     {
         code_to_op_[entry.first] = entry.second;
         op_to_code_[static_cast<usize>(entry.second)] = entry.first;
     }
+}
+
+auto engine::add_funcs(std::span<std::pair<u16, char const*> const> list) -> void
+{
+    add(func_map_, func_map_rev_, list);
+}
+
+auto engine::add_meths(std::span<std::pair<u16, char const*> const> list) -> void
+{
+    add(meth_map_, meth_map_rev_, list);
+}
+
+auto engine::add_tokens(std::span<std::pair<u32, char const*> const> list) -> void
+{
+    add(token_map_, token_map_rev_, list);
+}
+
+auto engine::add_func_hashes(std::span<std::pair<u64, char const*> const> list) -> void
+{
+    add(func_hashes_, list);
+}
+
+auto engine::add_meth_hashes(std::span<std::pair<u64, char const*> const> list) -> void
+{
+    add(meth_hashes_, list);
+}
+
+auto engine::add_path_hashes(std::span<std::pair<u64, char const*> const> list) -> void
+{
+    add(path_hashes_, list);
+}
+
+auto engine::add_name_hashes(std::span<std::pair<u64, char const*> const> list) -> void
+{
+    add(name_hashes_, list);
+}
+
+auto engine::set_crypt(std::span<std::pair<crypt, i32> const> list, std::span<u8 const> rots) -> void
+{
+    crypt_list_ = list;
+    crypt_rots_ = rots;
+}
+
+auto engine::add_func(std::string const& name, u16 id) -> void
+{
+    if (func_map_rev_.contains(name) || func_map_.contains(id))
+        throw error(std::format("builtin function '{}' already defined", name));
+
+    auto const& kept = added_.emplace_back(name);
+
+    func_map_.insert({ id, kept });
+    func_map_rev_.insert({ kept, id });
+}
+
+auto engine::add_meth(std::string const& name, u16 id) -> void
+{
+    if (meth_map_rev_.contains(name) || meth_map_.contains(id))
+        throw error(std::format("builtin method '{}' already defined", name));
+
+    auto const& kept = added_.emplace_back(name);
+
+    meth_map_.insert({ id, kept });
+    meth_map_rev_.insert({ kept, id });
 }
 
 auto engine::add(auto& map, auto& rev, auto const& list) -> void
@@ -80,104 +128,6 @@ auto engine::add(auto& map, auto const& list) -> void
 
     for (auto const& entry : list)
         map.insert({ entry.first, entry.second });
-}
-
-// One engine per game and system. The consoles of the seventh generation are big
-// endian and have tables of their own.
-auto engine::load(std::string_view game, std::string_view system, bool client) -> std::unique_ptr<engine>
-{
-    auto out = std::unique_ptr<engine>(new engine);
-    auto& e = *out;
-
-    auto const ps = system == "ps3";
-    auto const xb = system == "xb2";
-
-    e.client = client;
-
-    // the engines that keep names as ids: opcodes, builtins and tokens
-    auto const named = [&e](feature features, u32 strings, auto const& codes, auto const& funcs, auto const& meths, auto const& tokens) {
-        e.features = features;
-        e.string_count = strings;
-        e.add_codes(codes);
-        add(e.func_map_, e.func_map_rev_, funcs);
-        add(e.meth_map_, e.meth_map_rev_, meths);
-        add(e.token_map_, e.token_map_rev_, tokens);
-    };
-
-    if (game == "iw5")
-    {
-        e.big_endian = ps || xb;
-
-        if (ps)
-            named(feature::none, iw5_ps::max_string_id, iw5_ps::code_list, iw5_ps::func_list, iw5_ps::meth_list, iw5_ps::token_list);
-        else if (xb)
-            named(feature::none, iw5_xb::max_string_id, iw5_xb::code_list, iw5_xb::func_list, iw5_xb::meth_list, iw5_xb::token_list);
-        else
-            named(system == "pc64" ? feature::anim8 : feature::none, iw5_pc::max_string_id, iw5_pc::code_list, iw5_pc::func_list, iw5_pc::meth_list, iw5_pc::token_list);
-    }
-    else if (game == "iw6")
-    {
-        e.big_endian = ps || xb;
-
-        if (ps)
-            named(feature::none, iw6_ps::max_string_id, iw6_ps::code_list, iw6_ps::func_list, iw6_ps::meth_list, iw6_ps::token_list);
-        else if (xb)
-            named(feature::none, iw6_xb::max_string_id, iw6_xb::code_list, iw6_xb::func_list, iw6_xb::meth_list, iw6_xb::token_list);
-        else
-            named(feature::str4, iw6_pc::max_string_id, iw6_pc::code_list, iw6_pc::func_list, iw6_pc::meth_list, iw6_pc::token_list);
-    }
-    else if (game == "s1")
-    {
-        e.big_endian = ps || xb;
-
-        if (ps)
-            named(feature::none, s1_ps::max_string_id, s1_ps::code_list, s1_ps::func_list, s1_ps::meth_list, s1_ps::token_list);
-        else if (xb)
-            named(feature::none, s1_xb::max_string_id, s1_xb::code_list, s1_xb::func_list, s1_xb::meth_list, s1_xb::token_list);
-        else
-            named(feature::str4, s1_pc::max_string_id, s1_pc::code_list, s1_pc::func_list, s1_pc::meth_list, s1_pc::token_list);
-    }
-    else if (game == "iw7")
-    {
-        named(feature::str4 | feature::tok4 | feature::offs9, iw7::max_string_id, iw7::code_list, iw7::func_list, iw7::meth_list, iw7::token_list);
-    }
-    else if (game == "iw8")
-    {
-        named(feature::str4 | feature::tok4 | feature::params | feature::offs8 | feature::extension, iw8::max_string_id, iw8::code_list, iw8::func_list, iw8::meth_list, iw8::token_list);
-        e.crypt_list_ = iw8::crypt_list;
-        e.crypt_rots_ = iw8::crypt_rots;
-    }
-    else if (game == "iw9")
-    {
-        e.features = feature::str4 | feature::params | feature::hash | feature::farcall | feature::switch8;
-        e.add_codes(iw9::code_list);
-        add(e.func_hashes_, iw9::func_list);
-        add(e.meth_hashes_, iw9::meth_list);
-        add(e.path_hashes_, iw9::path_list);
-        add(e.name_hashes_, iw9::hash_list);
-    }
-    else if (game == "s2")
-    {
-        named(feature::str4 | feature::offs8 | feature::casestr0, s2::max_string_id, s2::code_list, s2::func_list, s2::meth_list, s2::token_list);
-    }
-    else if (game == "s4")
-    {
-        named(feature::str4 | feature::tok4 | feature::params | feature::offs8 | feature::extension, s4::max_string_id, s4::code_list, s4::func_list, s4::meth_list, s4::token_list);
-    }
-    else if (game == "h1")
-    {
-        named(feature::str4, h1::max_string_id, h1::code_list, h1::func_list, h1::meth_list, h1::token_list);
-    }
-    else if (game == "h2")
-    {
-        named(feature::str4 | feature::offs8, h2::max_string_id, h2::code_list, h2::func_list, h2::meth_list, h2::token_list);
-    }
-    else
-    {
-        return nullptr;
-    }
-
-    return out;
 }
 
 auto engine::has_opcode(opcode op) const -> bool

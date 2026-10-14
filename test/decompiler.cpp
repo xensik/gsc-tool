@@ -15,6 +15,7 @@
 #include "xsk/gsc/isa/iw/layout.hpp"
 #include "xsk/gsc/lang/dialect.hpp"
 #include "xsk/gsc/lang/printer.hpp"
+#include "xsk/gsc/catalog/contexts.hpp"
 #include <catch_amalgamated.hpp>
 
 namespace xsk::test
@@ -45,20 +46,22 @@ auto source_of(std::string_view game, program const& prog) -> std::string
 // what it would see of a shipped script: offsets, and labels named after them.
 auto decompile_iw(std::string_view game, std::string_view system, std::string_view text) -> std::string
 {
-    auto const eng = iw::engine::load(game, system, false);
+    auto const ctx = catalog::iw_context(game, system, false);
+    auto const* eng = &ctx->engine();
     auto script = parse_assembly(bytes_of(text), iw::layouts);
-    auto const image = iw::assembler{ eng.get() }.assemble(script);
-    auto const prog = iw::decompiler{ eng.get(), dialect::find(game)->syntax }.decompile(iw::disassembler{ eng.get() }.disassemble(image.script, image.stack));
+    auto const image = iw::assembler{ eng }.assemble(script);
+    auto const prog = iw::decompiler{ eng, dialect::find(game)->syntax }.decompile(iw::disassembler{ eng }.disassemble(image.script, image.stack));
 
     return source_of(game, *prog);
 }
 
 auto decompile_arc(std::string_view game, std::string_view system, std::string_view text) -> std::string
 {
-    auto const eng = arc::engine::load(game, system, false);
+    auto const ctx = catalog::arc_context(game, system, false);
+    auto const* eng = &ctx->engine();
     auto script = parse_assembly(bytes_of(text), arc::layouts);
-    auto const file = arc::assembler{ eng.get() }.assemble(script);
-    auto const prog = arc::decompiler{ eng.get(), dialect::find(game)->syntax }.decompile(arc::disassembler{ eng.get() }.disassemble(file));
+    auto const file = arc::assembler{ eng }.assemble(script);
+    auto const prog = arc::decompiler{ eng, dialect::find(game)->syntax }.decompile(arc::disassembler{ eng }.disassemble(file));
 
     return source_of(game, *prog);
 }

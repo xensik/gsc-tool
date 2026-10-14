@@ -4,6 +4,7 @@
 // that can be found in the LICENSE file.
 
 #include "xsk/stdinc.hpp"
+#include "xsk/gsc/catalog/builtins.hpp"
 #include "xsk/gsc/lang/checker.hpp"
 #include "xsk/gsc/lang/parser.hpp"
 #include "xsk/lsp/complete.hpp"
@@ -195,7 +196,7 @@ auto server::configure(json const& options) -> void
         cfg_.workdir = (std::filesystem::path{ root_ } / workdir).lexically_normal().generic_string();
 
     lang_ = gsc::dialect::find(cfg_.game);
-    natives_ = lang_ != nullptr ? gsc::builtins::load(lang_->game, resolve_system(cfg_.game, cfg_.system)) : std::nullopt;
+    natives_ = lang_ != nullptr ? gsc::catalog::builtins_of(lang_->game, resolve_system(cfg_.game, cfg_.system)) : std::nullopt;
 }
 
 auto server::open(json const& params, std::vector<json>& out) -> void

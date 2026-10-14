@@ -17,6 +17,9 @@
 #include "xsk/gsc/isa/iw/decompiler.hpp"
 #include "xsk/gsc/isa/iw/disassembler.hpp"
 #include "xsk/gsc/isa/iw/layout.hpp"
+#include "xsk/gsc/engine/iw5_pc_context.hpp"
+#include "xsk/gsc/engine/t6_context.hpp"
+#include "xsk/gsc/engine/t7_context.hpp"
 #include <catch_amalgamated.hpp>
 
 namespace xsk::test
@@ -35,28 +38,32 @@ using lines = std::vector<std::string>;
 
 constexpr auto script_name = "scripts/shared/demo.gsc";
 
+// Each game's own context, the way a program for that game takes it.
 // ponytail: deliberate leaks. Loading an engine fills its tables, and a static with
 // a destructor would trip -Wexit-time-destructors, which debug builds warn about.
 auto arc_engine(dialect d) -> arc::engine const*
 {
-    static auto const* t6 = arc::engine::load("t6", "pc32", false).release();
-    static auto const* t7 = arc::engine::load("t7", "pc64", false).release();
+    static auto const* t6 = new t6::context{};
+    static auto const* t7 = new t7::context{};
 
-    return d == dialect::t6 ? t6 : t7;
+    return d == dialect::t6 ? &t6->engine() : &t7->engine();
+}
+
+auto iw5() -> iw5_pc::context const&
+{
+    static auto const* ctx = new iw5_pc::context{};
+
+    return *ctx;
 }
 
 auto iw_engine() -> iw::engine const*
 {
-    static auto const* iw5 = iw::engine::load("iw5", "pc32", false).release();
-
-    return iw5;
+    return &iw5().engine();
 }
 
 auto iw_natives() -> builtins const*
 {
-    static auto const* iw5 = new builtins{ *builtins::load("iw5", "pc32") };
-
-    return iw5;
+    return &iw5().natives();
 }
 
 // One function as 'name operand operand'. Nothing has an offset before it is
@@ -241,23 +248,23 @@ TEST_CASE("compiler: t7 namespaces and imports", "[compiler][arc]")
         auto const out = compile("#namespace foo;\nfunction main() { bar(); other::baz( 1 ); self thread bar(); x = &bar; }");
 
         REQUIRE(listing(find(out, "foo", "main")) == lines{
-            "safe_create_local_variables x 0",
-            "pre_script_call",
-            "script_function_call foo bar 0 34",
-            "dec_top",
-            "pre_script_call",
-            "get_byte 1",
-            "script_function_call other baz 1 2",
-            "dec_top",
-            "pre_script_call",
-            "get_self",
-            "script_method_thread_call foo bar 0 37",
-            "dec_top",
-            "get_function foo bar 0 33",
-            "eval_local_variable_ref_cached 0",
-            "set_variable_field",
-            "end",
-        });
+                                                         "safe_create_local_variables x 0",
+                                                         "pre_script_call",
+                                                         "script_function_call foo bar 0 34",
+                                                         "dec_top",
+                                                         "pre_script_call",
+                                                         "get_byte 1",
+                                                         "script_function_call other baz 1 2",
+                                                         "dec_top",
+                                                         "pre_script_call",
+                                                         "get_self",
+                                                         "script_method_thread_call foo bar 0 37",
+                                                         "dec_top",
+                                                         "get_function foo bar 0 33",
+                                                         "eval_local_variable_ref_cached 0",
+                                                         "set_variable_field",
+                                                         "end",
+                                                     });
     }
 
     SECTION("assert gets a devblock of its own and no namespace")
@@ -265,14 +272,14 @@ TEST_CASE("compiler: t7 namespaces and imports", "[compiler][arc]")
         auto const out = compile("#namespace foo;\nfunction main() { assert( 1 ); }");
 
         REQUIRE(listing(find(out, "foo", "main")) == lines{
-            "check_clear_params",
-            "devblock_begin loc_6",
-            "pre_script_call",
-            "get_byte 1",
-            "script_function_call  assert 1 50",
-            "dec_top",
-            "end",
-        });
+                                                         "check_clear_params",
+                                                         "devblock_begin loc_6",
+                                                         "pre_script_call",
+                                                         "get_byte 1",
+                                                         "script_function_call  assert 1 50",
+                                                         "dec_top",
+                                                         "end",
+                                                     });
     }
 
     SECTION("parameter kinds and export flags")
@@ -294,12 +301,12 @@ TEST_CASE("compiler: t7 expressions", "[compiler][arc]")
         auto const out = compile("function main() { self.a = level.b; }");
 
         REQUIRE(listing(out.functions.at(0)) == lines{
-            "check_clear_params",
-            "eval_level_field_variable b",
-            "eval_self_field_variable_ref a",
-            "set_variable_field",
-            "end",
-        });
+                                                    "check_clear_params",
+                                                    "eval_level_field_variable b",
+                                                    "eval_self_field_variable_ref a",
+                                                    "set_variable_field",
+                                                    "end",
+                                                });
     }
 
     SECTION("an event name is a name hash, a hash literal is djb2")
@@ -349,33 +356,33 @@ TEST_CASE("compiler: t7 statements", "[compiler][arc]")
         auto const out = compile("function main( arr )\n{\n    foreach ( v in arr )\n    {\n    }\n}");
 
         REQUIRE(listing(out.functions.at(0)) == lines{
-            "safe_create_local_variables arr 0 v 0 __k3 0 __a3 0 __new___k3 0",
-            "eval_local_variable_cached 4",
-            "eval_local_variable_ref_cached 1",
-            "set_variable_field",
-            "eval_local_variable_cached 1",
-            "first_array_key",
-            "eval_local_variable_ref_cached 2",
-            "set_variable_field",
-            "eval_local_variable_cached 2",
-            "is_defined",
-            "jump_on_false loc_19",
-            "eval_local_variable_cached 2",
-            "eval_local_variable_cached 1",
-            "eval_array",
-            "eval_local_variable_ref_cached 3",
-            "set_variable_field",
-            "eval_local_variable_cached 2",
-            "eval_local_variable_cached 1",
-            "next_array_key",
-            "eval_local_variable_ref_cached 0",
-            "set_variable_field",
-            "eval_local_variable_cached 0",
-            "eval_local_variable_ref_cached 2",
-            "set_variable_field",
-            "jump loc_8",
-            "end",
-        });
+                                                    "safe_create_local_variables arr 0 v 0 __k3 0 __a3 0 __new___k3 0",
+                                                    "eval_local_variable_cached 4",
+                                                    "eval_local_variable_ref_cached 1",
+                                                    "set_variable_field",
+                                                    "eval_local_variable_cached 1",
+                                                    "first_array_key",
+                                                    "eval_local_variable_ref_cached 2",
+                                                    "set_variable_field",
+                                                    "eval_local_variable_cached 2",
+                                                    "is_defined",
+                                                    "jump_on_false loc_19",
+                                                    "eval_local_variable_cached 2",
+                                                    "eval_local_variable_cached 1",
+                                                    "eval_array",
+                                                    "eval_local_variable_ref_cached 3",
+                                                    "set_variable_field",
+                                                    "eval_local_variable_cached 2",
+                                                    "eval_local_variable_cached 1",
+                                                    "next_array_key",
+                                                    "eval_local_variable_ref_cached 0",
+                                                    "set_variable_field",
+                                                    "eval_local_variable_cached 0",
+                                                    "eval_local_variable_ref_cached 2",
+                                                    "set_variable_field",
+                                                    "jump loc_8",
+                                                    "end",
+                                                });
     }
 
     SECTION("a keyed foreach orders its frame 'key, value, next, array'")
@@ -390,10 +397,10 @@ TEST_CASE("compiler: t7 statements", "[compiler][arc]")
         auto const out = compile("function main() { const limit = 6; return limit; }");
 
         REQUIRE(listing(out.functions.at(0)) == lines{
-            "safe_create_local_variables limit 0",
-            "get_byte 6",
-            "ret",
-        });
+                                                    "safe_create_local_variables limit 0",
+                                                    "get_byte 6",
+                                                    "ret",
+                                                });
     }
 
     SECTION("a function declared in a dev block runs as one")
@@ -446,12 +453,12 @@ function make()
     SECTION("methods are exported under the class name, a member is a field of self")
     {
         REQUIRE(listing(find(out, "cbase", "__constructor")) == lines{
-            "check_clear_params",
-            "get_zero",
-            "eval_self_field_variable_ref count",
-            "set_variable_field",
-            "end",
-        });
+                                                                    "check_clear_params",
+                                                                    "get_zero",
+                                                                    "eval_self_field_variable_ref count",
+                                                                    "set_variable_field",
+                                                                    "end",
+                                                                });
 
         REQUIRE(listing(find(out, "cbase", "bump")).at(1) == "eval_self_field_variable_ref count");
     }
@@ -461,12 +468,12 @@ function make()
         REQUIRE(listing(find(out, "cbase", "__destructor")) == lines{ "check_clear_params", "end" });
 
         REQUIRE(listing(find(out, "cchild", "__constructor")) == lines{
-            "check_clear_params",
-            "pre_script_call",
-            "script_function_call cbase __constructor 0 2",
-            "dec_top",
-            "end",
-        });
+                                                                     "check_clear_params",
+                                                                     "pre_script_call",
+                                                                     "script_function_call cbase __constructor 0 2",
+                                                                     "dec_top",
+                                                                     "end",
+                                                                 });
     }
 
     SECTION("an inherited method is called through the class that declares it")
@@ -487,30 +494,30 @@ function make()
 
         REQUIRE(init.flags == 0x06);
         REQUIRE(bound == lines{
-            "get_function cbase __destructor 0 1",
-            "get_function cbase bump 0 1",
-            "get_function cbase __constructor 0 1",
-            "get_function cchild __destructor 0 1",
-            "get_function cchild __constructor 0 1",
-            "get_function cchild twice 0 1",
-        });
+                             "get_function cbase __destructor 0 1",
+                             "get_function cbase bump 0 1",
+                             "get_function cbase __constructor 0 1",
+                             "get_function cchild __destructor 0 1",
+                             "get_function cchild __constructor 0 1",
+                             "get_function cchild twice 0 1",
+                         });
     }
 
     SECTION("new builds the object and runs its constructor, '->' calls through the vtable")
     {
         REQUIRE(listing(find(out, "demo", "make")) == lines{
-            "safe_create_local_variables o 0",
-            "new_object cchild",
-            "script_function_call_class __constructor 0",
-            "dec_top",
-            "eval_local_variable_ref_cached 0",
-            "set_variable_field",
-            "pre_script_call",
-            "eval_local_variable_cached 0",
-            "script_function_call_class twice 0",
-            "dec_top",
-            "end",
-        });
+                                                          "safe_create_local_variables o 0",
+                                                          "new_object cchild",
+                                                          "script_function_call_class __constructor 0",
+                                                          "dec_top",
+                                                          "eval_local_variable_ref_cached 0",
+                                                          "set_variable_field",
+                                                          "pre_script_call",
+                                                          "eval_local_variable_cached 0",
+                                                          "script_function_call_class twice 0",
+                                                          "dec_top",
+                                                          "end",
+                                                      });
     }
 
     SECTION("the whole script assembles and disassembles")

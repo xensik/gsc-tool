@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> **Rewrite in progress on `new-arch`.** `new.arch.md` is the plan and tracks what has landed. On this branch the old `src/gsc`, `src/arc`, `src/tool` and their headers are gone, apart from the engine tables. The new front end lives in `src/gsc/lang` and `include/xsk/gsc/lang`: lexer, preprocessor, parser, AST and printer, one set for every game, reporting to a diagnostics sink and never throwing. A checker runs after the parser (name resolution and the rules a grammar cannot express), with a symbol index for includes. The back end is being rebuilt under `src/gsc/ir` (one opcode enum, typed operands, layout tables, text assembly), `src/gsc/isa/iw`, `src/gsc/isa/arc` and `src/gsc/container`. `gsc-tool` builds with `parse` and `check` for every game with a dialect, and every other mode and switch of the old tool for the Infinity Ward ones, t6 and t7. t8, t9 and jup are not implemented. `gsc-lsp` (`src/lsp`, `src/server`, tests tagged `[lsp]`) is the language server on top of that front end, and `editors/vscode` the extension that runs it. The old tree is checked out at `../gsc-tool-old`, with reference outputs to diff against (`scripts/reference.sh`). One type per header. Everything below still describes the old layout, except the conventions, which hold.
+> **Rewrite in progress on `new-arch`.** `new.arch.md` is the plan and tracks what has landed. On this branch the old `src/gsc`, `src/arc`, `src/tool` and their headers are gone, apart from the engine tables. The new front end lives in `src/gsc/lang` and `include/xsk/gsc/lang`: lexer, preprocessor, parser, AST and printer, one set for every game, reporting to a diagnostics sink and never throwing. A checker runs after the parser (name resolution and the rules a grammar cannot express), with a symbol index for includes. The back end is being rebuilt under `src/gsc/ir` (one opcode enum, typed operands, layout tables, text assembly), `src/gsc/isa/iw`, `src/gsc/isa/arc` and `src/gsc/container`. `gsc-tool` builds with `parse` and `check` for every game with a dialect, and every other mode and switch of the old tool for the Infinity Ward ones, t6 and t7. t8, t9 and jup are not implemented. A program for one game names that game's context (`xsk/gsc/engine/iw5_pc_context.hpp`, `t7_context.hpp`, ...) and links no other game's tables; only `gsc-catalog` knows every game by name, and only the tool, the server and the tests link it. `gsc-lsp` (`src/lsp`, tests tagged `[lsp]`) is the language server on top of that front end, and `editors/vscode` the extension that runs it. The old tree is checked out at `../gsc-tool-old`, with reference outputs to diff against (`scripts/reference.sh`). One type per header. Everything below still describes the old layout, except the conventions, which hold.
 
 Knowledge base and working guidelines for this repo. Core code is in `include/xsk/` (public headers) and `src/` (implementation). Headers mirror the `src/` layout 1:1.
 
@@ -88,16 +88,16 @@ Raw equivalent: `premake5 gmake2` (Linux/macOS) or `premake5 vs2022` (Windows), 
 - **C++20**, static runtime, `warnings "Extra"`, **release sets `fatalwarnings "All"`** — release must be warning-clean.
 - Debug builds on non-Windows add `-Wglobal-constructors -Wexit-time-destructors` (`report_static_init()` in `premake5.lua`). **Keep static state constant-initialized** — no work before `main`, no destructors after `exit`. `pool`'s thread-locals are POD-and-zero for exactly this reason. Release skips the flags because cxxopts trips them.
 - `premake5.lua` regenerates `include/xsk/version.hpp` from git tags/branch/rev-count on every run (gitignored; don't hand-edit).
-- Five projects: apps `xsk-tool` (target `gsc-tool`) and `xsk-tests`; static libs `xsk-utils`, `xsk-gsc`, `xsk-arc`; vendored `zlib`. `cxxopts` and `catch2` are header-only/amalgamated. Deps are git submodules in `deps/` with a `.lua` module each.
-- CI (`.github/workflows/main.yml`) builds release on Windows (x86/x64), macOS (arm64) and Linux (amd64/arm64, clang-18), runs `xsk-tests` on every one of them, and on tag push drafts a GitHub release plus a multi-arch Docker image signed with cosign.
+- Five projects: apps `xsk-tool` (target `gsc-tool`) and `gsc-tests`; static libs `xsk-utils`, `xsk-gsc`, `xsk-arc`; vendored `zlib`. `cxxopts` and `catch2` are header-only/amalgamated. Deps are git submodules in `deps/` with a `.lua` module each.
+- CI (`.github/workflows/main.yml`) builds release on Windows (x86/x64), macOS (arm64) and Linux (amd64/arm64, clang-18), runs `gsc-tests` on every one of them, and on tag push drafts a GitHub release plus a multi-arch Docker image signed with cosign.
 
 ## Testing
 
-There is a Catch2 test target (`test/`, built as `xsk-tests`) — `test/main.cpp` defines `main` explicitly because MSVC won't pull it from the amalgamated lib.
+There is a Catch2 test target (`test/`, built as `gsc-tests`) — `test/main.cpp` defines `main` explicitly because MSVC won't pull it from the amalgamated lib.
 
 ```bash
-make -C build config=release_arm64 -j8 && ./build/bin/arm64/release/xsk-tests
-./build/bin/arm64/release/xsk-tests "[lexer]"     # tags: [utils] [lexer] [ppr], plus [gsc] [arc] [feature]
+make -C build config=release_arm64 -j8 && ./build/bin/arm64/release/gsc-tests
+./build/bin/arm64/release/gsc-tests "[lexer]"     # tags: [utils] [lexer] [ppr], plus [gsc] [arc] [feature]
 ```
 
 Covered today: `utils` (reader/writer endianness, zlib, assembly operands), the **lexer**, the **preprocessor**, the **assembler** (`[assembler]`, text assembly included) and the T7 **compiler** (`[compiler]`). Nothing covers the decompiler outside the corpus round trips.
@@ -177,4 +177,4 @@ Git: feature branches off `dev`, PRs into `dev`; `prod` is the release branch. B
 - Adding/fixing an engine → touch its `engine/<name>.cpp` + the `*_code`/`_func`/`_meth`/`_token`/`_hash` tables, the header in `include/xsk/<fam>/engine/`, and register it in `main.cpp` (`init_<game>` + the `games`/`games_rev`/`machs` maps + the `-g` help string). Set feature flags in the context constructor.
 - A behavior that differs by game is almost always a feature flag, not an `if`.
 - Whatever you change in one family, check whether `gsc` and `arc` both need it.
-- Before opening a PR: `scripts/format.sh`, a release build (warnings are fatal there), `xsk-tests`, and a round-trip diff for anything touching a pipeline stage.
+- Before opening a PR: `scripts/format.sh`, a release build (warnings are fatal there), `gsc-tests`, and a round-trip diff for anything touching a pipeline stage.

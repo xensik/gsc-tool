@@ -15,8 +15,21 @@ namespace xsk::gsc
 // point into the engine tables, which live for the whole program.
 struct builtins
 {
-    std::unordered_set<std::string_view> functions;
-    std::unordered_set<std::string_view> methods;
+    // looked up by a view, kept as a copy: a program can add names of its own
+    struct name_hash
+    {
+        using is_transparent = void;
+
+        auto operator()(std::string_view name) const noexcept -> usize
+        {
+            return std::hash<std::string_view>{}(name);
+        }
+    };
+
+    using names = std::unordered_set<std::string, name_hash, std::equal_to<>>;
+
+    names functions;
+    names methods;
 
     // An engine that keeps its builtins by hash knows more of them than it has names
     // for: there a name is one when its hash is in the table.
@@ -35,9 +48,8 @@ struct builtins
         return name.starts_with("_meth_") || methods.contains(name) || (hash != nullptr && method_ids.contains(hash(name)));
     }
 
-    // The table of a game on a system ("pc32", "pc64", "ps3", "xb2"). Nothing for a
-    // game that has none: the Treyarch engines resolve every name by hash at load time.
-    static auto load(std::string_view game, std::string_view system) -> std::optional<builtins>;
+    // the names of an engine's tables, see the builtins() of each under xsk/gsc/engine/
+    static auto of(std::span<std::pair<u16, char const*> const> funcs, std::span<std::pair<u16, char const*> const> meths) -> builtins;
 };
 
 } // namespace xsk::gsc

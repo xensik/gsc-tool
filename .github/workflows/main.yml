@@ -66,7 +66,7 @@ jobs:
         run: msbuild /m /v:minimal /p:Configuration=${{matrix.config}} /p:Platform=${{matrix.platform}} build/gsc-tool.sln
 
       - name: Run tests
-        run: build/bin/${{matrix.arch}}/${{matrix.config}}/xsk-tests.exe
+        run: build/bin/${{matrix.arch}}/${{matrix.config}}/gsc-tests.exe
 
       - name: Upload ${{matrix.arch}} ${{matrix.config}} binaries
         uses: actions/upload-artifact@v7
@@ -108,7 +108,7 @@ jobs:
         run: make -C build config=${{matrix.config}}_${{matrix.arch}} -j$(sysctl -n hw.logicalcpu)
 
       - name: Run tests
-        run: build/bin/${{matrix.arch}}/${{matrix.config}}/xsk-tests
+        run: build/bin/${{matrix.arch}}/${{matrix.config}}/gsc-tests
 
       - name: Upload ${{matrix.arch}} ${{matrix.config}} binaries
         uses: actions/upload-artifact@v7
@@ -190,7 +190,7 @@ jobs:
          CXX: clang++-18
 
       - name: Run tests
-        run: build/bin/${{matrix.arch}}/${{matrix.config}}/xsk-tests
+        run: build/bin/${{matrix.arch}}/${{matrix.config}}/gsc-tests
 
       - name: Upload ${{matrix.arch}} ${{matrix.config}} binaries
         uses: actions/upload-artifact@v7

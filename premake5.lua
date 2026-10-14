@@ -84,7 +84,7 @@ function report_static_init()
 end
 
 workspace "gsc-tool"
-    startproject "xsk-tool"
+    startproject "gsc-tool"
     location "./build"
     objdir "%{wks.location}/obj/%{cfg.buildcfg}/%{prj.name}"
     targetdir "%{wks.location}/bin/%{cfg.platform}/%{cfg.buildcfg}"
@@ -158,7 +158,7 @@ workspace "gsc-tool"
         linkoptions "-arch arm64"
     filter {}
 
-project "xsk-tool"
+project "gsc-tool"
     kind "ConsoleApp"
     language "C++"
 
@@ -166,8 +166,9 @@ project "xsk-tool"
 
     report_static_init()
 
-    dependson "xsk-utils"
-    dependson "xsk-lang"
+    dependson "gsc-utils"
+    dependson "gsc-catalog"
+    dependson "gsc-lang"
     dependson "xsk-gsc"
 
     files {
@@ -178,9 +179,10 @@ project "xsk-tool"
     }
 
     links {
+        "gsc-catalog",
         "xsk-gsc",
-        "xsk-lang",
-        "xsk-utils",
+        "gsc-lang",
+        "gsc-utils",
     }
 
     includedirs {
@@ -190,7 +192,7 @@ project "xsk-tool"
     cxxopts:link()
     zlib:link()
 
-project "xsk-utils"
+project "gsc-utils"
     kind "StaticLib"
     language "C++"
 
@@ -208,7 +210,7 @@ project "xsk-utils"
 
     zlib:include()
 
-project "xsk-lang"
+project "gsc-lang"
     kind "StaticLib"
     language "C++"
 
@@ -220,7 +222,8 @@ project "xsk-lang"
         "./src/gsc/lang/**.cpp",
         -- the language half of the engine tables: the names of the builtins
         "./src/gsc/engine/*_func.cpp",
-        "./src/gsc/engine/*_meth.cpp"
+        "./src/gsc/engine/*_meth.cpp",
+        "./src/gsc/engine/*_builtins.cpp"
     }
 
     includedirs {
@@ -242,7 +245,9 @@ project "xsk-gsc"
         "./src/gsc/engine/*_token.cpp",
         "./src/gsc/engine/*_hash.cpp",
         "./src/gsc/engine/*_path.cpp",
-        "./src/gsc/engine/*_crypt.cpp"
+        "./src/gsc/engine/*_crypt.cpp",
+        -- each game's context, the one thing a program for one game needs to name
+        "./src/gsc/engine/*_context.cpp"
     }
 
     includedirs {
@@ -251,7 +256,24 @@ project "xsk-gsc"
 
     zlib:include()
 
-project "xsk-server"
+-- Every engine by name, for the programs that serve them all. A program for one
+-- game links gsc-lang and xsk-gsc alone, names that game's context, and gets that
+-- game's tables and no other's.
+project "gsc-catalog"
+    kind "StaticLib"
+    language "C++"
+
+    report_static_init()
+
+    files {
+        "./src/gsc/catalog/**.cpp"
+    }
+
+    includedirs {
+        "./include",
+    }
+
+project "gsc-lsp-srv"
     kind "ConsoleApp"
     language "C++"
 
@@ -259,18 +281,20 @@ project "xsk-server"
 
     report_static_init()
 
-    dependson "xsk-utils"
-    dependson "xsk-lang"
-    dependson "xsk-lsp"
+    dependson "gsc-utils"
+    dependson "gsc-catalog"
+    dependson "gsc-lang"
+    dependson "gsc-lsp-lib"
 
     files {
-        "./src/server/**.cpp"
+        "./src/lsp/main.cpp"
     }
 
     links {
-        "xsk-lsp",
-        "xsk-lang",
-        "xsk-utils",
+        "gsc-lsp-lib",
+        "gsc-catalog",
+        "gsc-lang",
+        "gsc-utils",
     }
 
     includedirs {
@@ -279,7 +303,7 @@ project "xsk-server"
 
     zlib:link()
 
-project "xsk-lsp"
+project "gsc-lsp-lib"
     kind "StaticLib"
     language "C++"
 
@@ -289,22 +313,28 @@ project "xsk-lsp"
         "./src/lsp/**.cpp"
     }
 
+    -- the executable's, the library is what the tests link
+    removefiles {
+        "./src/lsp/main.cpp"
+    }
+
     includedirs {
         "./include",
     }
 
-project "xsk-tests"
+project "gsc-tests"
     kind "ConsoleApp"
     language "C++"
 
-    targetname "xsk-tests"
+    targetname "gsc-tests"
 
     report_static_init()
 
-    dependson "xsk-utils"
-    dependson "xsk-lang"
+    dependson "gsc-utils"
+    dependson "gsc-catalog"
+    dependson "gsc-lang"
     dependson "xsk-gsc"
-    dependson "xsk-lsp"
+    dependson "gsc-lsp-lib"
 
     files {
         "./test/**.h",
@@ -319,10 +349,11 @@ project "xsk-tests"
     }
 
     links {
-        "xsk-lsp",
+        "gsc-lsp-lib",
+        "gsc-catalog",
         "xsk-gsc",
-        "xsk-lang",
-        "xsk-utils",
+        "gsc-lang",
+        "gsc-utils",
     }
 
     includedirs {

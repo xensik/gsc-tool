@@ -21,10 +21,18 @@ public:
     bool fixup{ false }; // read past what broken third party compilers left in t6 scripts
     u64 magic{ 0 };      // the first 8 bytes of a script, bytecode version included
 
-    // Nothing for a game that is not a Treyarch one. 'system' is "pc32", "pc64",
-    // "ps3", "xb2" or "wiiu". 'version' is the bytecode version byte of a script
-    // to read, and 0 stands for the one the game writes.
-    static auto load(std::string_view game, std::string_view system, bool client, u8 version = 0) -> std::unique_ptr<engine>;
+    engine();
+
+    // the names keep pointing into the tables, so it stays where it was made
+    engine(engine const&) = delete;
+    auto operator=(engine const&) -> engine& = delete;
+
+    // An engine is filled from the tables of one game, see the contexts under
+    // xsk/gsc/engine/. The tables have to outlive it, which static ones do.
+    auto add_codes(std::span<std::pair<u8, opcode> const> list) -> void;
+    auto add_codes(std::span<std::pair<u16, opcode> const> list) -> void;
+    auto add_hashes(std::span<std::pair<u32, char const*> const> list) -> void;
+    auto add_hash(u32 id, std::string_view name) -> void;
 
     auto opcode_id(opcode op) const -> u16;
     auto opcode_at(u16 id) const -> opcode; // opcode::invalid for an id that is none
@@ -38,9 +46,7 @@ private:
     std::array<i32, opcode_count> op_to_code_{};
     std::unordered_map<u32, std::string_view> hashes_;
 
-    engine();
-
-    auto add(auto const& codes, auto const& hashes) -> void;
+    auto add_code(u16 id, opcode op) -> void;
 };
 
 } // namespace xsk::gsc::arc

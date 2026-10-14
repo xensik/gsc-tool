@@ -129,13 +129,13 @@ auto complete(document const& doc, unit& world, gsc::builtins const* natives, us
     if (natives != nullptr)
     {
         // a builtin the tables only know by its id is nothing anyone would type
-        for (auto const name : natives->functions)
+        for (auto const& name : natives->functions)
         {
             if (!name.starts_with("_func_"))
                 out.push_back(make(name, function, "builtin function"));
         }
 
-        for (auto const name : natives->methods)
+        for (auto const& name : natives->methods)
         {
             if (!name.starts_with("_meth_"))
                 out.push_back(make(name, method, "builtin method"));

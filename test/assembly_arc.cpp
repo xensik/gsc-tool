@@ -11,6 +11,7 @@
 #include "xsk/gsc/isa/arc/assembler.hpp"
 #include "xsk/gsc/isa/arc/disassembler.hpp"
 #include "xsk/gsc/isa/arc/layout.hpp"
+#include "xsk/gsc/catalog/contexts.hpp"
 #include <catch_amalgamated.hpp>
 
 namespace xsk::test
@@ -25,14 +26,14 @@ namespace
 // a destructor would trip -Wexit-time-destructors, which debug builds warn about.
 auto engine_of(std::string_view game, std::string_view system, u8 version = 0) -> arc::engine const*
 {
-    static auto* loaded = new std::map<std::string, std::unique_ptr<arc::engine>>{};
+    static auto* loaded = new std::map<std::string, std::unique_ptr<arc::context>>{};
 
     auto& slot = (*loaded)[std::format("{}/{}/{}", game, system, version)];
 
     if (slot == nullptr)
-        slot = arc::engine::load(game, system, false, version);
+        slot = catalog::arc_context(game, system, false, version);
 
-    return slot.get();
+    return &slot->engine();
 }
 
 auto assemble(arc::engine const* eng, std::string_view text) -> std::vector<u8>

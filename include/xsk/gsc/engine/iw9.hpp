@@ -8,6 +8,11 @@
 #include "xsk/stdinc.hpp"
 #include "xsk/gsc/ir/opcode.hpp"
 
+namespace xsk::gsc
+{
+struct builtins;
+}
+
 namespace xsk::gsc::iw9
 {
 
@@ -41,5 +46,8 @@ constexpr auto hash(std::string_view name) -> u64
 
     return out;
 }
+
+// the names of the engine's builtins, which is all the front end needs of it
+auto builtins() -> gsc::builtins;
 
 } // namespace xsk::gsc::iw9

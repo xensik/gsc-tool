@@ -19,7 +19,7 @@ What you get in `.gsc`, `.csc` and `.gsh` files:
 
    ```bash
    scripts/generate.sh
-   make -C build config=release_arm64 xsk-server
+   make -C build config=release_arm64 gsc-lsp-srv
    ```
 
    The binary is `build/bin/<platform>/release/gsc-lsp`.

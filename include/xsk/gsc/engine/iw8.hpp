@@ -9,6 +9,11 @@
 #include "xsk/gsc/engine/crypt.hpp"
 #include "xsk/gsc/ir/opcode.hpp"
 
+namespace xsk::gsc
+{
+struct builtins;
+}
+
 namespace xsk::gsc::iw8
 {
 
@@ -27,5 +32,8 @@ extern std::array<std::pair<u16, char const*>, meth_count> const meth_list;
 extern std::array<std::pair<u32, char const*>, token_count> const token_list;
 extern std::array<std::pair<crypt, i32>, crypt_count> const crypt_list;
 extern std::array<u8, crypt_rots_count> const crypt_rots;
+
+// the names of the engine's builtins, which is all the front end needs of it
+auto builtins() -> gsc::builtins;
 
 } // namespace xsk::gsc::iw8

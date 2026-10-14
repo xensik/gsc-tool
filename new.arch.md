@@ -24,6 +24,7 @@ Branch `new-arch`. The old code and the oracle live in the worktree `../gsc-tool
 - [ ] Track B step 6. JUP. Skipped for now: there is no header layout, opcode table nor corpus reference to port it from.
 - [x] Typed operands end to end. The compilers emit them and the decompilers read them, and the text view the ports went through (`text_function`) is gone. Every tree is unchanged by it: 2,999 parsed, 2,997 compiled, 13,889 decompiled, 13,878 assembled, 13,853 recompiled, and the 2,997 developer maps.
 - [x] The language server, `gsc-lsp`, and a VS Code extension that runs it (`editors/vscode`). Diagnostics from the lexer, the preprocessor, the parser and the checker; semantic tokens; completion of script functions, builtin functions and methods, macros and keywords, and of the functions of a script behind `path::`. Opened through the server, the 2,160 iw5 and 839 t7 original scripts report no error and the same 1,225 warnings the command line does, in 3.5 ms a script on average with its tokens. The wire was checked against `vscode-jsonrpc` and `vscode-languageserver-protocol`, the libraries VS Code's own client is built on. The extension itself was not run inside VS Code here.
+- [x] A context per game again, the API a program for one game embeds: `iw5_pc::context`, `t7::context` and the rest, each built from its own game's tables and nothing else's. The lookups by game name moved out of the libraries into `gsc-catalog`, which only `gsc-tool`, `gsc-lsp` and the tests link. A program built from the shared sources and `src/gsc/engine/iw5_pc_*.cpp` alone links, runs, and carries iw5_pc's tables and no other's; one linked against the whole of `gsc-lang`, `xsk-gsc` and `gsc-utils` carries the same, 2.6 MB against the tool's 21 MB. Every corpus tree is unchanged by it.
 - [x] What the old tool did and the branch did not: developer maps, zonetool mode, includes that only exist compiled, and `rename`. Each was run next to the old tool: the 2,997 developer maps of iw5 and t7 are the same bytes, and so is everything zonetool mode writes for iw5 (4,320 files compiled, 2,160 decompiled, 2,546 assembled). 40 iw5 scripts whose includes were only there as `.gscbin` compile to the same bytes, and to nothing once those are taken away. `rename` writes the same trees for h1 and iw8.
 
 The checker run over the decompiled output finds three decompiler defects, all of them in the old tool's output as well. Nothing was changed for them yet, since the gate for the port was the same bytes as before:
@@ -36,7 +37,7 @@ t6 decompiles to 2216 files the checker accepts in full.
 
 The two old trees were merged by paragraph, not by line: a function or struct only one side has is kept, one both have and agree on is kept once, and one they disagree on is resolved by hand. That left 13 conflicts in `ast.hpp`, 15 in `ast.cpp`, 17 functions in the printer and 33 in the parser. The scripts that did it are in `plan/` (gitignored): `pmerge.py`, `gen_printer.py`, `gen_parser.py`. They were run once. The files they wrote are maintained by hand from here on.
 
-The branch builds `xsk-utils`, `xsk-lang`, `xsk-tests` and `gsc-tool`. The tool has `parse`, a new `check` mode that parses and checks and writes nothing, and `disasm`, `asm`, `decomp` and `comp` for the Infinity Ward games, t6 and t7. Every mode and switch of the old tool is back. t8, t9 and jup have no dialect and no engine record, and get "not implemented in this build".
+The branch builds `gsc-utils`, `gsc-lang`, `gsc-tests` and `gsc-tool`. The tool has `parse`, a new `check` mode that parses and checks and writes nothing, and `disasm`, `asm`, `decomp` and `comp` for the Infinity Ward games, t6 and t7. Every mode and switch of the old tool is back. t8, t9 and jup have no dialect and no engine record, and get "not implemented in this build".
 
 Where the implementation departed from the text below, the text was updated. The notable ones:
 
@@ -48,11 +49,11 @@ Where the implementation departed from the text below, the text was updated. The
 - No `parse_result` type yet. The driver uses the parser directly, and `parser::ppr()` gives the skipped ranges and macros. The struct comes with its first user, the LSP.
 - The declaration anchor is stricter than "a name at the start of a line". It is `name( ... ) {` starting a line, or a word only a declaration starts with. The parser grew a lookahead queue for that scan, used only then. Unindented statements are safe.
 - Dev block balance is checked for the Infinity Ward dialects only. The old Treyarch lexer had the check commented out and its parser never looked, so checking there could reject files the old tool took.
-- The per-game language data is a `dialect` table in `xsk-lang`: the name, the predefined macro and the syntax flags. t8, t9 and jup have no row, since nothing was checked against their source, and the tool says "not implemented" for them as before.
+- The per-game language data is a `dialect` table in `gsc-lang`: the name, the predefined macro and the syntax flags. t8, t9 and jup have no row, since nothing was checked against their source, and the tool says "not implemented" for them as before.
 - Diagnostics print as `path:line:column: error: message`, one per line, with a note line for a macro use site. The old `[ERROR]:compiler:` prefix is gone.
 - A `check` mode was added to the tool. The plan had the checker run inside `comp`, which does not exist yet, and the checker needed a way to run over the corpus.
 - The checker reports into the same diagnostics sink as the parser. `analysis` holds the bindings only.
-- The builtin name tables are built into `xsk-lang` now, through slim engine headers under `include/xsk/gsc/engine/` that declare the func and meth tables and nothing else. iw9 keeps its builtins by hash: there a name is a builtin when its hash is in the table, which is what the old tool went by. The Treyarch engines have no table, and the checker does not report unknown functions for them.
+- The builtin name tables are built into `gsc-lang` now, through slim engine headers under `include/xsk/gsc/engine/` that declare the func and meth tables and nothing else. iw9 keeps its builtins by hash: there a name is a builtin when its hash is in the table, which is what the old tool went by. The Treyarch engines have no table, and the checker does not report unknown functions for them.
 - Two old rules are not in the checker. The Treyarch "class not found" rule needs classes in the index. The t6 "constant already defined as local variable" rule needs the function's locals, and there is no t6 source in the corpus to try it on.
 - **The round trip is compared with the old tool's, not with the original files.** Stock binaries keep leftover pointer bytes where a string or a call is patched in at load, and the old tool writes zeros there, so it reproduces only a few of them exactly: 12 of 1273 for iw5. `scripts/reference.sh` has a `roundtrip` step that produces what the old tool writes.
 - **An operand holds its text, it is not interned.** `operand` is a variant of a number, a float, a string and a label. There is no string table per assembly and no `sym`. Intern if a profile ever asks for it.
@@ -78,8 +79,10 @@ Where the implementation departed from the text below, the text was updated. The
 - **Tokens are told apart from the token stream**, not from the tree as the plan had it: a name before `(` is a function, behind `.` a field, in front of `::` a script, and so on, with the builtin tables and the macro list for the rest. It cannot tell a local from a field of a class, and it does not need a script that parses.
 - **Completion does not narrow by what stands before the cursor**, apart from `path::`. Functions and methods are both offered, each marked as what it is.
 - **An include is looked for above the document** as well as in the working directory, so a script opened from anywhere inside a tree finds its neighbours with nothing configured. A document open in the editor is read from the editor.
-- **JSON is a small type in `xsk-utils`**, not a dependency: about 400 lines with its tests, and marked with what to swap it for.
+- **JSON is a small type in `gsc-utils`**, not a dependency: about 400 lines with its tests, and marked with what to swap it for.
 - **The keyword tables moved out of the parser** into `lang/keywords`, where the parser and the server both ask what a word is in a dialect.
+- **A game is a context, again, and nothing in the libraries names a game.** The first cut had one loader per family that knew every game by name (`iw::engine::load`, `builtins::load`), which made every table a dependency of whoever used either. A program for one game now names its context, `iw5_pc::context`, the way programs embedding the old tool named `iw5_pc::context` before. `iw::context` and `arc::context` carry what all games share: the engine record, the dialect, the builtins, `compile`, `assemble`, `disassemble`, `decompile`, `print`, and `add_function`/`add_method` for builtins the program implements itself. The tool and the server, which serve every game, ask `gsc-catalog` for a context or a builtins table by name.
+- **The files of one game** are `src/gsc/engine/<engine>_*.cpp`: `_code` and `_context`, `_func`, `_meth`, `_token` and `_builtins` where the game has names, `_hash` and `_path` on iw9 and the Treyarch games, `_crypt` on iw8. The front end needs only `_func`, `_meth` and `_builtins`, which is what `gsc-lang` builds of them.
 - **The back end has one exception type**, `gsc::error`, in place of the old six.
 - **A bug in `utils` came out of this.** `writer::write_i24` wrote four bytes on little endian targets and zeroed the byte after the value. The old assembler wrote in order and overwrote that byte right away. Patching an offset afterwards does not, and half the corpus came out wrong until it was fixed. `reader::read_i24` read four bytes the same way.
 - The four `is_special_stmt` predicates take a flag. The old arc versions counted a do-while and the gsc ones did not, and the printers use them to place blank lines, so the merged printer has to say which.
@@ -103,7 +106,7 @@ This is a reimplementation in a new tree, not a step-by-step migration of the ol
 
 ## Summary
 
-- GSC is one language with dialects. The lexer, preprocessor, parser, AST and printer become plain non-templated code in their own library, `xsk-lang`.
+- GSC is one language with dialects. The lexer, preprocessor, parser, AST and printer become plain non-templated code in their own library, `gsc-lang`.
 - The intermediate representation (opcode, operand, instruction, function, assembly) becomes plain non-templated code with one opcode enum.
 - The back end is templated in the style of the mold linker, on two independent axes: instruction set and container.
 - Engines stay runtime data. Feature flags stay runtime checks.
@@ -159,11 +162,11 @@ Hand-written code in `src/gsc` and `src/arc` totals about 32.6k lines. About 10.
 ## Libraries and layout
 
 ```
-xsk-utils
-xsk-lang    lexer preprocessor parser ast checker printer diagnostics sources index   no opcode, no context
-xsk-gsc     ir compiler decompiler codec container engines                    depends on xsk-lang
-gsc-tool    xsk-lang + xsk-gsc
-gsc-lsp     xsk-lang + the language half of the engine tables
+gsc-utils
+gsc-lang    lexer preprocessor parser ast checker printer diagnostics sources index   no opcode, no context
+xsk-gsc     ir compiler decompiler codec container engines                    depends on gsc-lang
+gsc-tool    gsc-lang + xsk-gsc
+gsc-lsp     gsc-lang + the language half of the engine tables
 ```
 
 `xsk-arc` goes away. Everything lives in namespace `xsk::gsc`.
@@ -265,7 +268,7 @@ while (!check(token::RBRACE) && !check(token::EOS))
 
 ### Checker
 
-A stage in `xsk-lang` between the parser and the compiler. It enforces the rules the grammar cannot express, resolves names, and runs the flow check. It needs builtin names and the symbol index, and no opcode.
+A stage in `gsc-lang` between the parser and the compiler. It enforces the rules the grammar cannot express, resolves names, and runs the flow check. It needs builtin names and the symbol index, and no opcode.
 
 ```cpp
 struct analysis
@@ -335,7 +338,7 @@ Neither piece fills a per-function table of locals for the LSP yet.
 The index maps a file to its functions, with name, params, location and doc comment. That is the query `include_cache_` answers for the compiler today. One index serves the compiler and the LSP, and `include_cache_` goes away.
 
 - Keep ASTs only for open documents. The comment in `include/xsk/pool.hpp` already warns about holding many programs alive.
-- The fallback that disassembles a compiled include becomes a provider callback. Stock scripts with no source still resolve, and `xsk-lang` does not link the back end.
+- The fallback that disassembles a compiled include becomes a provider callback. Stock scripts with no source still resolve, and `gsc-lang` does not link the back end.
 
 ### LSP features
 
@@ -561,7 +564,7 @@ The oracle and the porting source are one worktree of the old code. The new tree
 ### Step 0: setup
 
 - `git worktree add ../gsc-tool-old 8f1d6bd`, build it, and run `parse`, `decomp` and `comp` over the corpus. Keep `parsed/`, `decompiled/` and `compiled/` as the reference tree.
-- On the new branch, remove `src/gsc`, `src/arc`, `include/xsk/gsc`, `include/xsk/arc` and every test except `test/utils.cpp`. `xsk-utils`, `stdinc.hpp` and `pool.hpp` are unchanged.
+- On the new branch, remove `src/gsc`, `src/arc`, `include/xsk/gsc`, `include/xsk/arc` and every test except `test/utils.cpp`. `gsc-utils`, `stdinc.hpp` and `pool.hpp` are unchanged.
 - The engine tables are left in place and unbuilt. They move under the new `src/gsc/engine/` in track B step 2: the hash, func, meth, token, path and crypt tables only change namespace, and the `*_code.cpp` tables get the new opcode names by script.
 
 The driver and the engine records grow with each mode. Write them with the first mode that needs them.
@@ -636,6 +639,6 @@ The name `vm` is reserved for this layer. Nothing else in the new tree uses it.
 - **Folding the IW short-form opcodes** into their general forms.
 - **Running the compiler inside the LSP.**
 - **An optimization pass.** Anything beyond what the stock compilers fold changes the bytes and breaks the reference comparison. If one is ever wanted it should be opt-in and work on the IR, where a peephole pass sees typed instructions, not on the AST.
-- **A shared constant evaluator in `xsk-lang`.** Move the fold function there, with a small rule set per instruction set, only when a checker rule needs constant values, for example duplicate case labels.
+- **A shared constant evaluator in `gsc-lang`.** Move the fold function there, with a small rule set per instruction set, only when a checker rule needs constant values, for example duplicate case labels.
 - **Compatibility with old `.gscasm` files.**
 - **A throwing parse entry point** kept for the old tests.

@@ -24,9 +24,28 @@ public:
     bool client{ false };
     u32 string_count{ 0 }; // token ids up to this one are the engine's own strings
 
-    // Nothing for a game that is not an Infinity Ward one. 'system' is "pc32",
-    // "pc64", "ps3" or "xb2".
-    static auto load(std::string_view game, std::string_view system, bool client) -> std::unique_ptr<engine>;
+    engine();
+
+    // the names keep pointing into the engine, so it stays where it was made
+    engine(engine const&) = delete;
+    auto operator=(engine const&) -> engine& = delete;
+
+    // An engine is filled from the tables of one game and system, see the contexts
+    // under xsk/gsc/engine/. The tables have to outlive it, which static ones do.
+    auto add_codes(std::span<std::pair<u8, opcode> const> list) -> void;
+    auto add_funcs(std::span<std::pair<u16, char const*> const> list) -> void;
+    auto add_meths(std::span<std::pair<u16, char const*> const> list) -> void;
+    auto add_tokens(std::span<std::pair<u32, char const*> const> list) -> void;
+    auto add_func_hashes(std::span<std::pair<u64, char const*> const> list) -> void;
+    auto add_meth_hashes(std::span<std::pair<u64, char const*> const> list) -> void;
+    auto add_path_hashes(std::span<std::pair<u64, char const*> const> list) -> void;
+    auto add_name_hashes(std::span<std::pair<u64, char const*> const> list) -> void;
+    auto set_crypt(std::span<std::pair<crypt, i32> const> list, std::span<u8 const> rots) -> void;
+
+    // A builtin a program running the engine adds of its own: a name the engine's
+    // tables do not have, under an id they do not use. Throws when either is taken.
+    auto add_func(std::string const& name, u16 id) -> void;
+    auto add_meth(std::string const& name, u16 id) -> void;
 
     auto opcode_id(opcode op) const -> u8;
     auto has_opcode(opcode op) const -> bool; // an engine is told from the next by what it can run
@@ -67,9 +86,8 @@ private:
     std::unordered_map<u64, std::string_view> name_hashes_;
     std::span<std::pair<crypt, i32> const> crypt_list_;
     std::span<u8 const> crypt_rots_;
+    std::deque<std::string> added_; // the names of the builtins added at run time
 
-    engine();
-    auto add_codes(auto const& list) -> void;
     static auto add(auto& map, auto& rev, auto const& list) -> void;
     static auto add(auto& map, auto const& list) -> void;
 };
