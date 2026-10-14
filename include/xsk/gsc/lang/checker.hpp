@@ -49,7 +49,7 @@ public:
     auto check(program const& prog) -> analysis;
 
 private:
-    auto error(location const& loc, std::string message) const -> void;
+    auto error(location const& loc, std::string message, std::string_view code = {}) const -> void;
     auto check_include(include const& inc) -> void;
     auto declare(program const& prog) -> void;
     auto check_decl(decl const& dec) -> void;

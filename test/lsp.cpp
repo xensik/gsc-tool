@@ -842,6 +842,40 @@ TEST_CASE("lsp: the game's own scripts are read, never written", "[lsp]")
     REQUIRE(ed.at("textDocument/prepareRename", "main.gsc", 4, 5).is_null());
 }
 
+TEST_CASE("lsp: a report has a code, and a comment mutes it", "[lsp]")
+{
+    auto ed = editor{};
+
+    SECTION("by the line, the line below, or the file; code that never runs is faded whole")
+    {
+        auto const out = ed.open("main.gsc", "// gsc-ignore-file: include-errors\nmain()\n{\n    a(); // gsc-ignore: unknown-function\n    // gsc-ignore: unknown-function\n    b();\n    c();\n    return;\n    x = 1;\n    y = 2;\n}\n");
+        auto const& list = out["diagnostics"].items();
+
+        REQUIRE(list.size() == 2);
+        REQUIRE(list[0]["code"].str() == "unknown-function");
+        REQUIRE(list[0]["range"]["start"]["line"].num() == 6);
+        REQUIRE(list[1]["code"].str() == "unreachable-code");
+        REQUIRE(list[1]["tags"][0].num() == 1);
+        REQUIRE(list[1]["range"]["start"]["line"].num() == 8);
+        REQUIRE(list[1]["range"]["end"]["line"].num() == 9);
+        REQUIRE(list[1]["range"]["end"]["character"].num() == 10);
+
+        auto const reply = ed.request("textDocument/codeAction", json::object{ { "textDocument", json::object{ { "uri", "file:///ws/main.gsc" } } }, { "range", list[0]["range"] }, { "context", json::object{ { "diagnostics", json::array{ list[0] } } } } });
+        auto const& actions = reply["result"];
+
+        REQUIRE(actions[0]["title"].str() == "Ignore 'unknown-function' here");
+        REQUIRE(actions[0]["edit"]["changes"]["file:///ws/main.gsc"][0]["newText"].str() == "    // gsc-ignore: unknown-function\n");
+        REQUIRE(actions[0]["edit"]["changes"]["file:///ws/main.gsc"][0]["range"]["start"]["line"].num() == 6);
+        REQUIRE(actions[1]["title"].str() == "Ignore 'unknown-function' in this file");
+    }
+
+    SECTION("'all' mutes every rule, and a syntax error has none to mute")
+    {
+        REQUIRE(ed.open("all.gsc", "// gsc-ignore-file: all\nmain()\n{\n    a();\n}\n")["diagnostics"].items().empty());
+        REQUIRE(ed.open("bad.gsc", "// gsc-ignore-file: all\nmain()\n{\n    x = ;\n}\n")["diagnostics"].items().size() == 1);
+    }
+}
+
 TEST_CASE("lsp: the game decides the language", "[lsp][feature]")
 {
     auto const text = std::string_view{ "#namespace demo;\n\nfunction main( a )\n{\n    b = a;\n}\n" };

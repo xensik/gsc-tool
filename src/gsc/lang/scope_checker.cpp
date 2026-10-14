@@ -962,7 +962,7 @@ auto scope_checker::variable_find(expr_identifier const& exp, scope& scp) -> sco
     if (it != scp.vars.end())
         return &*it;
 
-    diag_->error(exp.loc(), std::format("local variable '{}' not found", exp.value));
+    diag_->error(exp.loc(), std::format("local variable '{}' not found", exp.value), {}, "unknown-local");
     return nullptr;
 }
 
@@ -998,7 +998,7 @@ auto scope_checker::variable_access(expr_identifier const& exp, scope& scp) -> v
     auto const* var = variable_find(exp, scp);
 
     if (var != nullptr && !var->init)
-        diag_->error(exp.loc(), std::format("local variable '{}' not initialized", exp.value));
+        diag_->error(exp.loc(), std::format("local variable '{}' not initialized", exp.value), {}, "uninitialized-local");
 }
 
 auto scope_checker::block(node const* key) -> scope::ptr&

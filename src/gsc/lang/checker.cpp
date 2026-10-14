@@ -9,6 +9,59 @@
 namespace xsk::gsc
 {
 
+namespace
+{
+
+// The one statement a loop or a branch runs when it has no braces, the last branch
+// of an if-else chain; null when it has braces.
+auto bare_body(stmt const& stm) -> stmt const*
+{
+    auto const* body = static_cast<stmt const*>(nullptr);
+
+    switch (stm.kind())
+    {
+        case node::stmt_if: body = stm.as<stmt_if>().body.get(); break;
+        case node::stmt_ifelse:
+        {
+            auto const& other = *stm.as<stmt_ifelse>().stmt_else;
+
+            // 'else if' goes on, down to the branch that comes last
+            if (other.is<stmt_if>() || other.is<stmt_ifelse>())
+                return bare_body(other);
+
+            body = &other;
+            break;
+        }
+        case node::stmt_while: body = stm.as<stmt_while>().body.get(); break;
+        case node::stmt_for: body = stm.as<stmt_for>().body.get(); break;
+        case node::stmt_foreach: body = stm.as<stmt_foreach>().body.get(); break;
+        default: break;
+    }
+
+    return body != nullptr && !body->is<stmt_comp>() ? body : nullptr;
+}
+
+// the spaces and tabs a line of a text starts with, lines from 1
+auto indent(std::string_view text, i32 line) -> std::string_view
+{
+    auto at = usize{ 0 };
+
+    for (auto i = 1; i < line && at != std::string_view::npos; i++)
+    {
+        at = text.find('\n', at);
+        at = at != std::string_view::npos ? at + 1 : at;
+    }
+
+    if (at == std::string_view::npos || at >= text.size())
+        return {};
+
+    auto const rest = text.substr(at);
+
+    return rest.substr(0, std::min(rest.find_first_not_of(" \t"), rest.size()));
+}
+
+} // namespace
+
 // A Treyarch dev block is always compiled, behind an opcode that skips it at run
 // time, so there is no build that leaves it unchecked.
 checker::checker(source_env const* env, diagnostics* diag, index* scripts, builtins const* natives, bool dev) : env_{ env }, diag_{ diag }, scripts_{ scripts }, natives_{ natives }, locals_{ env, diag, &constants_, dev }, frame_{ env, diag, &constants_ }, arc_{ static_cast<bool>(env->syntax & syntax::arc) }, dev_{ dev || arc_ }
@@ -35,9 +88,9 @@ auto checker::check(program const& prog) -> analysis
     return std::move(result_);
 }
 
-auto checker::error(location const& loc, std::string message) const -> void
+auto checker::error(location const& loc, std::string message, std::string_view code) const -> void
 {
-    diag_->error(loc, std::move(message));
+    diag_->error(loc, std::move(message), {}, code);
 }
 
 auto checker::check_include(include const& inc) -> void
@@ -61,9 +114,9 @@ auto checker::check_include(include const& inc) -> void
         return;
 
     if (auto const& script = scripts_->script(path); !script.found)
-        error(inc.loc(), std::format("couldn't open include file '{}'", path));
+        error(inc.loc(), std::format("couldn't open include file '{}'", path), "missing-include");
     else if (script.errors != 0)
-        error(inc.loc(), std::format("include file '{}' has errors", path));
+        error(inc.loc(), std::format("include file '{}' has errors", path), "include-errors");
 }
 
 // Every function is known before any body is looked at: a call can come before the
@@ -186,10 +239,62 @@ auto checker::check_function(decl_function const& func, bool member) -> void
         frame_.check(func);
 }
 
+// What follows a return, a break or a continue in the same block never runs. The
+// stock compilers take it without a word, so it is a warning, said once a block.
+//
+// And a statement indented like the brace-less body of the loop or branch above it
+// reads as part of it and is not:
+//
+//     if ( a )
+//         x();
+//         y();
 auto checker::check_stmt_list(stmt_list const& stm) -> void
 {
+    auto aborted = false;
+    auto said = false;
+    auto const* prev = static_cast<stmt const*>(nullptr);
+
     for (auto const& entry : stm.list)
+    {
+        if (auto const* body = prev != nullptr ? bare_body(*prev) : nullptr; body != nullptr)
+        {
+            auto const& head = prev->loc().begin;
+            auto const& inner = body->loc().begin;
+            auto const& next = entry->loc().begin;
+
+            // the same column in bytes, then the same whitespace: a tab and a space
+            // can make the same column look different, and a reader goes by the look
+            auto const text = entry->loc().file != 0 ? env_->files->text(entry->loc().file) : std::string_view{};
+            auto const looks = [&]() {
+                auto const outer = indent(text, head.line);
+                auto const deeper = indent(text, inner.line);
+
+                return deeper.size() > outer.size() && deeper.starts_with(outer) && indent(text, next.line) == deeper;
+            };
+
+            // right below it: a blank line or a comment between says the author meant it,
+            // as a header left commented out above code that kept its indentation
+            if (inner.line > head.line && next.line == inner.line + 1 && next.column == inner.column && looks())
+                diag_->warning(entry->loc(), "misleading indentation: only the statement above belongs to the loop or branch", {}, "misleading-indentation");
+        }
+
+        prev = entry.get();
+
+        // a case label is a way in from the switch
+        if (entry->is<stmt_case>() || entry->is<stmt_default>())
+        {
+            aborted = false;
+            said = false;
+        }
+        else if (aborted && !said)
+        {
+            diag_->warning(entry->loc(), "unreachable code", {}, "unreachable-code");
+            said = true;
+        }
+
         check_stmt(*entry);
+        aborted = aborted || entry->is<stmt_return>() || entry->is<stmt_break>() || entry->is<stmt_continue>();
+    }
 }
 
 auto checker::check_stmt(stmt const& stm) -> void
@@ -605,7 +710,7 @@ auto checker::check_function_call(expr_function const& exp) -> void
     {
         // without the table of builtins this could still be one, so it is only said
         // when both are there to say it
-        error(exp.loc(), std::format("unknown function '{}'", name));
+        error(exp.loc(), std::format("unknown function '{}'", name), "unknown-function");
     }
 }
 
@@ -638,7 +743,7 @@ auto checker::check_reference(expr_reference const& exp) -> void
     }
     else if (natives_ != nullptr && scripts_ != nullptr)
     {
-        error(exp.loc(), std::format("unknown function '{}'", name));
+        error(exp.loc(), std::format("unknown function '{}'", name), "unknown-function");
     }
 }
 

@@ -10,9 +10,11 @@
 #include "xsk/gsc/lang/parser.hpp"
 #include "xsk/lsp/complete.hpp"
 #include "xsk/lsp/highlight.hpp"
+#include "xsk/lsp/mute.hpp"
 #include "xsk/lsp/outline.hpp"
 #include "xsk/lsp/place.hpp"
 #include "xsk/lsp/resolve.hpp"
+#include "xsk/lsp/scan.hpp"
 #include "xsk/lsp/signature.hpp"
 #include "xsk/lsp/server.hpp"
 #include "xsk/lsp/text.hpp"
@@ -67,6 +69,31 @@ auto where(document const& doc, json const& params) -> std::pair<usize, usize>
     auto const line = static_cast<usize>(params["position"]["line"].num());
 
     return { line, utf8_offset(doc.line(line), static_cast<u32>(params["position"]["character"].num())) };
+}
+
+// the end of the last token before the brace that closes the block a place is in
+auto block_end(std::vector<gsc::token> const& toks, gsc::position const& from) -> gsc::position
+{
+    auto depth = 0;
+    auto end = from;
+
+    for (auto const& tok : toks)
+    {
+        if (tok.type == gsc::token::NEWLINE || tok.type == gsc::token::COMMENT)
+            continue;
+
+        if (tok.pos.begin.line < from.line || (tok.pos.begin.line == from.line && tok.pos.begin.column < from.column))
+            continue;
+
+        if (tok.type == gsc::token::LBRACE)
+            depth++;
+        else if (tok.type == gsc::token::RBRACE && depth-- == 0)
+            break;
+
+        end = tok.pos.end;
+    }
+
+    return end;
 }
 
 // a name a script can declare: not a keyword, and spelled the way the lexer reads a name
@@ -425,6 +452,20 @@ auto server::analyze(document& doc) -> void
             doc.info.reports.push_back(std::move(entry));
         }
     }
+
+    // code that never runs is shown whole, so the editor can fade all of it
+    if (std::ranges::find(doc.info.reports, std::string_view{ "unreachable-code" }, &gsc::diagnostic::code) != doc.info.reports.end())
+    {
+        auto const toks = scan(doc, lang_->syntax);
+
+        for (auto& entry : doc.info.reports)
+        {
+            if (entry.code == "unreachable-code")
+                entry.loc.end = block_end(toks, entry.loc.begin);
+        }
+    }
+
+    doc.info.reports = unmuted(doc, std::move(doc.info.reports));
 }
 
 auto server::report(document const& doc) const -> json
@@ -433,12 +474,21 @@ auto server::report(document const& doc) const -> json
 
     for (auto const& entry : doc.info.reports)
     {
-        list.push_back(json::object{
+        auto item = json::object{
             { "range", range(doc, entry.loc) },
             { "severity", entry.severity == gsc::diagnostic::level::error ? 1 : 2 },
             { "source", "gsc" },
             { "message", entry.message },
-        });
+        };
+
+        if (!entry.code.empty())
+            item.emplace_back("code", entry.code);
+
+        // 1: unnecessary, which an editor shows faded
+        if (entry.code == "unreachable-code")
+            item.emplace_back("tags", json::array{ 1 });
+
+        list.push_back(std::move(item));
     }
 
     return notify("textDocument/publishDiagnostics", json::object{ { "uri", doc.uri }, { "version", doc.version }, { "diagnostics", std::move(list) } });
@@ -714,7 +764,8 @@ auto server::workspace_symbols(json const& params) -> json
 }
 
 // For a function nothing declares, an include of each script that does, written
-// after the includes the document has.
+// after the includes the document has. For any report with a code, the comment
+// that mutes it there or in the whole file.
 auto server::code_actions(json const& params) -> json
 {
     auto const* doc = find(params);
@@ -737,13 +788,32 @@ auto server::code_actions(json const& params) -> json
     auto const self = ws().name_of(doc->path);
     auto const extension = std::filesystem::path{ doc->path }.extension().string();
 
+    // an edit that puts a line of text before a line of the document
+    auto const insert = [doc](usize at, std::string text) {
+        auto const where = json::object{ { "line", at }, { "character", 0 } };
+        auto const edit = json::object{ { "range", json::object{ { "start", where }, { "end", where } } }, { "newText", std::move(text) } };
+
+        return json::object{ { "changes", json::object{ { doc->uri, json::array{ edit } } } } };
+    };
+
     for (auto const& diag : params["context"]["diagnostics"].items())
     {
-        // ponytail: told apart by its message, until diagnostics carry a code
+        auto const code = diag["code"].str();
+
+        if (code.empty())
+            continue;
+
+        auto const at = static_cast<usize>(diag["range"]["start"]["line"].num());
+        auto const text = doc->line(at);
+        auto const indent = text.substr(0, std::min(text.find_first_not_of(" \t"), text.size()));
+
+        out.push_back(json::object{ { "title", std::format("Ignore '{}' here", code) }, { "kind", "quickfix" }, { "diagnostics", json::array{ diag } }, { "edit", insert(at, std::format("{}// gsc-ignore: {}\n", indent, code)) } });
+        out.push_back(json::object{ { "title", std::format("Ignore '{}' in this file", code) }, { "kind", "quickfix" }, { "diagnostics", json::array{ diag } }, { "edit", insert(0, std::format("// gsc-ignore-file: {}\n", code)) } });
+
         auto const message = diag["message"].str();
         constexpr auto prefix = std::string_view{ "unknown function '" };
 
-        if (!message.starts_with(prefix) || !message.ends_with('\''))
+        if (code != "unknown-function" || !message.starts_with(prefix) || !message.ends_with('\''))
             continue;
 
         auto const name = message.substr(prefix.size(), message.size() - prefix.size() - 1);
@@ -757,21 +827,23 @@ auto server::code_actions(json const& params) -> json
 
         std::ranges::sort(found);
 
+        // the include goes first: it is the fix, muting is not
+        auto fixes = json::array{};
+
         for (auto path : found)
         {
             std::ranges::replace(path, '/', '\\');
 
-            auto const at = json::object{ { "line", line }, { "character", 0 } };
-            auto const edit = json::object{ { "range", json::object{ { "start", at }, { "end", at } } }, { "newText", std::format("#include {};\n", path) } };
-
-            out.push_back(json::object{
+            fixes.push_back(json::object{
                 { "title", std::format("Add #include {}", path) },
                 { "kind", "quickfix" },
                 { "diagnostics", json::array{ diag } },
                 { "isPreferred", found.size() == 1 },
-                { "edit", json::object{ { "changes", json::object{ { doc->uri, json::array{ edit } } } } } },
+                { "edit", insert(line, std::format("#include {};\n", path)) },
             });
         }
+
+        out.insert(out.end() - 2, fixes.begin(), fixes.end());
     }
 
     return out;

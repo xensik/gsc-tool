@@ -6,7 +6,9 @@ server does the work: this extension starts it and passes the settings on.
 What you get in `.gsc`, `.csc` and `.gsh` files:
 
 - **Diagnostics.** Every syntax error of a script at once, and what the checker
-  finds once it parses: unknown functions, misplaced `break`, duplicate names.
+  finds once it parses: unknown functions, misplaced `break`, duplicate names,
+  code after a `return` (faded), and a statement indented as if it were inside
+  the brace-less `if` or loop above it.
 - **Semantic highlighting.** Functions, methods, parameters, macros, fields,
   script paths, and what a `#if` left out greyed like a comment.
 - **Completion.** The parameters and locals of the function you are in, the
@@ -60,6 +62,39 @@ What you get in `.gsc`, `.csc` and `.gsh` files:
    ```json
    { "gsc.serverPath": "/path/to/gsc-tool/build/bin/arm64/release/gsc-lsp" }
    ```
+
+## Muting a report
+
+A report that can be wrong for reasons outside the script, or that a script
+means, has a code, and a comment mutes it:
+
+```c
+// gsc-ignore-file: missing-include
+
+main()
+{
+    helper(); // gsc-ignore: unknown-function
+
+    // gsc-ignore: unreachable-code, misleading-indentation
+    return;
+}
+```
+
+On a line of its own the comment mutes the line below it, after code its own
+line, and `gsc-ignore-file` the whole file. `all` stands for every code. The
+quick fixes on a report write the comment for you. A syntax error has no code.
+
+| Code | Severity | What it says |
+|---|---|---|
+| `unknown-function` | error | a call to a function nothing in reach declares |
+| `missing-include` | error | an include that is not found |
+| `include-errors` | error | an include that does not parse |
+| `unknown-local` | error | a local that is never assigned |
+| `uninitialized-local` | error | a local read before every path assigns it |
+| `read-before-assign` | warning | a Treyarch local read before it is assigned |
+| `deprecated-constant` | warning | a `NAME = value;` constant outside a function |
+| `unreachable-code` | warning | what follows a `return`, `break` or `continue` |
+| `misleading-indentation` | warning | a statement indented like the body of the brace-less `if` or loop above it |
 
 ## Settings
 

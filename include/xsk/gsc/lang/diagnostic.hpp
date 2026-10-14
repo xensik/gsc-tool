@@ -23,6 +23,7 @@ struct diagnostic
     location loc;
     location expanded_from; // macro use site, file 0 outside an expansion
     std::string message;
+    std::string_view code; // the name of the rule, for a report a script can mute; empty for the rest
 };
 
 } // namespace xsk::gsc

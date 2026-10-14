@@ -236,7 +236,7 @@ TEST_CASE("checker: where a statement may appear", "[checker]")
 
     SECTION("break and continue")
     {
-        REQUIRE(check("main( a, b ){ while ( a ) { break; continue; } for (;;) { if ( b ) break; } }\n", d).messages() == messages{});
+        REQUIRE(check("main( a, b ){ while ( a ) { if ( b ) break; continue; } for (;;) { if ( b ) break; } }\n", d).messages() == messages{});
         REQUIRE(check("main( a ){ switch ( a ) { case 1: break; } }\n", d).messages() == messages{});
         REQUIRE(check("main(){ break; }\n", d).messages() == messages{ "illegal break statement" });
         REQUIRE(check("main(){ continue; }\n", d).messages() == messages{ "illegal continue statement" });
@@ -500,7 +500,47 @@ TEST_CASE("checker: Infinity Ward locals live in the block that first assigns th
 
     SECTION("a function with another problem is left for the next run")
     {
-        REQUIRE(check("main(){ break; x = y; }\n").messages() == messages{ "illegal break statement" });
+        REQUIRE(check("main(){ break; x = y; }\n").messages() == messages{ "illegal break statement", "unreachable code" });
+    }
+}
+
+TEST_CASE("checker: what follows a return, a break or a continue never runs", "[checker]")
+{
+    auto const d = GENERATE(dialect::iw5, dialect::t6);
+
+    SECTION("said once a block, at the first statement that never runs, with a code to mute it by")
+    {
+        auto const res = check("main( a ){ x = 1; return; x = 2; x = 3; }\n", d);
+
+        REQUIRE(res.messages() == messages{ "unreachable code" });
+        REQUIRE(res.diag.list[0].severity == gsc::diagnostic::level::warning);
+        REQUIRE(res.diag.list[0].code == "unreachable-code");
+        REQUIRE(res.diag.list[0].loc.begin.column == 27);
+    }
+
+    SECTION("in a loop and in a nested block too")
+    {
+        REQUIRE(check("main( a ){ while ( a ) { continue; wait 1; } }\n", d).messages() == messages{ "unreachable code" });
+        REQUIRE(check("main( a ){ if ( a ) { return; a = 2; } a = 3; }\n", d).messages() == messages{ "unreachable code" });
+    }
+
+    SECTION("a statement indented like the brace-less body above it")
+    {
+        auto const said = messages{ "misleading indentation: only the statement above belongs to the loop or branch" };
+
+        REQUIRE(check("main( a )\n{\n    if ( a )\n        a = 1;\n        a = 2;\n}\n", d).messages() == said);
+        REQUIRE(check("main( a )\n{\n    while ( a )\n        a = 1;\n        a = 2;\n}\n", d).messages() == said);
+        REQUIRE(check("main( a )\n{\n    if ( a )\n        a = 1;\n    else if ( a )\n        a = 2;\n        a = 3;\n}\n", d).messages() == said);
+        REQUIRE(check("main( a )\n{\n    if ( a )\n        a = 1;\n    a = 2;\n}\n", d).messages() == messages{});
+        REQUIRE(check("main( a )\n{\n    if ( a ) a = 1;\n    a = 2;\n}\n", d).messages() == messages{});
+        REQUIRE(check("main( a )\n{\n    if ( a )\n        a = 1;\n\n        a = 2;\n}\n", d).messages() == messages{});
+        REQUIRE(check("main( a )\n{\n\tif ( a )\n\t\ta = 1;\n\t    a = 2;\n}\n", d).messages() == messages{});
+        REQUIRE(check("main( a )\n{\n    if ( a )\n    {\n        a = 1;\n    }\n        a = 2;\n}\n", d).messages() == messages{});
+    }
+
+    SECTION("a case label is a way in")
+    {
+        REQUIRE(check("main( a ){ switch ( a ) { case 1: break; case 2: break; default: break; } }\n", d).messages() == messages{});
     }
 }
 

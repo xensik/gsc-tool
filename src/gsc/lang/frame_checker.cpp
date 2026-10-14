@@ -475,12 +475,12 @@ auto frame_checker::read_local(expr_identifier const& exp, bool warn) -> void
 
     if (!frame_.contains(exp.value))
     {
-        diag_->error(exp.loc(), std::format("local variable '{}' not found", exp.value));
+        diag_->error(exp.loc(), std::format("local variable '{}' not found", exp.value), {}, "unknown-local");
     }
     else if (warn && assigned_.insert(exp.value).second)
     {
         // said once per local: from here on the function is read as if it had been assigned
-        diag_->warning(exp.loc(), std::format("local variable '{}' is read before it is assigned", exp.value));
+        diag_->warning(exp.loc(), std::format("local variable '{}' is read before it is assigned", exp.value), {}, "read-before-assign");
     }
 }
 
