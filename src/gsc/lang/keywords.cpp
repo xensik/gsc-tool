@@ -136,6 +136,7 @@ constexpr auto needs(token::kind kind) -> syntax::values
 {
     switch (kind)
     {
+        case token::DO: return syntax::dowhile;
         case token::FOREACH:
         case token::IN: return syntax::foreach;
         case token::WAITTILLFRAMEEND: return syntax::waittillframeend;

@@ -64,6 +64,8 @@
           "default": "iw5",
           "enum": [
             "iw1",
+            "uo",
+            "iw3",
             "iw5",
             "iw6",
             "iw7",

@@ -619,7 +619,9 @@ auto checker::check_expr(expr const& exp) -> void
             break;
         case node::expr_method:
             check_object(*exp.as<expr_method>().obj);
-            method_ = true;
+            // only a named call is looked up as a method; what a pointer call evaluates
+            // to find its function is called on nothing
+            method_ = exp.as<expr_method>().value->is<expr_function>();
             check_call(*exp.as<expr_method>().value);
             method_ = false;
             break;
@@ -762,7 +764,7 @@ auto checker::check_builtin_call(expr_function const& exp, bool method) -> void
     if (info == nullptr || !info->checked)
         return;
 
-    auto const given = exp.args->list.size();
+    auto const given = static_cast<usize>(std::ranges::count_if(exp.args->list, [](auto const& arg) { return !arg->template is<expr_empty>(); }));
     auto const most = info->params.size();
     auto const say = [](usize count) { return std::format("{} argument{}", count, count == 1 ? "" : "s"); };
 

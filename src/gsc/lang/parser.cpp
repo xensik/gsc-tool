@@ -1849,9 +1849,10 @@ auto parser::parse_expr_postfix(expr::ptr base) -> expr::ptr
                 base = expr_field::make(loc, std::move(base), std::move(field));
             }
         }
-        else if (is_call_start() && tok_.pos.begin.line == base->loc().begin.line)
+        else if (is_call_start())
         {
-            // method call: obj function(args)
+            // method call: obj function(args), the name on the object's line or a later
+            // one, as shipped scripts write it: 'level.player' then 'allowStand(false);'
             auto loc = tok_.pos;
             auto mode = call::mode::normal;
 
@@ -1964,11 +1965,19 @@ auto parser::parse_expr_arguments() -> expr_arguments::ptr
     if (check(token::RPAREN))
         return args;
 
-    args->list.push_back(parse_expr());
+    // a slot left out, where the dialect allows it, is an empty expression
+    auto slot = [&]() -> expr::ptr {
+        if ((env_->syntax & syntax::empty_args) && (check(token::COMMA) || check(token::RPAREN)))
+            return expr_empty::make(tok_.pos);
+
+        return parse_expr();
+    };
+
+    args->list.push_back(slot());
 
     while (match(token::COMMA))
     {
-        args->list.push_back(parse_expr());
+        args->list.push_back(slot());
     }
 
     return args;

@@ -15,13 +15,22 @@ namespace
 // ponytail: every Infinity Ward game from iw5 on gets the whole set it was parsed with
 // before the baseline was Call of Duty. Split it by the game that brought each in when
 // a game between them gets a dialect.
-constexpr auto iw_syntax = syntax::include | syntax::inline_file | syntax::ternary | syntax::foreach | syntax::waittillframeend | syntax::breakpoint | syntax::childthread | syntax::thisthread | syntax::builtin_call | syntax::asserts | syntax::profile | syntax::array_literal | syntax::tuple_assign | syntax::constants | syntax::block_scope | syntax::known_locals | syntax::reserved_builtins;
-constexpr auto arc_syntax = syntax::arc | syntax::hashstr | syntax::dev_body | syntax::known_locals | syntax::reserved_builtins | syntax::include | syntax::inline_file | syntax::ternary | syntax::foreach | syntax::waittillframeend | syntax::profile;
+// Call of Duty and United Offensive: the baseline, with what iw5 no longer has
+constexpr auto cod_syntax = syntax::casts | syntax::dev_body | syntax::empty_args | syntax::dowhile;
+
+// Call of Duty 4, read off its compiler in KisakCOD: the parse tree kinds it builds, the
+// errors it raises, and Scr_GetBuiltin, which takes a function of the script over a builtin
+constexpr auto iw3_syntax = syntax::include | syntax::waittillframeend | syntax::breakpoint | syntax::profile | syntax::block_scope | syntax::known_locals;
+
+constexpr auto iw_syntax = syntax::dowhile | syntax::include | syntax::inline_file | syntax::ternary | syntax::foreach | syntax::waittillframeend | syntax::breakpoint | syntax::childthread | syntax::thisthread | syntax::builtin_call | syntax::asserts | syntax::profile | syntax::array_literal | syntax::tuple_assign | syntax::constants | syntax::block_scope | syntax::known_locals | syntax::reserved_builtins;
+constexpr auto arc_syntax = syntax::dowhile | syntax::arc | syntax::hashstr | syntax::dev_body | syntax::known_locals | syntax::reserved_builtins | syntax::include | syntax::inline_file | syntax::ternary | syntax::foreach | syntax::waittillframeend | syntax::profile;
 constexpr auto t7_syntax = arc_syntax | syntax::t7 | syntax::namespaces | syntax::refvarg | syntax::foreach_line;
 
 // t8, t9 and jup are missing on purpose: nothing has been checked against their source
 constexpr auto dialects = std::to_array<dialect>({
-    { "iw1", "IW1", syntax::casts | syntax::dev_body },
+    { "iw1", "IW1", cod_syntax },
+    { "uo", "UO", cod_syntax },
+    { "iw3", "IW3", iw3_syntax },
     { "iw5", "IW5", iw_syntax },
     { "iw6", "IW6", iw_syntax },
     { "iw7", "IW7", iw_syntax },

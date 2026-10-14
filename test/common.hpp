@@ -20,6 +20,8 @@ namespace xsk::test
 enum class dialect
 {
     iw1,
+    uo,
+    iw3,
     iw5,
     t6,
     t7,
@@ -31,6 +33,8 @@ inline auto dialect_of(dialect d) -> gsc::dialect const&
     switch (d)
     {
         case dialect::iw1: return *gsc::dialect::find("iw1");
+        case dialect::uo: return *gsc::dialect::find("uo");
+        case dialect::iw3: return *gsc::dialect::find("iw3");
         case dialect::t6: return *gsc::dialect::find("t6");
         case dialect::t7: return *gsc::dialect::find("t7");
         default: return *gsc::dialect::find("iw5");

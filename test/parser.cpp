@@ -229,6 +229,16 @@ TEST_CASE("parser: Call of Duty is the baseline, what came after needs its flag"
         REQUIRE(parse("main(){ a = (int) b; }\n", dialect::iw5).diag.errors > 0);
     }
 
+    SECTION("an argument can be left out")
+    {
+        auto const res = parse("main(){ self f( , a ); }\n", dialect::iw1);
+        REQUIRE(res.diag.list.empty());
+
+        auto const& call = res.prog->declarations[0]->as<gsc::decl_function>().body->block->list[0]->as<gsc::stmt_expr>().value->as<gsc::expr_method>().value->as<gsc::expr_function>();
+        REQUIRE(call.args->list[0]->kind() == node::expr_empty);
+        REQUIRE(parse("main(){ self f( , a ); }\n", dialect::iw5).diag.errors > 0);
+    }
+
     SECTION("a dev block can be the body of a brace-less branch")
     {
         auto const text = "main(){ if ( a ) b = 1; else /# c = 2; #/\n}\n";
@@ -241,6 +251,35 @@ TEST_CASE("parser: Call of Duty is the baseline, what came after needs its flag"
     {
         REQUIRE(parse("#using_animtree( \"generic_human\" );\nmain(){ a = []; b = %idle; [[ level.f ]]( a ); self thread [[ level.f ]](); c = ::main; d = &\"STR\"; /# e = 1; #/ e = a.size; f |= 1; self waittillmatch( \"x\", \"end\" ); do { wait 1; } while ( 0 ); }\n", dialect::iw1).diag.list.empty());
     }
+}
+
+TEST_CASE("parser: Call of Duty 4 drops what Call of Duty had and keeps the baseline otherwise", "[parser][feature]")
+{
+    SECTION("its own: #include, waittillframeend, prof_begin as a statement")
+    {
+        auto const res = parse("#include maps\\_utility;\nmain(){ waittillframeend; prof_begin( \"x\" ); prof_end( \"x\" ); a = []; }\n", dialect::iw3);
+        REQUIRE(res.diag.list.empty());
+    }
+
+    SECTION("what it no longer has")
+    {
+        auto const text = GENERATE(as<std::string>{},
+                                   "main(){ do { wait 1; } while( 1 ); }\n",
+                                   "main(){ a = (int) b; }\n",
+                                   "main(){ self f( , a ); }\n");
+
+        CAPTURE(text);
+        REQUIRE(parse(text, dialect::iw3).diag.errors > 0);
+        REQUIRE(parse(text, dialect::iw1).diag.errors == 0);
+    }
+}
+
+TEST_CASE("parser: a method's name can be on a later line than its object", "[parser]")
+{
+    auto const d = EVERY_DIALECT;
+    auto const* head = d == dialect::t7 ? "function main()" : "main()";
+
+    REQUIRE(parse(std::format("{}{{ level.player\n    allowstand( false );\n}}\n", head), d).diag.list.empty());
 }
 
 TEST_CASE("parser: a keyword of one dialect is a name in the other", "[parser][feature]")

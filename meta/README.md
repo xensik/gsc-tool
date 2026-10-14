@@ -245,18 +245,26 @@ parameter is (`if ( !I_stricmp( String, "weapon" ) )`), optional.
 
 | Engine | Source | Kind | Builtins |
 |---|---|---|---|
-| `iw1` | curated from the multiplayer `gamex86.dll` of Call of Duty, read builtin by builtin in IDA | curated | 360 |
-| `uo` | the Linux dedicated server's `game.mp.uo.i386.so`, exported from IDA (`uo-linux`); a draft until curated | native | 285 |
+| `iw1` | curated from the single player `gamex86.dll` and the multiplayer `main/game_mp_x86.dll`, read builtin by builtin in IDA | curated | 414, 54 multiplayer only |
+| `uo` | curated from the single player `uo_gamex86.dll` and the multiplayer `uo/uo_game_mp_x86.dll`, the same way | curated | 450, 73 multiplayer only |
 | `iw2` | [voron00/CoD2rev_Server](https://github.com/voron00/CoD2rev_Server) @ `19e9c64`, the dedicated server | native | 293, 15 with no code |
-| `iw3` | KisakCOD @ `b3199b90`, the single player build (`kisak-sp`) | native | 708 |
-| `iw3` | KisakCOD @ `b3199b90`, the multiplayer build (`kisak-mp`) | native | 434, 329 shared with single player, 20 of those taking other arguments there |
+| `iw3` | curated from KisakCOD @ `b3199b90`, its single and multiplayer builds read builtin by builtin | curated | 813, 105 multiplayer only |
 | `iw4` | mw2-decomp @ `0c8c60a42`, a reconstruction of `iw4mp.exe` (`mw2-decomp`) | native | 725, 27 with no code |
 | `iw6` | the IDA database of `iw6_ds.exe`, the Ghosts dedicated server (`iw6-ds`) | native | 1163 |
 
 Checked against what shipped: the 807 Call of Duty scripts of its `.pk3`s pass
-20,431 calls to builtins, of which 4 pass too few (`getent( self.target )`, as in
-Ghosts below). Calls with more arguments than listed go to builtins that ignore
-them: `attach` takes a model and a tag, and 175 calls add a third.
+21,011 calls to builtins, of which 4 pass too few (`getent( self.target )`, as in
+Ghosts below); the 315 United Offensive scripts pass 31,802, of which 4 do
+(`getent` again, and a `getnodearray` without its key). Calls with more arguments
+than listed go to builtins that ignore them.
+
+Call of Duty 4's 823 scripts, the curated `raw` and `raw_sp` of a fastfile dump,
+pass 39,655 calls, of which 2 pass too few (`getent` again).
+
+When the two builds of a game read a builtin differently, the entry takes what
+either takes and says which build reads what: United Offensive's multiplayer
+`dodamage` takes an attacker, an inflictor and a means of death the single player
+one does not.
 
 For Ghosts, the 621 scripts in `data/bin/iw6`,
 decompiled and opened in the language server with this table, draw 8 errors and

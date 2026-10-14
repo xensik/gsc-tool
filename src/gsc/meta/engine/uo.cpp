@@ -15,1195 +15,1958 @@ namespace
 {
 
 constexpr param params_0[] = {
-    { "", value_type::floating, "", "" },
+    { "value", value_type::floating, "", "between -1 and 1" },
 };
 
 constexpr param params_3[] = {
-    { "", value_type::entity, "", "" },
+    { "position", value_type::vector, "", "" },
 };
 
 constexpr param params_4[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::boolean, "", "" },
+    { "killer", value_type::entity, "", "a player" },
 };
 
 constexpr param params_5[] = {
-    { "alias_name", value_type::string, "", "" },
-    { "fadetime", value_type::floating, "", "" },
+    { "allow", value_type::boolean, "", "" },
 };
 
 constexpr param params_6[] = {
-    { "fadetime", value_type::floating, "", "" },
+    { "stance", value_type::string, "", "\"stand\", \"crouch\" or \"prone\"" },
 };
 
 constexpr param params_7[] = {
-    { "", value_type::vector, "", "" },
+    { "allow", value_type::boolean, "", "" },
 };
 
 constexpr param params_8[] = {
-    { "", value_type::vector, "", "" },
+    { "allow", value_type::boolean, "", "" },
 };
 
 constexpr param params_9[] = {
-    { "", value_type::vector, "", "" },
+    { "allow", value_type::boolean, "", "" },
 };
 
 constexpr param params_10[] = {
-    { "", value_type::animation, "", "" },
-    { "", value_type::string, "", "" },
+    { "team", value_type::string, "", "\"axis\", \"allies\", \"none\" or \"freelook\"" },
+    { "allow", value_type::boolean, "", "" },
+};
+
+constexpr param params_11[] = {
+    { "allow", value_type::boolean, "", "" },
 };
 
 constexpr param params_12[] = {
-    { "", value_type::floating, "", "" },
+    { "allow", value_type::boolean, "", "" },
+};
+
+constexpr param params_13[] = {
+    { "alias", value_type::string, "", "a sound alias, not empty" },
+    { "fadetime", value_type::floating, "", "seconds to fade in" },
 };
 
 constexpr param params_14[] = {
-    { "", value_type::floating, "", "" },
+    { "fadetime", value_type::floating, "", "seconds to fade out" },
 };
 
 constexpr param params_15[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::string, "", "" },
-    { "", value_type::boolean, "", "" },
+    { "angles", value_type::vector, "", "" },
+};
+
+constexpr param params_16[] = {
+    { "angles", value_type::vector, "", "" },
+};
+
+constexpr param params_17[] = {
+    { "angles", value_type::vector, "", "" },
 };
 
 constexpr param params_18[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::boolean, "", "" },
-    { "", value_type::entity, "", "" },
+    { "function", value_type::function, "", "the animscript to run" },
+};
+
+constexpr param params_19[] = {
+    { "anim", value_type::animation, "", "" },
+    { "notetrack", value_type::string, "", "" },
+};
+
+constexpr param params_20[] = {
+    { "mode", value_type::string, "", "\"gravity\", \"nogravity\", \"nophysics\" or \"none\"" },
 };
 
 constexpr param params_21[] = {
-    { "", value_type::entity, "", "" },
+    { "notify", value_type::string, "", "notified with each notetrack" },
+    { "origin", value_type::vector, "", "" },
+    { "angles", value_type::vector, "", "" },
+    { "anim", value_type::animation, "", "" },
+    { "mode", value_type::string, "", "\"normal\" or \"deathplant\"" },
+    { "root", value_type::animation, "", "" },
 };
 
 constexpr param params_24[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
+    { "value", value_type::floating, "", "between -1 and 1" },
 };
 
 constexpr param params_25[] = {
-    { "", value_type::floating, "", "" },
+    { "condition", value_type::boolean, "", "" },
+};
+
+constexpr param params_26[] = {
+    { "value", value_type::floating, "", "" },
+};
+
+constexpr param params_27[] = {
+    { "model", value_type::string, "", "" },
+    { "tag", value_type::string, "", "the root when none" },
+    { "ignorecollision", value_type::boolean, "", "ignore it for collision" },
 };
 
 constexpr param params_28[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::string, "", "" },
+    { "node", value_type::entity, "vehicle node", "" },
 };
 
-constexpr param params_33[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
+constexpr param params_30[] = {
+    { "name", value_type::string, "", "\"\" for one that cannot be moved or deleted" },
+    { "duration", value_type::floating, "", "seconds; 0 or less lasts until deleted, and needs a name" },
+    { "origin", value_type::vector, "", "" },
+    { "radius", value_type::floating, "", "" },
+    { "height", value_type::floating, "", "" },
+    { "direction", value_type::vector, "", "the frame the angles are measured from" },
+    { "rightangle", value_type::floating, "", "" },
+    { "leftangle", value_type::floating, "", "" },
+    { "team", value_type::string, "", "\"axis\", \"allies\" or \"neutral\", one or more" },
+};
+
+constexpr param params_31[] = {
+    { "name", value_type::string, "", "\"\" for one that cannot be moved or deleted" },
+    { "duration", value_type::floating, "", "seconds; 0 or less lasts until deleted, and needs a name" },
+    { "origin", value_type::vector, "", "" },
+    { "radius", value_type::floating, "", "" },
+    { "height", value_type::floating, "", "" },
+    { "team", value_type::string, "", "\"axis\", \"allies\" or \"neutral\", one or more" },
+};
+
+constexpr param params_32[] = {
+    { "name", value_type::string, "", "not \"\"; one that does not exist is fine" },
 };
 
 constexpr param params_34[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
+    { "start", value_type::vector, "", "" },
+    { "end", value_type::vector, "", "" },
+    { "hitcharacters", value_type::boolean, "", "" },
+    { "ignore", value_type::entity | value_type::undefined, "", "" },
 };
 
 constexpr param params_35[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::entity, "", "" },
-    { "", value_type::entity, "", "" },
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_36[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::string, "", "" },
+    { "start", value_type::vector, "", "" },
+    { "end", value_type::vector, "", "" },
 };
 
 constexpr param params_37[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::string, "", "" },
+    { "entity", value_type::entity, "", "" },
+    { "time", value_type::floating, "", "seconds" },
 };
 
 constexpr param params_38[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::floating, "", "" },
+    { "time", value_type::floating, "", "seconds" },
+};
+
+constexpr param params_39[] = {
+    { "position", value_type::vector, "", "" },
+    { "offset", value_type::vector, "", "" },
+};
+
+constexpr param params_41[] = {
+    { "turret", value_type::entity, "", "" },
+};
+
+constexpr param params_42[] = {
+    { "map", value_type::string, "", "" },
+    { "persistent", value_type::boolean, "", "keep the player's weapons" },
+    { "exittime", value_type::floating, "", "seconds, not negative" },
 };
 
 constexpr param params_43[] = {
-    { "", value_type::integer, "", "" },
+    { "offset", value_type::vector, "", "where the grenade leaves the hand" },
+    { "method", value_type::string, "", "\"min energy\", \"min time\" or \"max time\"" },
 };
 
 constexpr param params_44[] = {
-    { "", value_type::floating, "", "" },
+    { "origin", value_type::vector, "", "" },
+    { "yaw", value_type::floating, "", "" },
+    { "isprone", value_type::boolean, "", "" },
 };
 
 constexpr param params_45[] = {
-    { "", value_type::any, "", "" },
-    { "", value_type::any, "", "" },
-    { "", value_type::integer, "", "" },
-    { "", value_type::integer, "", "" },
-    { "", value_type::string, "", "" },
-    { "", value_type::string, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::string, "", "" },
+    { "filename", value_type::string, "", "" },
+    { "unused", value_type::any, "", "not read" },
+    { "exittime", value_type::floating, "", "seconds, not negative" },
+};
+
+constexpr param params_46[] = {
+    { "anim", value_type::animation, "", "" },
+    { "blendtime", value_type::floating, "", "seconds" },
 };
 
 constexpr param params_50[] = {
-    { "", value_type::boolean, "", "" },
+    { "player", value_type::entity, "", "" },
 };
 
-constexpr param params_54[] = {
-    { "", value_type::animation, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+constexpr param params_53[] = {
+    { "reference", value_type::vector, "", "" },
+    { "a", value_type::vector, "", "" },
+    { "b", value_type::vector, "", "" },
 };
 
 constexpr param params_55[] = {
-    { "", value_type::animation, "", "" },
+    { "angle", value_type::floating, "", "degrees" },
 };
 
-constexpr param params_56[] = {
-    { "", value_type::integer, "", "" },
-};
-
-constexpr param params_57[] = {
-    { "", value_type::integer, "", "" },
-};
-
-constexpr param params_59[] = {
-    { "", value_type::integer, "", "" },
-};
-
-constexpr param params_60[] = {
-    { "", value_type::entity, "", "" },
-};
-
-constexpr param params_62[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_63[] = {
-    { "", value_type::string, "", "" },
+constexpr param params_58[] = {
+    { "model", value_type::string, "", "" },
+    { "tag", value_type::string, "", "the root when none" },
 };
 
 constexpr param params_64[] = {
-    { "", value_type::string, "", "" },
+    { "a", value_type::vector, "", "" },
+    { "b", value_type::vector, "", "" },
+};
+
+constexpr param params_65[] = {
+    { "a", value_type::vector, "", "" },
+    { "b", value_type::vector, "", "" },
 };
 
 constexpr param params_66[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::string, "", "" },
+    { "amount", value_type::floating, "", "" },
+    { "source", value_type::vector, "", "where the damage comes from" },
+    { "attacker", value_type::entity, "", "multiplayer only" },
+    { "inflictor", value_type::entity, "", "multiplayer only; the attacker when none" },
+    { "meansofdeath", value_type::string, "", "multiplayer only" },
 };
 
 constexpr param params_67[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::string, "", "" },
+    { "amount", value_type::floating, "", "" },
+    { "source", value_type::vector, "", "where the damage comes from" },
+    { "meansofdeath", value_type::string, "", "such as \"MOD_WATER\"" },
 };
 
 constexpr param params_68[] = {
-    { "", value_type::integer, "", "" },
+    { "targetname", value_type::string, "", "given to the spawned AI" },
 };
 
-constexpr param params_72[] = {
-    { "", value_type::string, "", "" },
+constexpr param params_69[] = {
+    { "draw", value_type::boolean, "", "" },
 };
 
-constexpr param params_73[] = {
-    { "", value_type::string, "", "" },
+constexpr param params_70[] = {
+    { "item", value_type::string, "", "a weapon the player has" },
+    { "tag", value_type::string, "", "where it drops from; \"tag_weapon_right\" when none" },
+};
+
+constexpr param params_71[] = {
+    { "weapon", value_type::string, "", "\"none\" drops nothing" },
+    { "hand", value_type::string, "", "\"left\" or \"right\"" },
+    { "velocity", value_type::floating, "", "how hard it is thrown; 0 drops it" },
 };
 
 constexpr param params_74[] = {
-    { "", value_type::string, "", "" },
+    { "scale", value_type::floating, "", "" },
+    { "duration", value_type::floating, "", "seconds" },
+    { "source", value_type::vector, "", "" },
+    { "radius", value_type::floating, "", "" },
 };
 
-constexpr param params_78[] = {
-    { "", value_type::animation, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+constexpr param params_81[] = {
+    { "name", value_type::string, "", "for debugging" },
 };
 
-constexpr param params_80[] = {
-    { "", value_type::string, "", "" },
+constexpr param params_82[] = {
+    { "time", value_type::floating, "", "seconds to align to the ground" },
 };
 
 constexpr param params_83[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::integer, "", "" },
+    { "persistent", value_type::boolean, "", "keep the players' scores" },
 };
 
-constexpr param params_87[] = {
-    { "", value_type::string, "", "" },
+constexpr param params_84[] = {
+    { "time", value_type::floating, "", "seconds to align upright" },
 };
 
-constexpr param params_88[] = {
-    { "", value_type::string, "", "" },
+constexpr param params_85[] = {
+    { "time", value_type::floating, "", "seconds, more than 0 and at most 60" },
+};
+
+constexpr param params_86[] = {
+    { "inflictor", value_type::entity | value_type::undefined, "", "" },
+    { "attacker", value_type::entity | value_type::undefined, "", "" },
+    { "damage", value_type::integer, "", "" },
+    { "flags", value_type::integer, "", "damage flags" },
+    { "meansofdeath", value_type::string, "", "such as \"MOD_PISTOL_BULLET\"" },
+    { "weapon", value_type::string, "", "" },
+    { "point", value_type::vector | value_type::undefined, "", "" },
+    { "direction", value_type::vector | value_type::undefined, "", "" },
+    { "hitloc", value_type::string, "", "such as \"head\" or \"none\"" },
+};
+
+constexpr param params_92[] = {
+    { "freeze", value_type::boolean, "", "" },
 };
 
 constexpr param params_94[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_95[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_96[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_97[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_98[] = {
-    { "", value_type::string, "", "" },
+    { "team", value_type::string, "", "\"axis\", \"allies\" or \"neutral\"; every team when none" },
 };
 
 constexpr param params_99[] = {
-    { "", value_type::string, "", "" },
+    { "anim", value_type::animation, "", "" },
+    { "starttime", value_type::floating, "", "between 0 and 1" },
+    { "endtime", value_type::floating, "", "between 0 and 1" },
 };
 
 constexpr param params_100[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::integer, "", "" },
+    { "anim", value_type::animation, "", "a primitive animation" },
 };
 
 constexpr param params_101[] = {
-    { "", value_type::string, "", "" },
+    { "anim", value_type::animation, "", "" },
 };
 
 constexpr param params_102[] = {
-    { "", value_type::string, "", "" },
+    { "index", value_type::integer, "", "below getattachsize" },
 };
 
 constexpr param params_103[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_104[] = {
-    { "", value_type::vector, "", "" },
+    { "index", value_type::integer, "", "below getattachsize" },
 };
 
 constexpr param params_105[] = {
-    { "", value_type::string, "", "" },
+    { "index", value_type::integer, "", "below getattachsize" },
+};
+
+constexpr param params_106[] = {
+    { "entity", value_type::entity, "", "multiplayer only" },
+};
+
+constexpr param params_109[] = {
+    { "name", value_type::string, "", "" },
+};
+
+constexpr param params_110[] = {
+    { "name", value_type::string, "", "" },
+};
+
+constexpr param params_111[] = {
+    { "name", value_type::string, "", "" },
 };
 
 constexpr param params_112[] = {
-    { "", value_type::any, "", "" },
-};
-
-constexpr param params_113[] = {
-    { "", value_type::any, "", "" },
+    { "angles", value_type::vector, "", "" },
+    { "anim", value_type::animation, "", "" },
 };
 
 constexpr param params_116[] = {
-    { "", value_type::entity, "", "" },
+    { "value", value_type::string, "", "" },
+    { "key", value_type::string, "", "a string key such as \"targetname\" or \"classname\"" },
+};
+
+constexpr param params_117[] = {
+    { "value", value_type::string, "", "" },
+    { "key", value_type::string, "", "a string key such as \"targetname\" or \"classname\"" },
 };
 
 constexpr param params_118[] = {
-    { "", value_type::any, "", "" },
-};
-
-constexpr param params_119[] = {
-    { "", value_type::integer, "", "" },
-};
-
-constexpr param params_120[] = {
-    { "", value_type::entity, "", "" },
-};
-
-constexpr param params_122[] = {
-    { "", value_type::any, "", "" },
+    { "number", value_type::integer, "", "" },
 };
 
 constexpr param params_123[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+    { "weapon", value_type::string, "", "" },
 };
 
 constexpr param params_124[] = {
-    { "", value_type::vector, "", "" },
+    { "weapon", value_type::string, "", "" },
 };
 
 constexpr param params_125[] = {
-    { "", value_type::vector, "", "" },
+    { "weapon", value_type::string, "", "" },
 };
 
-constexpr param params_126[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::integer, "", "" },
+constexpr param params_132[] = {
+    { "command", value_type::string, "", "such as \"+attack\"" },
 };
 
-constexpr param params_128[] = {
-    { "", value_type::entity, "", "" },
-    { "", value_type::string, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
-};
-
-constexpr param params_129[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_130[] = {
-    { "", value_type::vector, "", "" },
-};
-
-constexpr param params_133[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::string, "", "" },
+constexpr param params_134[] = {
+    { "anim", value_type::animation, "", "" },
+    { "starttime", value_type::floating, "", "between 0 and 1" },
+    { "endtime", value_type::floating, "", "between 0 and 1" },
 };
 
 constexpr param params_136[] = {
-    { "", value_type::integer, "", "" },
+    { "value", value_type::string, "", "" },
+    { "key", value_type::string, "", "a string key such as \"targetname\"" },
 };
 
-constexpr param params_138[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::floating, "", "" },
+constexpr param params_137[] = {
+    { "value", value_type::string, "", "" },
+    { "key", value_type::string, "", "a string key such as \"targetname\"" },
 };
 
 constexpr param params_139[] = {
-    { "", value_type::floating, "", "" },
-};
-
-constexpr param params_140[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-};
-
-constexpr param params_141[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+    { "model", value_type::string, "", "" },
 };
 
 constexpr param params_142[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-};
-
-constexpr param params_143[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+    { "model", value_type::string, "", "" },
+    { "index", value_type::integer, "", "below getnumparts" },
 };
 
 constexpr param params_144[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_145[] = {
-    { "fadetime", value_type::floating, "", "" },
-};
-
-constexpr param params_146[] = {
-    { "", value_type::entity, "", "" },
+    { "team", value_type::string, "", "\"axis\", \"allies\" or \"neutral\"" },
 };
 
 constexpr param params_148[] = {
-    { "", value_type::string, "", "" },
+    { "origin", value_type::vector, "", "" },
+    { "angles", value_type::vector, "", "" },
+    { "anim", value_type::animation, "", "" },
 };
 
-constexpr param params_150[] = {
-    { "", value_type::entity, "", "" },
-    { "", value_type::any, "", "" },
-    { "", value_type::string, "", "" },
-    { "", value_type::string, "", "" },
+constexpr param params_149[] = {
+    { "origin", value_type::vector, "", "" },
+    { "angles", value_type::vector, "", "" },
+    { "anim", value_type::animation, "", "" },
 };
 
 constexpr param params_151[] = {
-    { "", value_type::integer, "", "" },
-    { "", value_type::string, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_153[] = {
-    { "", value_type::integer, "", "" },
-};
-
-constexpr param params_154[] = {
-    { "", value_type::integer, "", "" },
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_155[] = {
-    { "", value_type::integer, "", "" },
-    { "", value_type::entity, "", "" },
-};
-
-constexpr param params_156[] = {
-    { "", value_type::integer, "", "" },
-    { "", value_type::vector, "", "" },
-};
-
-constexpr param params_157[] = {
-    { "", value_type::integer, "", "" },
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_158[] = {
-    { "", value_type::integer, "", "" },
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_159[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_160[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_163[] = {
-    { "effect", value_type::integer, "", "" },
-    { "vector", value_type::vector, "", "" },
-    { "optional", value_type::vector, "", "" },
-};
-
-constexpr param params_164[] = {
-    { "", value_type::integer, "", "" },
-};
-
-constexpr param params_165[] = {
-    { "effect", value_type::integer, "", "" },
-    { "entity", value_type::entity, "", "" },
     { "tag", value_type::string, "", "" },
 };
 
+constexpr param params_152[] = {
+    { "tag", value_type::string, "", "" },
+};
+
+constexpr param params_153[] = {
+    { "team", value_type::string, "", "\"allies\" or \"axis\"" },
+};
+
+constexpr param params_154[] = {
+    { "team", value_type::string, "", "\"allies\" or \"axis\"" },
+};
+
+constexpr param params_162[] = {
+    { "value", value_type::string, "", "" },
+    { "key", value_type::string, "", "a string key such as \"targetname\"" },
+};
+
+constexpr param params_163[] = {
+    { "value", value_type::string, "", "" },
+    { "key", value_type::string, "", "a string key such as \"targetname\"" },
+};
+
 constexpr param params_166[] = {
-    { "", value_type::string, "", "" },
+    { "weapon", value_type::string, "", "" },
 };
 
 constexpr param params_167[] = {
-    { "", value_type::integer, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::vector, "", "" },
+    { "weapon", value_type::string, "", "" },
 };
 
 constexpr param params_168[] = {
-    { "", value_type::string, "", "" },
+    { "slot", value_type::string, "", "\"primary\", \"primaryb\", \"pistol\", \"grenade\" or \"smokegrenade\"" },
 };
 
 constexpr param params_169[] = {
-    { "", value_type::string, "", "" },
+    { "slot", value_type::string, "", "\"primary\", \"primaryb\", \"pistol\", \"grenade\" or \"smokegrenade\"" },
 };
 
 constexpr param params_170[] = {
-    { "", value_type::vector, "", "" },
+    { "slot", value_type::string, "", "\"primary\", \"primaryb\", \"pistol\", \"grenade\" or \"smokegrenade\"" },
 };
 
 constexpr param params_171[] = {
-    { "", value_type::string, "", "" },
+    { "wheel", value_type::string, "", "\"front_left\", \"front_right\", \"back_left\", \"back_right\", \"middle_left\" or \"middle_right\"" },
 };
 
 constexpr param params_172[] = {
-    { "", value_type::string, "", "" },
+    { "weapon", value_type::string, "", "one the player has" },
+    { "ammo", value_type::integer, "", "" },
 };
 
 constexpr param params_173[] = {
-    { "", value_type::string, "", "" },
+    { "weapon", value_type::string, "", "" },
 };
 
 constexpr param params_174[] = {
-    { "", value_type::string, "", "" },
+    { "weapon", value_type::string, "", "" },
 };
 
 constexpr param params_175[] = {
-    { "", value_type::string, "", "" },
+    { "weapon", value_type::string, "", "" },
 };
 
 constexpr param params_176[] = {
-    { "", value_type::string, "", "" },
+    { "position", value_type::vector, "", "" },
 };
 
 constexpr param params_177[] = {
-    { "", value_type::string, "", "" },
+    { "weapon", value_type::string, "", "" },
 };
 
-constexpr param params_178[] = {
-    { "", value_type::istring, "", "" },
-};
-
-constexpr param params_179[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_180[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_182[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::string, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+constexpr param params_185[] = {
+    { "value", value_type::any, "", "" },
 };
 
 constexpr param params_186[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::entity, "", "" },
-    { "", value_type::entity, "", "" },
+    { "value", value_type::any, "", "" },
 };
 
 constexpr param params_187[] = {
-    { "", value_type::floating, "", "" },
+    { "value", value_type::any, "", "" },
 };
 
-constexpr param params_188[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-};
-
-constexpr param params_189[] = {
-    { "", value_type::integer, "", "" },
-};
-
-constexpr param params_190[] = {
-    { "", value_type::integer, "", "" },
-    { "", value_type::integer, "", "" },
-};
-
-constexpr param params_194[] = {
-    { "", value_type::floating, "", "" },
-};
-
-constexpr param params_195[] = {
+constexpr param params_193[] = {
     { "entity", value_type::entity, "", "" },
-    { "time", value_type::integer, "", "" },
 };
 
 constexpr param params_196[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+    { "value", value_type::any, "", "" },
 };
 
 constexpr param params_197[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+    { "number", value_type::integer, "", "" },
 };
 
 constexpr param params_198[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+    { "value", value_type::any, "", "" },
 };
 
 constexpr param params_199[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+    { "stance", value_type::string, "", "\"stand\", \"crouch\" or \"prone\"" },
 };
 
-constexpr param params_200[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+constexpr param params_201[] = {
+    { "entity", value_type::entity, "", "" },
 };
 
 constexpr param params_203[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::integer, "", "" },
-    { "", value_type::integer, "", "" },
-};
-
-constexpr param params_204[] = {
-    { "", value_type::boolean, "", "" },
+    { "value", value_type::any, "", "" },
 };
 
 constexpr param params_205[] = {
-    { "", value_type::floating, "", "" },
+    { "point", value_type::vector, "", "where the jolt comes from" },
+    { "intensity", value_type::floating, "", "" },
+    { "speedfraction", value_type::floating, "", "between 0 and 1; given with deceleration" },
+    { "deceleration", value_type::floating, "", "miles per hour per second, not negative" },
 };
 
 constexpr param params_206[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
-};
-
-constexpr param params_207[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::string, "", "" },
+    { "velocity", value_type::vector, "", "" },
 };
 
 constexpr param params_208[] = {
-    { "", value_type::string, "", "" },
+    { "vector", value_type::vector, "", "" },
 };
 
 constexpr param params_209[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::string, "", "" },
-    { "", value_type::integer, "", "" },
-    { "", value_type::integer, "", "" },
+    { "vector", value_type::vector, "", "" },
 };
 
 constexpr param params_210[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
-    { "", value_type::string, "", "" },
-    { "", value_type::integer, "", "" },
-    { "", value_type::integer, "", "" },
+    { "origin", value_type::vector, "", "" },
+    { "angles", value_type::vector, "", "" },
 };
 
 constexpr param params_211[] = {
-    { "", value_type::integer, "", "" },
-};
-
-constexpr param params_212[] = {
-    { "near", value_type::floating, "", "" },
-    { "far", value_type::floating, "", "" },
-    { "red", value_type::floating, "", "" },
-    { "green", value_type::floating, "", "" },
-    { "blue", value_type::floating, "", "" },
-    { "transition", value_type::floating, "", "" },
+    { "start", value_type::vector, "", "" },
+    { "end", value_type::vector, "", "" },
+    { "color", value_type::vector, "", "red, green, blue from 0 to 1" },
+    { "alpha", value_type::floating, "", "" },
+    { "depthtest", value_type::integer, "", "" },
 };
 
 constexpr param params_213[] = {
-    { "", value_type::string, "", "" },
+    { "entity", value_type::entity, "", "what to follow" },
+    { "tag", value_type::string, "", "\"\" for the origin" },
+    { "originoffset", value_type::vector, "", "given with anglesoffset" },
+    { "anglesoffset", value_type::vector, "", "" },
 };
 
 constexpr param params_214[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::string, "", "" },
-    { "", value_type::boolean, "", "" },
+    { "path", value_type::string, "", "an .efx file" },
 };
 
 constexpr param params_215[] = {
-    { "", value_type::integer, "", "" },
+    { "name", value_type::string, "", "a saved game, not empty" },
 };
 
 constexpr param params_216[] = {
-    { "density", value_type::floating, "", "" },
-    { "red", value_type::floating, "", "" },
-    { "green", value_type::floating, "", "" },
-    { "blue", value_type::floating, "", "" },
-    { "transition", value_type::floating, "", "" },
-};
-
-constexpr param params_217[] = {
-    { "", value_type::floating, "", "" },
-};
-
-constexpr param params_218[] = {
-    { "", value_type::string, "", "" },
-};
-
-constexpr param params_219[] = {
-    { "", value_type::floating, "", "" },
+    { "offset", value_type::vector, "", "" },
 };
 
 constexpr param params_220[] = {
-    { "", value_type::string, "", "" },
+    { "weapon", value_type::string, "", "a bullet weapon" },
+    { "start", value_type::vector, "", "" },
+    { "end", value_type::vector, "", "" },
 };
 
 constexpr param params_221[] = {
-    { "", value_type::floating, "", "" },
+    { "origin", value_type::vector, "", "" },
+    { "target", value_type::vector, "", "" },
+    { "timer", value_type::floating, "", "seconds to explode" },
 };
 
 constexpr param params_222[] = {
-    { "", value_type::vector, "", "" },
+    { "origin", value_type::vector, "", "" },
+    { "velocity", value_type::vector, "", "" },
+    { "timer", value_type::floating, "", "seconds to explode" },
 };
 
 constexpr param params_223[] = {
-    { "", value_type::vector, "", "" },
-};
-
-constexpr param params_224[] = {
-    { "", value_type::boolean, "", "" },
-};
-
-constexpr param params_225[] = {
-    { "roomtype", value_type::string, "", "" },
-    { "wetlevel", value_type::floating, "", "" },
-    { "fadetime", value_type::floating, "", "" },
-};
-
-constexpr param params_226[] = {
-    { "", value_type::floating, "", "" },
-};
-
-constexpr param params_227[] = {
-    { "shadername", value_type::string, "", "" },
-    { "optional_width", value_type::integer, "", "" },
-    { "optional_height", value_type::integer, "", "" },
-    { "optional_right_texcoord", value_type::floating, "", "" },
-    { "o", value_type::floating, "", "" },
-};
-
-constexpr param params_228[] = {
-    { "", value_type::string, "", "" },
+    { "name", value_type::string, "", "" },
+    { "value", value_type::string | value_type::istring, "", "the default; a localized string joins the arguments after it" },
 };
 
 constexpr param params_229[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+    { "persistent", value_type::boolean, "", "keep the players' scores" },
 };
 
-constexpr param params_231[] = {
-    { "", value_type::boolean, "", "" },
-};
-
-constexpr param params_232[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::integer, "", "" },
-};
-
-constexpr param params_233[] = {
-    { "", value_type::floating, "", "" },
+constexpr param params_230[] = {
+    { "point", value_type::vector, "", "" },
 };
 
 constexpr param params_234[] = {
-    { "", value_type::floating, "", "" },
+    { "map", value_type::string, "", "" },
+    { "persistent", value_type::boolean, "", "keep the player's weapons" },
 };
 
 constexpr param params_235[] = {
-    { "", value_type::istring, "", "" },
+    { "velocity", value_type::vector, "", "" },
+    { "time", value_type::floating, "", "seconds" },
 };
 
 constexpr param params_236[] = {
-    { "", value_type::floating, "", "" },
+    { "time", value_type::floating, "", "seconds, more than 0 and at most 60" },
 };
 
 constexpr param params_237[] = {
-    { "", value_type::floating, "", "" },
+    { "point", value_type::vector, "", "" },
+    { "time", value_type::floating, "", "seconds, more than 0" },
+    { "acceltime", value_type::floating, "", "seconds" },
+    { "deceltime", value_type::floating, "", "seconds" },
 };
 
 constexpr param params_238[] = {
-    { "", value_type::floating, "", "" },
+    { "distance", value_type::floating, "", "" },
+    { "time", value_type::floating, "", "seconds, more than 0" },
+    { "acceltime", value_type::floating, "", "seconds" },
+    { "deceltime", value_type::floating, "", "seconds" },
 };
 
 constexpr param params_239[] = {
-    { "", value_type::entity, "", "" },
-    { "", value_type::vector, "", "" },
+    { "distance", value_type::floating, "", "" },
+    { "time", value_type::floating, "", "seconds, more than 0" },
+    { "acceltime", value_type::floating, "", "seconds" },
+    { "deceltime", value_type::floating, "", "seconds" },
 };
 
 constexpr param params_240[] = {
-    { "", value_type::vector, "", "" },
+    { "distance", value_type::floating, "", "" },
+    { "time", value_type::floating, "", "seconds, more than 0" },
+    { "acceltime", value_type::floating, "", "seconds" },
+    { "deceltime", value_type::floating, "", "seconds" },
 };
 
 constexpr param params_241[] = {
-    { "", value_type::floating, "", "" },
+    { "alias", value_type::string, "", "a sound alias" },
 };
 
 constexpr param params_242[] = {
-    { "", value_type::string, "", "" },
+    { "fadetime", value_type::floating, "", "seconds, not negative" },
 };
 
-constexpr param params_244[] = {
-    { "", value_type::floating, "", "" },
+constexpr param params_243[] = {
+    { "player", value_type::entity, "", "" },
 };
 
 constexpr param params_245[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::integer, "", "" },
-};
-
-constexpr param params_246[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::integer, "", "" },
+    { "team", value_type::string, "", "\"allies\", \"axis\" or \"spectator\"" },
 };
 
 constexpr param params_247[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::string, "", "" },
+    { "victim", value_type::entity, "", "" },
+    { "attacker", value_type::entity | value_type::undefined, "", "" },
+    { "weapon", value_type::string, "", "" },
+    { "meansofdeath", value_type::string, "", "" },
 };
 
 constexpr param params_248[] = {
-    { "vector", value_type::vector, "", "" },
-    { "strength", value_type::floating, "", "" },
-};
-
-constexpr param params_249[] = {
-    { "", value_type::entity, "", "" },
+    { "index", value_type::integer, "", "0 to 15" },
+    { "state", value_type::string, "", "\"empty\", \"active\", \"invisible\", \"done\", \"current\" or \"failed\"; in multiplayer \"empty\", \"invisible\" or \"current\"" },
+    { "text_or_position", value_type::istring | value_type::string | value_type::vector, "", "the text in single player, the position in multiplayer" },
+    { "position_or_icon", value_type::string | value_type::vector, "", "the position in single player, a compass icon shader in multiplayer" },
 };
 
 constexpr param params_250[] = {
-    { "", value_type::string, "", "" },
+    { "index", value_type::integer, "", "0 to 15" },
 };
 
 constexpr param params_251[] = {
-    { "shellshockname", value_type::string, "", "" },
-    { "duration", value_type::floating, "", "" },
+    { "index", value_type::integer, "", "0 to 15" },
+    { "icon", value_type::string, "", "a precached shader" },
+};
+
+constexpr param params_252[] = {
+    { "index", value_type::integer, "", "0 to 15" },
+    { "entity", value_type::entity, "", "" },
+};
+
+constexpr param params_253[] = {
+    { "index", value_type::integer, "", "0 to 15" },
+    { "position", value_type::vector, "", "" },
 };
 
 constexpr param params_254[] = {
-    { "", value_type::floating, "", "" },
+    { "index", value_type::integer, "", "0 to 15" },
+};
+
+constexpr param params_255[] = {
+    { "index", value_type::integer, "", "0 to 15" },
+    { "state", value_type::string, "", "\"empty\", \"active\", \"invisible\", \"done\", \"current\" or \"failed\"" },
 };
 
 constexpr param params_256[] = {
-    { "", value_type::floating, "", "" },
-    { "", value_type::floating, "", "" },
+    { "index", value_type::integer, "", "0 to 15" },
 };
 
 constexpr param params_257[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::integer, "", "" },
+    { "index", value_type::integer, "", "0 to 15" },
 };
 
 constexpr param params_258[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
+    { "index", value_type::integer, "", "0 to 15" },
+    { "team", value_type::string, "", "\"allies\", \"axis\" or \"none\" for everyone" },
+};
+
+constexpr param params_259[] = {
+    { "menu", value_type::string, "", "a precached menu" },
+};
+
+constexpr param params_260[] = {
+    { "menu", value_type::string, "", "a precached menu" },
 };
 
 constexpr param params_261[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::boolean, "", "" },
+    { "mode", value_type::string, "", "\"face angle\", \"face current\", \"face direction\", \"face enemy\", \"face enemy or motion\", \"face enemy with offset\", \"face goal\", \"face motion\", \"face point\" or \"face default\"" },
+    { "value", value_type::floating | value_type::vector, "", "the yaw for \"face angle\", the direction, point or offset for the modes that take one" },
 };
 
-constexpr param params_262[] = {
-    { "", value_type::string, "", "" },
-    { "", value_type::vector, "", "" },
-    { "", value_type::string, "", "" },
+constexpr param params_265[] = {
+    { "entity", value_type::entity, "", "" },
+    { "tag", value_type::string, "", "\"\" for the origin" },
+    { "viewfraction", value_type::vector, "", "how much of the entity's pitch, yaw and roll the view follows, 0 to 1" },
+};
+
+constexpr param params_266[] = {
+    { "effect", value_type::integer, "", "an id from loadfx" },
+    { "position", value_type::vector, "", "" },
+    { "forward", value_type::vector, "", "not (0, 0, 0)" },
+};
+
+constexpr param params_267[] = {
+    { "player_or_effect", value_type::entity | value_type::integer, "", "the player in single player; the effect, an id from loadfx, in multiplayer" },
+    { "effect", value_type::integer, "", "an id from loadfx; single player only" },
+};
+
+constexpr param params_268[] = {
+    { "effect", value_type::integer, "", "an id from loadfx" },
+    { "entity", value_type::entity, "", "one with a model" },
+    { "tag", value_type::string, "", "" },
 };
 
 constexpr param params_269[] = {
-    { "", value_type::string, "", "" },
+    { "alias", value_type::string, "", "a sound alias" },
+};
+
+constexpr param params_270[] = {
+    { "effect", value_type::integer, "", "an id from loadfx" },
+    { "delay", value_type::floating, "", "seconds between repeats" },
+    { "position", value_type::vector, "", "" },
+    { "culldistance", value_type::floating, "", "0 never culls" },
+    { "forward", value_type::vector, "", "not (0, 0, 0)" },
 };
 
 constexpr param params_271[] = {
-    { "", value_type::string, "", "" },
+    { "alias", value_type::string, "", "a sound alias" },
 };
 
 constexpr param params_272[] = {
-    { "", value_type::floating, "", "" },
+    { "alias", value_type::string, "", "a sound alias" },
+    { "notify", value_type::string, "", "notified on the entity when the sound ends; single player only" },
+    { "stoppable", value_type::boolean, "", "another playsound with a notify may interrupt it; single player only" },
+};
+
+constexpr param params_273[] = {
+    { "position", value_type::vector, "", "" },
+};
+
+constexpr param params_274[] = {
+    { "icon", value_type::string, "", "" },
+};
+
+constexpr param params_275[] = {
+    { "item", value_type::string, "", "" },
+};
+
+constexpr param params_276[] = {
+    { "menu", value_type::string, "", "" },
+};
+
+constexpr param params_277[] = {
+    { "model", value_type::string, "", "" },
 };
 
 constexpr param params_278[] = {
-    { "", value_type::entity, "", "" },
+    { "shader", value_type::string, "", "not empty" },
 };
 
 constexpr param params_279[] = {
-    { "", value_type::vector, "", "" },
-    { "", value_type::vector, "", "" },
+    { "shellshock", value_type::string, "", "" },
 };
 
 constexpr param params_280[] = {
-    { "", value_type::vector, "", "" },
+    { "icon", value_type::string, "", "" },
 };
 
 constexpr param params_281[] = {
-    { "", value_type::vector, "", "" },
+    { "string", value_type::istring, "", "" },
+};
+
+constexpr param params_282[] = {
+    { "turret", value_type::string, "", "" },
 };
 
 constexpr param params_283[] = {
-    { "force", value_type::integer | value_type::floating, "", "" },
+    { "vehicle", value_type::string, "", "a vehicle info name" },
+};
+
+constexpr param params_284[] = {
+    { "more", value_type::boolean, "", "" },
+};
+
+constexpr param params_287[] = {
+    { "origin", value_type::vector, "", "" },
+    { "text", value_type::string, "", "" },
+    { "color", value_type::vector, "", "red, green, blue from 0 to 1" },
+    { "alpha", value_type::floating, "", "" },
+    { "scale", value_type::floating, "", "" },
+};
+
+constexpr param params_291[] = {
+    { "push", value_type::boolean, "", "" },
+};
+
+constexpr param params_292[] = {
+    { "origin", value_type::vector, "", "" },
+    { "range", value_type::floating, "", "" },
+    { "maxdamage", value_type::floating, "", "at the center" },
+    { "mindamage", value_type::floating, "", "at the edge" },
+    { "attacker", value_type::entity, "", "multiplayer only; the world when none" },
+    { "inflictor", value_type::entity, "", "multiplayer only" },
+};
+
+constexpr param params_293[] = {
+    { "max", value_type::floating, "", "" },
+};
+
+constexpr param params_294[] = {
+    { "min", value_type::floating, "", "" },
+    { "max", value_type::floating, "", "more than min" },
+};
+
+constexpr param params_295[] = {
+    { "max", value_type::integer, "", "more than 0" },
+};
+
+constexpr param params_296[] = {
+    { "min", value_type::integer, "", "" },
+    { "max", value_type::integer, "", "more than min" },
+};
+
+constexpr param params_301[] = {
+    { "acceleration", value_type::floating, "", "miles per hour per second, not negative" },
+};
+
+constexpr param params_302[] = {
+    { "player", value_type::entity, "", "" },
+    { "time", value_type::integer, "", "seconds" },
+};
+
+constexpr param params_303[] = {
+    { "angle", value_type::floating, "", "degrees" },
+    { "time", value_type::floating, "", "seconds, more than 0" },
+    { "acceltime", value_type::floating, "", "seconds" },
+    { "deceltime", value_type::floating, "", "seconds" },
+};
+
+constexpr param params_304[] = {
+    { "angle", value_type::floating, "", "degrees" },
+    { "time", value_type::floating, "", "seconds, more than 0" },
+    { "acceltime", value_type::floating, "", "seconds" },
+    { "deceltime", value_type::floating, "", "seconds" },
+};
+
+constexpr param params_305[] = {
+    { "angles", value_type::vector, "", "" },
+    { "time", value_type::floating, "", "seconds, more than 0" },
+    { "acceltime", value_type::floating, "", "seconds" },
+    { "deceltime", value_type::floating, "", "seconds" },
+};
+
+constexpr param params_306[] = {
+    { "velocity", value_type::vector, "", "degrees per second in pitch, yaw and roll" },
+    { "time", value_type::floating, "", "seconds, more than 0" },
+    { "acceltime", value_type::floating, "", "seconds" },
+    { "deceltime", value_type::floating, "", "seconds" },
+};
+
+constexpr param params_307[] = {
+    { "angle", value_type::floating, "", "degrees" },
+    { "time", value_type::floating, "", "seconds, more than 0" },
+    { "acceltime", value_type::floating, "", "seconds" },
+    { "deceltime", value_type::floating, "", "seconds" },
+};
+
+constexpr param params_308[] = {
+    { "name", value_type::string, "", "\"\" saves as \"auto\"" },
+    { "description", value_type::istring, "", "" },
+    { "image", value_type::string, "", "the level's loading screen when none" },
+};
+
+constexpr param params_311[] = {
+    { "time", value_type::floating, "", "seconds, more than 0 and at most 60" },
+    { "width", value_type::integer, "", "" },
+    { "height", value_type::integer, "", "" },
+};
+
+constexpr param params_312[] = {
+    { "aimdown", value_type::animation, "", "" },
+    { "aimstraight", value_type::animation, "", "" },
+    { "aimup", value_type::animation, "", "" },
+    { "shootdown", value_type::animation, "", "" },
+    { "shootstraight", value_type::animation, "", "" },
+    { "shootup", value_type::animation, "", "" },
+};
+
+constexpr param params_313[] = {
+    { "anim", value_type::animation, "", "" },
+    { "weight", value_type::floating, "", "not negative" },
+    { "goaltime", value_type::floating, "", "seconds to reach the weight" },
+    { "rate", value_type::floating, "", "playback speed, not negative" },
+};
+
+constexpr param params_314[] = {
+    { "anim", value_type::animation, "", "" },
+    { "weight", value_type::floating, "", "not negative" },
+    { "goaltime", value_type::floating, "", "seconds to reach the weight" },
+    { "rate", value_type::floating, "", "playback speed, not negative" },
+};
+
+constexpr param params_315[] = {
+    { "anim", value_type::animation, "", "" },
+    { "root", value_type::animation, "", "everything under it but the path to anim blends out" },
+    { "weight", value_type::floating, "", "not negative" },
+    { "goaltime", value_type::floating, "", "seconds to reach the weight" },
+    { "rate", value_type::floating, "", "playback speed, not negative" },
+};
+
+constexpr param params_316[] = {
+    { "anim", value_type::animation, "", "" },
+    { "root", value_type::animation, "", "everything under it but the path to anim blends out" },
+    { "weight", value_type::floating, "", "not negative" },
+    { "goaltime", value_type::floating, "", "seconds to reach the weight" },
+    { "rate", value_type::floating, "", "playback speed, not negative" },
+};
+
+constexpr param params_317[] = {
+    { "anim", value_type::animation, "", "" },
+    { "weight", value_type::floating, "", "not negative" },
+    { "goaltime", value_type::floating, "", "seconds to reach the weight" },
+    { "rate", value_type::floating, "", "playback speed, not negative" },
+};
+
+constexpr param params_318[] = {
+    { "anim", value_type::animation, "", "" },
+    { "weight", value_type::floating, "", "not negative" },
+    { "goaltime", value_type::floating, "", "seconds to reach the weight" },
+    { "rate", value_type::floating, "", "playback speed, not negative" },
+};
+
+constexpr param params_319[] = {
+    { "archive", value_type::boolean, "", "" },
+};
+
+constexpr param params_320[] = {
+    { "enable", value_type::boolean, "", "" },
+};
+
+constexpr param params_321[] = {
+    { "angle", value_type::floating, "", "degrees, not negative" },
+};
+
+constexpr param params_322[] = {
+    { "mins", value_type::vector, "", "" },
+    { "maxs", value_type::vector, "", "" },
+};
+
+constexpr param params_323[] = {
+    { "name", value_type::string, "", "" },
+    { "value", value_type::string | value_type::istring, "", "a localized string joins the arguments after it" },
+};
+
+constexpr param params_324[] = {
+    { "mode", value_type::string, "", "\"auto_change\" or \"manual_change\"" },
+};
+
+constexpr param params_325[] = {
+    { "time", value_type::floating, "", "seconds left, more than 0" },
+    { "totaltime", value_type::floating, "", "seconds for a full turn, more than 0" },
+    { "shader", value_type::string, "", "" },
+    { "width", value_type::integer, "", "given with height" },
+    { "height", value_type::integer, "", "" },
+};
+
+constexpr param params_326[] = {
+    { "time", value_type::floating, "", "seconds to count to" },
+    { "totaltime", value_type::floating, "", "seconds for a full turn, more than 0" },
+    { "shader", value_type::string, "", "" },
+    { "width", value_type::integer, "", "given with height" },
+    { "height", value_type::integer, "", "" },
+};
+
+constexpr param params_327[] = {
+    { "contents", value_type::integer, "", "content flags" },
+};
+
+constexpr param params_328[] = {
+    { "distance", value_type::floating, "", "0 never culls" },
+};
+
+constexpr param params_329[] = {
+    { "near", value_type::floating, "", "not negative" },
+    { "far", value_type::floating, "", "more than near" },
+    { "red", value_type::floating, "", "0 to 1" },
+    { "green", value_type::floating, "", "0 to 1" },
+    { "blue", value_type::floating, "", "0 to 1" },
+    { "transition", value_type::floating, "", "seconds, not negative" },
+};
+
+constexpr param params_330[] = {
+    { "hint", value_type::string, "", "a HINT_ type such as \"HINT_NONE\"; \"HINT_INHERIT\" on trigger_use only" },
+};
+
+constexpr param params_331[] = {
+    { "name", value_type::string, "", "" },
+    { "value", value_type::string | value_type::istring, "", "a localized string joins the arguments after it" },
+};
+
+constexpr param params_332[] = {
+    { "time", value_type::integer, "", "milliseconds" },
+};
+
+constexpr param params_333[] = {
+    { "density", value_type::floating, "", "between 0 and 1, typically below 0.001" },
+    { "red", value_type::floating, "", "0 to 1" },
+    { "green", value_type::floating, "", "0 to 1" },
+    { "blue", value_type::floating, "", "0 to 1" },
+    { "transition", value_type::floating, "", "seconds, not negative" },
+};
+
+constexpr param params_334[] = {
+    { "fatigue", value_type::floating, "", "0 to 1" },
+};
+
+constexpr param params_335[] = {
+    { "notify", value_type::string, "", "notified with each notetrack" },
+    { "anim", value_type::animation, "", "" },
+    { "weight", value_type::floating, "", "more than 0" },
+    { "goaltime", value_type::floating, "", "seconds to reach the weight" },
+    { "rate", value_type::floating, "", "playback speed, not negative" },
+};
+
+constexpr param params_336[] = {
+    { "notify", value_type::string, "", "notified with each notetrack" },
+    { "anim", value_type::animation, "", "" },
+    { "weight", value_type::floating, "", "more than 0" },
+    { "goaltime", value_type::floating, "", "seconds to reach the weight" },
+    { "rate", value_type::floating, "", "playback speed, not negative" },
+};
+
+constexpr param params_337[] = {
+    { "notify", value_type::string, "", "notified with each notetrack" },
+    { "anim", value_type::animation, "", "" },
+    { "root", value_type::animation, "", "" },
+    { "weight", value_type::floating, "", "more than 0" },
+    { "goaltime", value_type::floating, "", "seconds to reach the weight" },
+    { "rate", value_type::floating, "", "playback speed, not negative" },
+};
+
+constexpr param params_338[] = {
+    { "notify", value_type::string, "", "notified with each notetrack" },
+    { "anim", value_type::animation, "", "" },
+    { "root", value_type::animation, "", "" },
+    { "weight", value_type::floating, "", "more than 0" },
+    { "goaltime", value_type::floating, "", "seconds to reach the weight" },
+    { "rate", value_type::floating, "", "playback speed, not negative" },
+};
+
+constexpr param params_339[] = {
+    { "notify", value_type::string, "", "notified with each notetrack" },
+    { "anim", value_type::animation, "", "" },
+    { "weight", value_type::floating, "", "more than 0" },
+    { "goaltime", value_type::floating, "", "seconds to reach the weight" },
+    { "rate", value_type::floating, "", "playback speed, not negative" },
+};
+
+constexpr param params_340[] = {
+    { "notify", value_type::string, "", "notified with each notetrack" },
+    { "anim", value_type::animation, "", "" },
+    { "weight", value_type::floating, "", "more than 0" },
+    { "goaltime", value_type::floating, "", "seconds to reach the weight" },
+    { "rate", value_type::floating, "", "playback speed, not negative" },
+};
+
+constexpr param params_341[] = {
+    { "node", value_type::entity, "path node on a friendly chain", "" },
+};
+
+constexpr param params_342[] = {
+    { "entity", value_type::entity, "", "" },
+};
+
+constexpr param params_343[] = {
+    { "node", value_type::entity, "path node", "" },
+};
+
+constexpr param params_344[] = {
+    { "position", value_type::vector, "", "" },
+    { "yaw", value_type::floating, "", "degrees to face there" },
+};
+
+constexpr param params_345[] = {
+    { "text", value_type::istring | value_type::string, "", "a localized string joins the arguments after it" },
+};
+
+constexpr param params_346[] = {
+    { "angle", value_type::floating, "", "degrees, not negative" },
+};
+
+constexpr param params_347[] = {
+    { "position", value_type::vector, "", "" },
+    { "speed", value_type::floating, "", "" },
+};
+
+constexpr param params_348[] = {
+    { "straight", value_type::animation, "", "" },
+    { "left", value_type::animation, "", "" },
+    { "right", value_type::animation, "", "" },
+};
+
+constexpr param params_349[] = {
+    { "animyawmax", value_type::floating, "", "degrees the look animations turn" },
+    { "yawlimit", value_type::floating, "", "degrees" },
+    { "blendtime", value_type::floating, "", "seconds" },
+};
+
+constexpr param params_350[] = {
+    { "mode", value_type::string, "", "\"auto_ai\", \"manual\", \"manual_ai\" or \"auto_nonai\"" },
+};
+
+constexpr param params_351[] = {
+    { "model", value_type::string, "", "a precached model; \"\" for none" },
+};
+
+constexpr param params_352[] = {
+    { "fraction", value_type::floating, "", "more than 0, at most 1" },
+};
+
+constexpr param params_353[] = {
+    { "origin", value_type::vector, "", "" },
+};
+
+constexpr param params_354[] = {
+    { "angles", value_type::vector, "", "" },
+};
+
+constexpr param params_355[] = {
+    { "ignore", value_type::boolean, "", "" },
+};
+
+constexpr param params_356[] = {
+    { "downangle", value_type::floating, "", "degrees, less than 0" },
+    { "upangle", value_type::floating, "", "degrees, more than 0" },
+    { "down", value_type::animation, "", "" },
+    { "straight", value_type::animation, "", "" },
+    { "up", value_type::animation, "", "" },
+};
+
+constexpr param params_357[] = {
+    { "roomtype", value_type::string, "", "" },
+    { "wetlevel", value_type::floating, "", "0 to 1; 0.5 when none" },
+    { "fadetime", value_type::floating, "", "seconds; 1 when none" },
+};
+
+constexpr param params_358[] = {
+    { "angle", value_type::floating, "", "degrees, not negative" },
+};
+
+constexpr param params_359[] = {
+    { "shader", value_type::string, "", "" },
+    { "width", value_type::integer, "", "given with height" },
+    { "height", value_type::integer, "", "" },
+    { "right", value_type::floating, "", "multiplayer only; the right texture coordinate, given with bottom" },
+    { "bottom", value_type::floating, "", "multiplayer only; the bottom texture coordinate" },
+};
+
+constexpr param params_360[] = {
+    { "alias0", value_type::string, "", "" },
+    { "alias1", value_type::string, "", "" },
+    { "lerp", value_type::floating, "", "0 plays alias0, 1 alias1" },
+};
+
+constexpr param params_361[] = {
+    { "team", value_type::string, "", "\"axis\", \"allies\" or \"neutral\"" },
+};
+
+constexpr param params_362[] = {
+    { "weapon", value_type::string, "", "one the player has" },
+};
+
+constexpr param params_363[] = {
+    { "speed", value_type::floating, "", "miles per hour, not negative" },
+    { "acceleration", value_type::floating, "", "miles per hour per second, not negative" },
+};
+
+constexpr param params_364[] = {
+    { "from", value_type::entity, "vehicle node", "" },
+    { "to", value_type::entity, "vehicle node", "" },
+};
+
+constexpr param params_365[] = {
+    { "take", value_type::boolean, "", "" },
+};
+
+constexpr param params_366[] = {
+    { "target", value_type::entity, "", "" },
+};
+
+constexpr param params_367[] = {
+    { "team", value_type::string, "", "\"allies\" or \"axis\"" },
+    { "score", value_type::integer, "", "" },
+};
+
+constexpr param params_368[] = {
+    { "time", value_type::floating, "", "seconds, more than 0" },
+};
+
+constexpr param params_369[] = {
+    { "time", value_type::floating, "", "seconds, more than 0" },
+};
+
+constexpr param params_370[] = {
+    { "text", value_type::istring, "", "precached" },
+};
+
+constexpr param params_371[] = {
+    { "time", value_type::floating, "", "seconds, more than 0" },
+};
+
+constexpr param params_372[] = {
+    { "time", value_type::floating, "", "seconds to start from" },
+};
+
+constexpr param params_373[] = {
+    { "angle", value_type::floating, "", "degrees, not negative" },
+};
+
+constexpr param params_374[] = {
+    { "accuracy", value_type::floating, "", "" },
+};
+
+constexpr param params_375[] = {
+    { "anim", value_type::animation, "", "" },
+};
+
+constexpr param params_376[] = {
+    { "range", value_type::floating, "", "" },
+};
+
+constexpr param params_377[] = {
+    { "target", value_type::entity, "", "" },
+    { "offset", value_type::vector, "", "from the target's origin" },
+};
+
+constexpr param params_378[] = {
+    { "position", value_type::vector, "", "" },
+};
+
+constexpr param params_379[] = {
+    { "team", value_type::string, "", "\"axis\" or \"allies\"" },
+};
+
+constexpr param params_380[] = {
+    { "value", value_type::floating, "", "" },
+};
+
+constexpr param params_381[] = {
+    { "velocity", value_type::vector, "", "" },
+};
+
+constexpr param params_382[] = {
+    { "model", value_type::string, "", "a precached model" },
+};
+
+constexpr param params_383[] = {
+    { "node", value_type::entity, "vehicle node", "" },
+};
+
+constexpr param params_384[] = {
+    { "speed", value_type::floating, "", "miles per hour, not negative" },
+};
+
+constexpr param params_385[] = {
+    { "slot", value_type::string, "", "\"primary\", \"primaryb\", \"pistol\", \"grenade\" or \"smokegrenade\"" },
+    { "ammo", value_type::integer, "", "capped at the most the weapon holds" },
+};
+
+constexpr param params_386[] = {
+    { "slot", value_type::string, "", "\"primary\", \"primaryb\", \"pistol\", \"grenade\" or \"smokegrenade\"" },
+    { "ammo", value_type::integer, "", "capped at the clip size" },
+};
+
+constexpr param params_387[] = {
+    { "slot", value_type::string, "", "\"primary\", \"primaryb\", \"pistol\", \"grenade\" or \"smokegrenade\"" },
+    { "weapon", value_type::string, "", "one that goes in that slot; \"none\" empties it" },
+};
+
+constexpr param params_388[] = {
+    { "angles", value_type::vector, "", "the direction it blows" },
+    { "strength", value_type::floating, "", "" },
+};
+
+constexpr param params_389[] = {
+    { "player", value_type::entity, "", "" },
+};
+
+constexpr param params_390[] = {
+    { "team", value_type::string, "", "\"allies\", \"axis\" or \"none\"" },
+};
+
+constexpr param params_391[] = {
+    { "shellshock", value_type::string, "", "precached" },
+    { "duration", value_type::floating, "", "seconds, 0 to 60" },
+};
+
+constexpr param params_392[] = {
+    { "accuracy", value_type::floating, "", "" },
+    { "target", value_type::vector, "", "where to shoot; the AI's target when none" },
+};
+
+constexpr param params_396[] = {
+    { "angle", value_type::floating, "", "degrees" },
+};
+
+constexpr param params_398[] = {
+    { "volume", value_type::floating, "", "0 to 1" },
+    { "time", value_type::floating, "", "seconds" },
+};
+
+constexpr param params_399[] = {
+    { "classname", value_type::string, "", "such as \"script_origin\" or \"script_model\"" },
+    { "origin", value_type::vector, "", "" },
+    { "flags", value_type::integer, "", "spawn flags" },
+};
+
+constexpr param params_400[] = {
+    { "origin", value_type::vector, "", "" },
+    { "angles", value_type::vector, "", "" },
+};
+
+constexpr param params_403[] = {
+    { "mins", value_type::vector, "", "" },
+    { "maxs", value_type::vector, "", "" },
+    { "flag", value_type::boolean, "", "" },
+};
+
+constexpr param params_404[] = {
+    { "classname", value_type::string, "", "such as \"misc_turret\"" },
+    { "origin", value_type::vector, "", "" },
+    { "weapon", value_type::string, "", "a precached turret weapon" },
+    { "unused", value_type::any, "", "not read" },
+    { "angles", value_type::vector, "", "" },
+};
+
+constexpr param params_405[] = {
+    { "model", value_type::string, "", "a precached model" },
+    { "targetname", value_type::string, "", "" },
+    { "vehicletype", value_type::string, "", "a precached vehicle type" },
+    { "origin", value_type::vector, "", "" },
+    { "angles", value_type::vector, "", "" },
+};
+
+constexpr param params_406[] = {
+    { "targetname", value_type::string, "", "given to the spawned AI" },
+};
+
+constexpr param params_410[] = {
+    { "notify", value_type::string, "", "notified with each notetrack" },
+    { "origin", value_type::vector, "", "" },
+    { "angles", value_type::vector, "", "" },
+    { "anim", value_type::animation, "", "" },
+    { "mode", value_type::string, "", "\"normal\" or \"deathplant\"" },
+    { "root", value_type::animation, "", "" },
+};
+
+constexpr param params_412[] = {
+    { "entity", value_type::entity, "", "one with a model" },
+};
+
+constexpr param params_415[] = {
+    { "speed", value_type::floating, "", "" },
+};
+
+constexpr param params_421[] = {
+    { "weapon", value_type::string, "", "" },
+};
+
+constexpr param params_423[] = {
+    { "weapon", value_type::string, "", "" },
+};
+
+constexpr param params_424[] = {
+    { "angle", value_type::floating, "", "degrees" },
+};
+
+constexpr param params_425[] = {
+    { "origin", value_type::vector, "", "" },
+    { "angles", value_type::vector, "", "" },
+    { "force", value_type::boolean, "", "teleport even where the player can see" },
+};
+
+constexpr param params_427[] = {
+    { "state", value_type::string, "", "" },
+    { "reason", value_type::string, "", "" },
+};
+
+constexpr param params_428[] = {
+    { "mode", value_type::string, "", "\"gravity\", \"nogravity\" or \"noclip\"" },
+};
+
+constexpr param params_434[] = {
+    { "up", value_type::animation, "", "" },
+    { "down", value_type::animation, "", "" },
+    { "weight", value_type::floating, "", "" },
+    { "goaltime", value_type::floating, "", "seconds" },
+    { "rate", value_type::floating, "", "" },
+};
+
+constexpr param params_435[] = {
+    { "animtree", value_type::animtree, "", "#animtree" },
+};
+
+constexpr param params_437[] = {
+    { "user", value_type::entity, "", "" },
+};
+
+constexpr param params_438[] = {
+    { "turret", value_type::entity, "", "" },
+};
+
+constexpr param params_439[] = {
+    { "a", value_type::vector, "", "" },
+    { "b", value_type::vector, "", "" },
+};
+
+constexpr param params_440[] = {
+    { "vector", value_type::vector, "", "" },
+};
+
+constexpr param params_441[] = {
+    { "vector", value_type::vector, "", "" },
+};
+
+constexpr param params_443[] = {
+    { "force", value_type::integer, "", "0 to 127" },
     { "source", value_type::vector, "", "" },
 };
 
+constexpr param params_444[] = {
+    { "weapon", value_type::string, "", "" },
+};
+
+constexpr param params_445[] = {
+    { "weapon", value_type::string, "", "" },
+};
+
+constexpr param params_446[] = {
+    { "weapon", value_type::string, "", "" },
+};
+
+constexpr param params_447[] = {
+    { "weapon", value_type::string, "", "" },
+};
+
+constexpr param params_448[] = {
+    { "weapon", value_type::string, "", "" },
+};
+
 constexpr builtin table[] = {
-    { .name = "acos", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_0, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "addtestclient", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "addvehicletocompass", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "allowcomplaint", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_3, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "allowspectateteam", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_4, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "ambientplay", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_5, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "ambientstop", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_6, .required = 0, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "anglestoforward", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_7, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "anglestoright", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_8, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "anglestoup", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_9, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "animhasnotetrack", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_10, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "announcement", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "asin", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_12, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "assert", .method = false, .dev = true, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = false, .returns = value_type::unknown, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "atan", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_14, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "attach", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_15, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "attachpath", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "attackbuttonpressed", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "bullettrace", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_18, .required = 4, .variadic = false, .bounded = false, .checked = true, .returns = value_type::array, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "clearturrettarget", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "clearvehicleposition", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "clientannouncement", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_21, .required = 1, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "cloneplayer", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::undefined | value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "closemenu", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "closer", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_24, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "cos", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_25, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "delete", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "destroy", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "detach", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_28, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "detachall", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "disablegrenadebounce", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "disablegrenadetouchdamage", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "disableweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "distance", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_33, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "distancesquared", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_34, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "dodamage", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_35, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "dodamagemod", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_36, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "dropitem", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_37, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::undefined | value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "earthquake", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_38, .required = 4, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "enablegrenadebounce", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "enablegrenadetouchdamage", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "enablelinkto", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "enableweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "exitlevel", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_43, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "fadeovertime", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_44, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "finishplayerdamage", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_45, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "firealtturret", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "firegunner", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "fireturret", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "freevehicle", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "freezecontrols", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_50, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "get_fire_time", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getaltheat", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getaltoverheating", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getangledelta", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_54, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getanimlength", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_55, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getattachignorecollision", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_56, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getattachmodelname", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_57, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getattachsize", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getattachtagname", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_59, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getbrushmodelcenter", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_60, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getcurrentweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getcvar", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_62, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getcvarfloat", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_63, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getcvarint", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_64, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getdismountspot", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getent", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_66, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getentarray", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_67, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::array, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getentbynum", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_68, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getentitynumber", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "geteye", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getfatigue", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = true, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getfractionmaxammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_72, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getfractionstartammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_73, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getfullclipammo", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_74, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getguid", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = true, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getgunnerheat", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getgunneroverheating", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getmovedelta", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_78, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getnormalhealth", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getnumparts", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_80, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getnumvehicles", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getorigin", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getpartname", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_83, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getspeedmph", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getstance", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getstarttime", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getteamplayersalive", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_87, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getteamscore", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_88, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "gettime", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getturretheat", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getturretoverheating", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getvehicleowner", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getviewmodel", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getweaponclassname", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_94, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::undefined | value_type::string, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getweaponmodel", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_95, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getweaponslotammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_96, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getweaponslotclipammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_97, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getweaponslotweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_98, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "getwheelsurface", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_99, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "giveclipammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_100, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "givemaxammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_101, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "givestartammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_102, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "giveweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_103, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "grenadeexplosioneffect", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_104, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "hasweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_105, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "hide", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "iprintln", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "iprintln", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "iprintlnbold", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "iprintlnbold", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "isads", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "isalive", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_112, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "isdefined", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_113, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "isdoorlocked", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "isinvehicle", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "islookingat", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_116, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "isonground", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "isplayer", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_118, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "isplayernumber", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_119, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "istouching", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_120, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "isturretready", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "isvalidplayer", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_122, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "joltbody", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_123, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "length", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_124, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "lengthsquared", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_125, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "line", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_126, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "linkintoworld", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "linkto", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_128, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "loadfx", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_129, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "localtoworldcoords", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_130, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "lockdoor", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "logprint", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "makecvarserverinfo", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_133, .required = 2, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "makevehicleunusable", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "makevehicleusable", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "map_restart", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_136, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "meleebuttonpressed", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "movegravity", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_138, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "moveovertime", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_139, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "moveto", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_140, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "movex", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_141, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "movey", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_142, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "movez", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_143, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "musicplay", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_144, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "musicstop", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_145, .required = 0, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "newclienthudelem", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_146, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "newhudelem", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "newteamhudelem", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_148, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "notsolid", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "obituary", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_150, .required = 4, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "objective_add", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_151, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "objective_current", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "objective_delete", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_153, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "objective_icon", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_154, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "objective_onentity", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_155, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "objective_position", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_156, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "objective_state", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_157, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "objective_team", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_158, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "openmenu", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_159, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "openmenunomouse", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_160, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "pingplayer", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "placespawnpoint", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "playfx", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_163, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "playfxonplayer", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_164, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "playfxontag", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_165, .required = 3, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "playlocalsound", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_166, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "playloopedfx", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_167, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "playloopsound", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_168, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "playsound", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_169, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "positionwouldtelefrag", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_170, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "precacheheadicon", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_171, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "precacheitem", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_172, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "precachemenu", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_173, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "precachemodel", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_174, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "precacheshader", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_175, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "precacheshellshock", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_176, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "precachestatusicon", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_177, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "precachestring", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_178, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "precacheturret", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_179, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "precachevehicle", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_180, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "print", .method = false, .dev = true, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "print3d", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_182, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "println", .method = false, .dev = true, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "prof_begin", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = false, .returns = value_type::unknown, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "prof_end", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = false, .returns = value_type::unknown, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "radiusdamage", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_186, .required = 4, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "randomfloat", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_187, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "randomfloatrange", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_188, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "randomint", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_189, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "randomintrange", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_190, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "removevehiclefromcompass", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "reset", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "resettimeout", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "resumespeed", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_194, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "rewindfx", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_195, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "rotatepitch", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_196, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "rotateroll", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_197, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "rotateto", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_198, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "rotatevelocity", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_199, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "rotateyaw", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_200, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "sayall", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "sayteam", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "scaleovertime", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_203, .required = 3, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setarchive", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_204, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setbottomarc", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_205, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setbounds", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_206, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setclientcvar", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_207, .required = 2, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setclientnamemode", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_208, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setclock", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_209, .required = 3, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setclockup", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_210, .required = 3, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setcontents", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_211, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setcullfog", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_212, .required = 6, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setcursorhint", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_213, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setcvar", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_214, .required = 2, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setentertime", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_215, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setexpfog", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_216, .required = 5, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setfatigue", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_217, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "sethintstring", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_218, .required = 1, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setleftarc", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_219, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setmodel", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_220, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setnormalhealth", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_221, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setorigin", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_222, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setplayerangles", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_223, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setplayerignoreradiusdamage", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_224, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setreverb", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_225, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setrightarc", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_226, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setshader", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_227, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setspawnweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_228, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setspeed", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_229, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setswitchnode", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "settakedamage", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_231, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setteamscore", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_232, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "settenthstimer", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_233, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "settenthstimerup", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_234, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "settext", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_235, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "settimer", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_236, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "settimerup", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_237, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "settoparc", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_238, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setturrettargetent", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_239, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setturrettargetvec", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_240, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setvalue", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_241, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setviewmodel", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_242, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setwaitnode", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setwaitspeed", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_244, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setweaponslotammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_245, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setweaponslotclipammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_246, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setweaponslotweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_247, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setwind", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_248, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setwinningplayer", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_249, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "setwinningteam", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_250, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "shellshock", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_251, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "show", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "showscoreboard", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "sin", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_254, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "solid", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "soundfade", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_256, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "spawn", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_257, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "spawn", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_258, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "spawnduplicate", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "spawnstruct", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::structure, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "spawntriggermount", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_261, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "spawnturret", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_262, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "startenginesound", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "startpath", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "stopenginesound", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "stoploopsound", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "stopshellshock", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "suicide", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "switchtoweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_269, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "takeallweapons", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "takeweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_271, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "tan", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_272, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "unlink", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "unlinkfromworld", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "unlockdoor", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "updateclientnames", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "usebuttonpressed", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "useby", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_278, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "vectordot", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_279, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "vectornormalize", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_280, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "vectortoangles", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_281, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "verifyposition", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "viewkick", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_283, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "uo-linux" },
-    { .name = "worldentnumber", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "", .example = "", .sources = "uo-linux" },
+    { .name = "acos", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_0, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the arc cosine of a value, in degrees.", .example = "", .sources = "" },
+    { .name = "addtestclient", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Adds a bot client. Returns its player, or nothing when the server is full. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "addvehicletocompass", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Shows the vehicle on the compass.", .example = "", .sources = "" },
+    { .name = "aimatpos", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_3, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Makes the AI aim at a point. Returns the time the aim takes, in seconds.", .example = "", .sources = "" },
+    { .name = "allowcomplaint", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_4, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Lets the player complain about a team kill by another player. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "allowcrouch", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_5, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Allows or prevents the player from crouching.", .example = "", .sources = "" },
+    { .name = "allowedstances", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_6, .required = 1, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the stances the AI may take; at least one, each one of \"stand\", \"crouch\", \"prone\".", .example = "", .sources = "" },
+    { .name = "allowleanleft", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_7, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Allows or prevents the player from leaning left.", .example = "", .sources = "" },
+    { .name = "allowleanright", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_8, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Allows or prevents the player from leaning right.", .example = "", .sources = "" },
+    { .name = "allowprone", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_9, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Allows or prevents the player from going prone.", .example = "", .sources = "" },
+    { .name = "allowspectateteam", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_10, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Allows or prevents the player from spectating a team, or free looking. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "allowstand", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_11, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Allows or prevents the player from standing.", .example = "", .sources = "" },
+    { .name = "allowuse", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_12, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Allows or prevents the player from using things.", .example = "", .sources = "" },
+    { .name = "ambientplay", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_13, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Plays an ambient sound alias for everyone, replacing the one playing.", .example = "", .sources = "" },
+    { .name = "ambientstop", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_14, .required = 0, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Stops the ambient sound.", .example = "", .sources = "" },
+    { .name = "anglestoforward", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_15, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns the unit vector pointing forward for a set of angles.", .example = "", .sources = "" },
+    { .name = "anglestoright", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_16, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns the unit vector pointing right for a set of angles.", .example = "", .sources = "" },
+    { .name = "anglestoup", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_17, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns the unit vector pointing up for a set of angles.", .example = "", .sources = "" },
+    { .name = "animcustom", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_18, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Runs a custom animscript on the AI in place of its own.", .example = "", .sources = "" },
+    { .name = "animhasnotetrack", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_19, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether an animation has a notetrack of that name.", .example = "", .sources = "" },
+    { .name = "animmode", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_20, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets how the AI's animations move it.", .example = "", .sources = "" },
+    { .name = "animscripted", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_21, .required = 4, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Plays an animation on the entity from an origin and angles.", .example = "", .sources = "" },
+    { .name = "announcement", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Shows the arguments, joined, in the middle of every player's screen. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "approxpathdist", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the approximate length of the AI's path to its goal.", .example = "", .sources = "" },
+    { .name = "asin", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_24, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the arc sine of a value, in degrees.", .example = "", .sources = "" },
+    { .name = "assert", .method = false, .dev = true, .server = true, .client = false, .on = "", .params = params_25, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Stops the script when the condition is false. Developer only, and empty in the shipped multiplayer module.", .example = "", .sources = "" },
+    { .name = "atan", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_26, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the arc tangent of a value, in degrees.", .example = "", .sources = "" },
+    { .name = "attach", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_27, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Attaches a model to the entity at a tag.", .example = "", .sources = "" },
+    { .name = "attachpath", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_28, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Puts the vehicle on the path that starts at a vehicle node.", .example = "", .sources = "" },
+    { .name = "attackbuttonpressed", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the player is pressing the attack button.", .example = "", .sources = "" },
+    { .name = "badplace_arc", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_30, .required = 9, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Marks an arc of a cylinder that AI of the given teams avoid.", .example = "", .sources = "" },
+    { .name = "badplace_cylinder", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_31, .required = 6, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Marks a cylinder that AI of the given teams avoid.", .example = "", .sources = "" },
+    { .name = "badplace_delete", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_32, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Removes a named bad place.", .example = "", .sources = "" },
+    { .name = "beginprediction", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Starts predicting where the AI's animations take it; once at a time.", .example = "", .sources = "" },
+    { .name = "bullettrace", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_34, .required = 4, .variadic = false, .bounded = false, .checked = true, .returns = value_type::array, .doc = "Traces a bullet from start to end. Returns an array with \"fraction\", \"position\", \"entity\", \"normal\" and \"surfacetype\".", .example = "", .sources = "" },
+    { .name = "bullettracer", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_35, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Draws a bullet tracer from start to end.", .example = "", .sources = "" },
+    { .name = "canattackenemynode", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the AI can attack its enemy's node from where it is.", .example = "", .sources = "" },
+    { .name = "cansee", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_37, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns whether the AI can see an entity, nonzero when it can.", .example = "", .sources = "" },
+    { .name = "canseeenemy", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_38, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns whether the AI can see its enemy, nonzero when it can.", .example = "", .sources = "" },
+    { .name = "canshoot", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_39, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the AI's weapon has a clear shot at a point.", .example = "", .sources = "" },
+    { .name = "cantattackfromcover", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the AI in cover cannot attack from it; false when it is not in cover.", .example = "", .sources = "" },
+    { .name = "canuseturret", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_41, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the AI can use a turret.", .example = "", .sources = "" },
+    { .name = "changelevel", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_42, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Ends the level and loads another map.", .example = "", .sources = "" },
+    { .name = "checkgrenadethrow", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_43, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector | value_type::undefined, .doc = "Returns the velocity of a grenade throw at the AI's target, or undefined when no throw reaches it.", .example = "", .sources = "" },
+    { .name = "checkprone", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_44, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the AI fits prone at a position and yaw.", .example = "", .sources = "" },
+    { .name = "cinematic", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_45, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Plays a cinematic.", .example = "", .sources = "" },
+    { .name = "clearanim", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_46, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Blends an animation and what is under it out.", .example = "", .sources = "" },
+    { .name = "cleartargetentity", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Clears the target of a turret.", .example = "", .sources = "" },
+    { .name = "clearturrettarget", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Clears the target of the vehicle's turret.", .example = "", .sources = "" },
+    { .name = "clearvehicleposition", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Takes the player out of the vehicle seat it holds, notifying the vehicle. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "clientannouncement", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_50, .required = 1, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Shows the arguments after the player, joined, in the middle of that player's screen. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "cloneplayer", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "Copies the player's body into a corpse. Returns it. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "closemenu", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Closes the menu the player has open.", .example = "", .sources = "" },
+    { .name = "closer", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_53, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a is closer to the reference point than b.", .example = "", .sources = "" },
+    { .name = "connectpaths", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Opens the AI paths a script_brushmodel with DYNAMICPATH blocks.", .example = "", .sources = "" },
+    { .name = "cos", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_55, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the cosine of an angle.", .example = "", .sources = "" },
+    { .name = "delete", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Removes the entity. A player cannot be removed.", .example = "", .sources = "" },
+    { .name = "destroy", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Removes the hud element.", .example = "", .sources = "" },
+    { .name = "detach", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_58, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Detaches a model attached at a tag.", .example = "", .sources = "" },
+    { .name = "detachall", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Detaches every attached model.", .example = "", .sources = "" },
+    { .name = "disablegrenadebounce", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes grenades stop instead of bouncing off the entity.", .example = "", .sources = "" },
+    { .name = "disablegrenadetouchdamage", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes a damage trigger ignore grenades that touch it.", .example = "", .sources = "" },
+    { .name = "disableweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Lowers the player's weapon and stops it firing. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "disconnectpaths", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Blocks the AI paths through a script_brushmodel with DYNAMICPATH.", .example = "", .sources = "" },
+    { .name = "distance", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_64, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the distance between two points.", .example = "", .sources = "" },
+    { .name = "distancesquared", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_65, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the squared distance between two points, cheaper than distance for comparisons.", .example = "", .sources = "" },
+    { .name = "dodamage", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_66, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Damages the entity as if hit from a point.", .example = "", .sources = "" },
+    { .name = "dodamagemod", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_67, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Damages the entity as if hit from a point, with a means of death. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "dospawn", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_68, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Spawns an AI from an actor spawner. Returns it, or nothing when the spawn fails.", .example = "", .sources = "" },
+    { .name = "drawcompassfriendlies", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_69, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Shows or hides friendlies on the compass.", .example = "", .sources = "" },
+    { .name = "dropitem", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_70, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Drops an item the player has. Returns the item dropped, undefined when none. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "dropweapon", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_71, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Drops a weapon from the AI's hand.", .example = "", .sources = "" },
+    { .name = "dumpanims", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Prints the entity's animation tree to the console.", .example = "", .sources = "" },
+    { .name = "dumphistory", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Prints the AI's state history to the console.", .example = "", .sources = "" },
+    { .name = "earthquake", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_74, .required = 4, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Shakes the view of players near a point.", .example = "", .sources = "" },
+    { .name = "ejectdriver", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Throws the driver out of the vehicle. Raises an error when it has none.", .example = "", .sources = "" },
+    { .name = "enablegrenadebounce", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes grenades bounce off the entity again.", .example = "", .sources = "" },
+    { .name = "enablegrenadetouchdamage", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes a damage trigger fire when a grenade touches it.", .example = "", .sources = "" },
+    { .name = "enablelinkto", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Lets a trigger_multiple be linked to another entity with linkto; once per entity.", .example = "", .sources = "" },
+    { .name = "enableweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Gives the player back the weapon disableweapon took. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "endprediction", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Ends the prediction beginprediction started.", .example = "", .sources = "" },
+    { .name = "entercriticalsection", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_81, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Enters the AI critical section; only one AI may be in it.", .example = "", .sources = "" },
+    { .name = "enterprone", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_82, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Starts aligning the AI to the ground for prone. Needs setpronenimnodes first.", .example = "", .sources = "" },
+    { .name = "exitlevel", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_83, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Ends the map and goes to the next in the rotation, once. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "exitprone", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_84, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Stops aligning the AI to the ground.", .example = "", .sources = "" },
+    { .name = "fadeovertime", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_85, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Fades the hud element's color and alpha to the next values set.", .example = "", .sources = "" },
+    { .name = "finishplayerdamage", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_86, .required = 9, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Applies damage to the player, as a callback for player damage does after deciding it. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "firealtturret", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Fires the vehicle's alternate turret. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "firegunner", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Fires the vehicle's gunner weapon, at tag_secondary_gun. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "fireturret", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Fires the vehicle's turret.", .example = "", .sources = "" },
+    { .name = "flushcorpses", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Removes every corpse.", .example = "", .sources = "" },
+    { .name = "freevehicle", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Frees the vehicle and notifies it.", .example = "", .sources = "" },
+    { .name = "freezecontrols", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_92, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Freezes or unfreezes the player's controls.", .example = "", .sources = "" },
+    { .name = "get_fire_time", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns the time between shots of a player driven vehicle's turret, in milliseconds. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "getaiarray", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_94, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::array, .doc = "Returns the AI of the given teams.", .example = "", .sources = "" },
+    { .name = "getallnodes", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::array, .doc = "Returns every path node.", .example = "", .sources = "" },
+    { .name = "getallvehiclenodes", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::array, .doc = "Returns every vehicle node.", .example = "", .sources = "" },
+    { .name = "getaltheat", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns how hot the vehicle's alternate turret is. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "getaltoverheating", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the vehicle's alternate turret is overheated. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "getangledelta", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_99, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns how much an animation turns between two times, in degrees.", .example = "", .sources = "" },
+    { .name = "getanimlength", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_100, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the length of an animation, in seconds.", .example = "", .sources = "" },
+    { .name = "getanimtime", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_101, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns how far the entity is into an animation, from 0 to 1.", .example = "", .sources = "" },
+    { .name = "getattachignorecollision", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_102, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the model attached at an index ignores collision.", .example = "", .sources = "" },
+    { .name = "getattachmodelname", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_103, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the model attached at an index.", .example = "", .sources = "" },
+    { .name = "getattachsize", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns how many models are attached.", .example = "", .sources = "" },
+    { .name = "getattachtagname", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_105, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the tag of the model attached at an index.", .example = "", .sources = "" },
+    { .name = "getbrushmodelcenter", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_106, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns the center of an entity's bounds in multiplayer. Single player raises an error: use getorigin.", .example = "", .sources = "" },
+    { .name = "getclosestenemysqdist", .method = true, .dev = false, .server = true, .client = false, .on = "sentient", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the squared distance to the closest known enemy.", .example = "", .sources = "" },
+    { .name = "getcurrentweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the weapon the player holds, \"none\" when none.", .example = "", .sources = "" },
+    { .name = "getcvar", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_109, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the value of a cvar.", .example = "", .sources = "" },
+    { .name = "getcvarfloat", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_110, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the value of a cvar as a float.", .example = "", .sources = "" },
+    { .name = "getcvarint", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_111, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns the value of a cvar as an int.", .example = "", .sources = "" },
+    { .name = "getcycleoriginoffset", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_112, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns how far one cycle of an animation moves, rotated by a set of angles.", .example = "", .sources = "" },
+    { .name = "getdifficulty", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the skill level: \"easy\", \"medium\", \"hard\" or \"fu\".", .example = "", .sources = "" },
+    { .name = "getdismountspot", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns where a player getting out of the vehicle would stand. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "getenemysqdist", .method = true, .dev = false, .server = true, .client = false, .on = "sentient", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Deprecated: raises an error. Use getclosestenemysqdist.", .example = "", .sources = "" },
+    { .name = "getent", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_116, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Returns the one entity whose key has a value, undefined when none. Raises an error when more than one has it.", .example = "", .sources = "" },
+    { .name = "getentarray", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_117, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::array, .doc = "Returns the entities whose key has a value, or every entity when given nothing.", .example = "", .sources = "" },
+    { .name = "getentbynum", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_118, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Returns the entity with an entity number, undefined when there is none.", .example = "", .sources = "" },
+    { .name = "getentitynumber", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns the entity's number.", .example = "", .sources = "" },
+    { .name = "getentnum", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns the entity's number.", .example = "", .sources = "" },
+    { .name = "geteye", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns the eye position of an AI or player.", .example = "", .sources = "" },
+    { .name = "getfatigue", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = true, .checked = true, .returns = value_type::floating, .doc = "Returns the player's fatigue, from 0 to 1. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "getfractionmaxammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_123, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns how full the player's ammo for a weapon is, from 0 to 1 of the most it holds.", .example = "", .sources = "" },
+    { .name = "getfractionstartammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_124, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the player's ammo for a weapon as a fraction of what it starts with.", .example = "", .sources = "" },
+    { .name = "getfullclipammo", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_125, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns a weapon's clip size. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "getgroundenttype", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the classname of what the AI stands on, or \"none\".", .example = "", .sources = "" },
+    { .name = "getguid", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = true, .checked = true, .returns = value_type::integer, .doc = "Returns the player's GUID. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "getgunnerheat", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns how hot the vehicle's gunner weapon is. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "getgunneroverheating", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the vehicle's gunner weapon is overheated. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "gethitenttype", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the classname of what the AI's movement last hit, or \"none\".", .example = "", .sources = "" },
+    { .name = "gethityaw", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the yaw of the surface the AI's movement last hit. Raises an error when nothing was hit.", .example = "", .sources = "" },
+    { .name = "getkeybinding", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_132, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::array, .doc = "Returns the keys bound to a command, as an array with \"count\", \"key1\" and \"key2\".", .example = "", .sources = "" },
+    { .name = "getmotionangle", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the angle between where the AI faces and where it moves, in degrees.", .example = "", .sources = "" },
+    { .name = "getmovedelta", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_134, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns how far an animation moves between two times, in its own frame.", .example = "", .sources = "" },
+    { .name = "getnegotiationendpos", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns where the traversal the AI is on ends.", .example = "", .sources = "" },
+    { .name = "getnode", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_136, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Returns the one path node whose key has a value, undefined when none. Raises an error when more than one has it.", .example = "", .sources = "" },
+    { .name = "getnodearray", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_137, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::array, .doc = "Returns the path nodes whose key has a value.", .example = "", .sources = "" },
+    { .name = "getnormalhealth", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the entity's health as a fraction of its most, from 0 to 1.", .example = "", .sources = "" },
+    { .name = "getnumparts", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_139, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns how many bones a model has.", .example = "", .sources = "" },
+    { .name = "getnumvehicles", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns how many vehicles are in use.", .example = "", .sources = "" },
+    { .name = "getorigin", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns the entity's origin; the center for a brush model.", .example = "", .sources = "" },
+    { .name = "getpartname", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_142, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the name of a model's bone.", .example = "", .sources = "" },
+    { .name = "getspawnerarray", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = true, .checked = true, .returns = value_type::array, .doc = "Returns every actor spawner.", .example = "", .sources = "" },
+    { .name = "getspawnerteamarray", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_144, .required = 1, .variadic = true, .bounded = false, .checked = true, .returns = value_type::array, .doc = "Returns the actor spawners of the given teams.", .example = "", .sources = "" },
+    { .name = "getspeedmph", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the vehicle's speed, in miles per hour.", .example = "", .sources = "" },
+    { .name = "getstance", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the player's stance: \"stand\", \"crouch\" or \"prone\".", .example = "", .sources = "" },
+    { .name = "getstandingnode", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Returns the path node the AI stands on, undefined when none.", .example = "", .sources = "" },
+    { .name = "getstartangles", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_148, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns the angles an animation played at an origin and angles starts from.", .example = "", .sources = "" },
+    { .name = "getstartorigin", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_149, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns the origin an animation played at an origin and angles starts from.", .example = "", .sources = "" },
+    { .name = "getstarttime", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns the time the level started, in milliseconds. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "gettagangles", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_151, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns the angles of a tag on the entity's model or what is attached to it.", .example = "", .sources = "" },
+    { .name = "gettagorigin", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_152, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns the origin of a tag on the entity's model or what is attached to it.", .example = "", .sources = "" },
+    { .name = "getteamplayersalive", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_153, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns how many players of a team are alive. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "getteamscore", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_154, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns a team's score. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "gettime", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns the level time, in milliseconds.", .example = "", .sources = "" },
+    { .name = "getturret", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Returns the turret the AI is using, undefined when none.", .example = "", .sources = "" },
+    { .name = "getturretheat", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns how hot a misc_mg42 or misc_turret is. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "getturretoverheating", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a misc_mg42 or misc_turret is overheated. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "getturretowner", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Returns who is using the turret, undefined when no one.", .example = "", .sources = "" },
+    { .name = "getturretrange", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns how far a turret looks for targets.", .example = "", .sources = "" },
+    { .name = "getturrettarget", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Returns the turret's target entity, undefined when none.", .example = "", .sources = "" },
+    { .name = "getvehiclenode", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_162, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Returns the one vehicle node whose key has a value, undefined when none. Raises an error when more than one has it.", .example = "", .sources = "" },
+    { .name = "getvehiclenodearray", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_163, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::array, .doc = "Returns the vehicle nodes whose key has a value.", .example = "", .sources = "" },
+    { .name = "getvehicleowner", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Returns who drives the vehicle, undefined when no one.", .example = "", .sources = "" },
+    { .name = "getviewmodel", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the model of the player's hands. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "getweaponclassname", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_166, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string | value_type::undefined, .doc = "Returns the Radiant classname of a weapon, undefined when it has none.", .example = "", .sources = "" },
+    { .name = "getweaponmodel", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_167, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the world model of a weapon, \"\" when unknown.", .example = "", .sources = "" },
+    { .name = "getweaponslotammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_168, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns the reserve ammo of the weapon in a slot.", .example = "", .sources = "" },
+    { .name = "getweaponslotclipammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_169, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns the clip ammo of the weapon in a slot.", .example = "", .sources = "" },
+    { .name = "getweaponslotweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_170, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the weapon in a slot, \"none\" when empty.", .example = "", .sources = "" },
+    { .name = "getwheelsurface", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_171, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns the surface type under a wheel, \"none\" when in the air.", .example = "", .sources = "" },
+    { .name = "giveclipammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_172, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Adds ammo to the clip of a weapon the player has. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "givemaxammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_173, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Fills the player's ammo for a weapon they have to the most it holds.", .example = "", .sources = "" },
+    { .name = "givestartammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_174, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the player's ammo for a weapon they have to what it starts with.", .example = "", .sources = "" },
+    { .name = "giveweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_175, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Gives the player a weapon. Needs an empty slot for it.", .example = "", .sources = "" },
+    { .name = "grenadeexplosioneffect", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_176, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Plays a grenade explosion's effect at a position. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "hasweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_177, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the player has a weapon.", .example = "", .sources = "" },
+    { .name = "hide", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Hides the entity.", .example = "", .sources = "" },
+    { .name = "interruptpoint", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Lets the AI's state machine interrupt the running animscript here.", .example = "", .sources = "" },
+    { .name = "iprintln", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Prints the arguments, joined, to every player's message area.", .example = "", .sources = "" },
+    { .name = "iprintln", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Prints the arguments, joined, to the player's message area. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "iprintlnbold", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Prints the arguments, joined, in bold in the middle of every player's screen.", .example = "", .sources = "" },
+    { .name = "iprintlnbold", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Prints the arguments, joined, in bold in the middle of the player's screen. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "isads", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the player is aiming down the sights.", .example = "", .sources = "" },
+    { .name = "isai", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_185, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a value is an AI.", .example = "", .sources = "" },
+    { .name = "isalive", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_186, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a value is a living entity: an AI or player that is alive, or anything with health left.", .example = "", .sources = "" },
+    { .name = "isdefined", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_187, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a value is defined; a removed entity is not.", .example = "", .sources = "" },
+    { .name = "isdeflected", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the AI's movement was deflected off its path.", .example = "", .sources = "" },
+    { .name = "isdoorlocked", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a door is locked.", .example = "", .sources = "" },
+    { .name = "isfiringturret", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the turret is firing.", .example = "", .sources = "" },
+    { .name = "isincriticalsection", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the AI is in the critical section.", .example = "", .sources = "" },
+    { .name = "isinvehicle", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the player is in a vehicle. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "islookingat", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_193, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the player's crosshair is on an entity.", .example = "", .sources = "" },
+    { .name = "isonground", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the player stands on something.", .example = "", .sources = "" },
+    { .name = "ispathdirect", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the AI's path goes straight to its goal.", .example = "", .sources = "" },
+    { .name = "isplayer", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_196, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a value is a player.", .example = "", .sources = "" },
+    { .name = "isplayernumber", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_197, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether an entity number belongs to a player slot. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "issentient", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_198, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a value is a sentient: an AI or player.", .example = "", .sources = "" },
+    { .name = "isstanceallowed", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_199, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the AI may take a stance where it is.", .example = "", .sources = "" },
+    { .name = "issuppressed", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the AI is suppressed by fire.", .example = "", .sources = "" },
+    { .name = "istouching", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_201, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the entity touches another.", .example = "", .sources = "" },
+    { .name = "isturretready", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the turret of a player driven vehicle can fire again.", .example = "", .sources = "" },
+    { .name = "isvalidplayer", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_203, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a value is a player that is connected. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "iswaitingonsound", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the entity is waiting on a sound to finish.", .example = "", .sources = "" },
+    { .name = "joltbody", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_205, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Jolts the vehicle's body from a point, optionally slowing it.", .example = "", .sources = "" },
+    { .name = "launch", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_206, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Throws the entity with an initial velocity, under gravity.", .example = "", .sources = "" },
+    { .name = "leavecriticalsection", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Leaves the AI critical section.", .example = "", .sources = "" },
+    { .name = "length", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_208, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the length of a vector.", .example = "", .sources = "" },
+    { .name = "lengthsquared", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_209, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the squared length of a vector, cheaper than length for comparisons.", .example = "", .sources = "" },
+    { .name = "lerpposition", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_210, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Moves the AI smoothly to an origin and angles. Needs animmode \"nophysics\".", .example = "", .sources = "" },
+    { .name = "line", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_211, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Draws a debug line for one frame.", .example = "", .sources = "" },
+    { .name = "linkintoworld", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Puts the entity back in the world after unlinkfromworld. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "linkto", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_213, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Links the entity to another, or to one of its tags, so it moves with it.", .example = "", .sources = "" },
+    { .name = "loadfx", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_214, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Loads an effect and returns its id. Call it before the level script waits.", .example = "", .sources = "" },
+    { .name = "loadgame", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_215, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Loads a saved game.", .example = "", .sources = "" },
+    { .name = "localtoworldcoords", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_216, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns the world position of an offset in the entity's frame.", .example = "", .sources = "" },
+    { .name = "lockdoor", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Locks a door.", .example = "", .sources = "" },
+    { .name = "locklightvis", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Keeps the entity's lighting from updating.", .example = "", .sources = "" },
+    { .name = "logprint", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Writes the arguments, joined, to the server log. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "magicbullet", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_220, .required = 3, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Fires a bullet of a weapon from one point to another.", .example = "", .sources = "" },
+    { .name = "magicgrenade", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_221, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Throws a grenade from an origin at a target position.", .example = "", .sources = "" },
+    { .name = "magicgrenademanual", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_222, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Throws a grenade from an origin with a velocity.", .example = "", .sources = "" },
+    { .name = "makecvarserverinfo", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_223, .required = 2, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Puts a cvar in the server info clients see, creating it with a default value. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "makefakeai", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes a script_model with an animation tree act as a fake AI.", .example = "", .sources = "" },
+    { .name = "maketurretunusable", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Prevents the turret from being used.", .example = "", .sources = "" },
+    { .name = "maketurretusable", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Allows the turret to be used.", .example = "", .sources = "" },
+    { .name = "makevehicleunusable", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Prevents the vehicle from being used. Raises an error while it is in use.", .example = "", .sources = "" },
+    { .name = "makevehicleusable", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Allows the vehicle to be used.", .example = "", .sources = "" },
+    { .name = "map_restart", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_229, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Restarts the map, once. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "maymovetopoint", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_230, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the AI can move straight to a point nearby.", .example = "", .sources = "" },
+    { .name = "melee", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the AI strike its melee target.", .example = "", .sources = "" },
+    { .name = "meleebuttonpressed", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the player is pressing the melee button.", .example = "", .sources = "" },
+    { .name = "missionfailed", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Ends the mission as failed.", .example = "", .sources = "" },
+    { .name = "missionsuccess", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_234, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Ends the mission as a success and loads the next map.", .example = "", .sources = "" },
+    { .name = "movegravity", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_235, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Moves a script_brushmodel, script_model or script_origin under gravity from an initial velocity.", .example = "", .sources = "" },
+    { .name = "moveovertime", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_236, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Moves the hud element to the next position set over time.", .example = "", .sources = "" },
+    { .name = "moveto", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_237, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Moves a script_brushmodel, script_model or script_origin to a point over time.", .example = "", .sources = "" },
+    { .name = "movex", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_238, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Moves a script_brushmodel, script_model or script_origin along x over time.", .example = "", .sources = "" },
+    { .name = "movey", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_239, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Moves a script_brushmodel, script_model or script_origin along y over time.", .example = "", .sources = "" },
+    { .name = "movez", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_240, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Moves a script_brushmodel, script_model or script_origin along z over time.", .example = "", .sources = "" },
+    { .name = "musicplay", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_241, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Plays music for everyone.", .example = "", .sources = "" },
+    { .name = "musicstop", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_242, .required = 0, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Stops the music.", .example = "", .sources = "" },
+    { .name = "newclienthudelem", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_243, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "Creates a hud element only one player sees. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "newhudelem", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "Creates a hud element everyone sees.", .example = "", .sources = "" },
+    { .name = "newteamhudelem", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_245, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "Creates a hud element only one team sees. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "notsolid", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes a script_brushmodel not solid.", .example = "", .sources = "" },
+    { .name = "obituary", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_247, .required = 4, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Tells every player who killed whom with what. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "objective_add", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_248, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Adds an objective, or replaces the one at an index. Single player takes text then a position, multiplayer a position then an icon.", .example = "", .sources = "" },
+    { .name = "objective_current", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the objectives at the given indexes, 0 to 15, the current ones; the others that were current become active.", .example = "", .sources = "" },
+    { .name = "objective_delete", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_250, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Removes an objective.", .example = "", .sources = "" },
+    { .name = "objective_icon", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_251, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the compass icon of an objective. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "objective_onentity", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_252, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes an objective's compass marker follow an entity. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "objective_position", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_253, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Moves an objective's compass marker.", .example = "", .sources = "" },
+    { .name = "objective_ring", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_254, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Toggles the ring around an objective's compass marker.", .example = "", .sources = "" },
+    { .name = "objective_state", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_255, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the state of an objective.", .example = "", .sources = "" },
+    { .name = "objective_string", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_256, .required = 1, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the text of an objective, the arguments after the index joined, and tells the players it changed.", .example = "", .sources = "" },
+    { .name = "objective_string_nomessage", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_257, .required = 1, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the text of an objective, the arguments after the index joined, without telling the players.", .example = "", .sources = "" },
+    { .name = "objective_team", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_258, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Shows an objective only to a team. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "openmenu", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_259, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Opens a menu for the player. Returns false when the player is not fully connected.", .example = "", .sources = "" },
+    { .name = "openmenunomouse", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_260, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Opens a menu for the player without the mouse cursor. Returns false when the player is not fully connected.", .example = "", .sources = "" },
+    { .name = "orientmode", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_261, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets which way the AI faces.", .example = "", .sources = "" },
+    { .name = "pickupgrenade", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the AI pick up the grenade it is going for.", .example = "", .sources = "" },
+    { .name = "pingplayer", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Flashes the player on the compass of their team. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "placespawnpoint", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Drops a spawn point to the ground. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "playerlinkto", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_265, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Links the player to an entity or one of its tags, keeping the view free.", .example = "", .sources = "" },
+    { .name = "playfx", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_266, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Plays an effect at a position.", .example = "", .sources = "" },
+    { .name = "playfxonplayer", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_267, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Plays an atmospheric effect, such as rain or snow, around the player.", .example = "", .sources = "" },
+    { .name = "playfxontag", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_268, .required = 3, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Plays an effect on a tag of an entity, following it.", .example = "", .sources = "" },
+    { .name = "playlocalsound", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_269, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Plays a sound only the player hears.", .example = "", .sources = "" },
+    { .name = "playloopedfx", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_270, .required = 3, .variadic = false, .bounded = true, .checked = true, .returns = value_type::entity, .doc = "Plays an effect at a position again and again. Returns the entity that plays it; delete it to stop.", .example = "", .sources = "" },
+    { .name = "playloopsound", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_271, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Plays a sound on the entity in a loop.", .example = "", .sources = "" },
+    { .name = "playsound", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_272, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Plays a sound on the entity.", .example = "", .sources = "" },
+    { .name = "positionwouldtelefrag", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_273, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a player spawned at a position would land in another player. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "precacheheadicon", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_274, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Precaches a shader to show over players' heads, up to 15. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "precacheitem", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_275, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Precaches an item or weapon. Call it before the level script waits.", .example = "", .sources = "" },
+    { .name = "precachemenu", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_276, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Precaches a menu, up to 32. Call it before the level script waits.", .example = "", .sources = "" },
+    { .name = "precachemodel", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_277, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Precaches a model. Call it before the level script waits.", .example = "", .sources = "" },
+    { .name = "precacheshader", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_278, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Precaches a shader. Call it before the level or gametype script waits.", .example = "", .sources = "" },
+    { .name = "precacheshellshock", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_279, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Precaches a shellshock. Call it before the level script waits.", .example = "", .sources = "" },
+    { .name = "precachestatusicon", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_280, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Precaches a shader to show by players on the scoreboard, up to 8. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "precachestring", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_281, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Precaches a localized string. Call it before the level or gametype script waits.", .example = "", .sources = "" },
+    { .name = "precacheturret", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_282, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Precaches a turret weapon. Call it before the level script waits.", .example = "", .sources = "" },
+    { .name = "precachevehicle", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_283, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Precaches a vehicle type. Call it before the level script waits.", .example = "", .sources = "" },
+    { .name = "predictanim", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_284, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Predicts the next step of the AI's animation. Returns whether there is more to predict.", .example = "", .sources = "" },
+    { .name = "predictoriginandangles", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Predicts where the AI's animation takes it. Not while linked or under animmode \"nophysics\".", .example = "", .sources = "" },
+    { .name = "print", .method = false, .dev = true, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Prints the arguments to the console. Developer only.", .example = "", .sources = "" },
+    { .name = "print3d", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_287, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Draws debug text in the world for one frame.", .example = "", .sources = "" },
+    { .name = "println", .method = false, .dev = true, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Prints the arguments to the console, then a new line. Developer only.", .example = "", .sources = "" },
+    { .name = "prof_begin", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Starts a script profiling section. Does nothing in this build.", .example = "", .sources = "" },
+    { .name = "prof_end", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Ends a script profiling section. Does nothing in this build.", .example = "", .sources = "" },
+    { .name = "pushplayer", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_291, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Lets the AI push the player out of its way, or not.", .example = "", .sources = "" },
+    { .name = "radiusdamage", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_292, .required = 4, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Damages everything in range of a point, less the farther it is.", .example = "", .sources = "" },
+    { .name = "randomfloat", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_293, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns a random float from 0 up to max.", .example = "", .sources = "" },
+    { .name = "randomfloatrange", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_294, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns a random float from min up to max.", .example = "", .sources = "" },
+    { .name = "randomint", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_295, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns a random int from 0 to max - 1.", .example = "", .sources = "" },
+    { .name = "randomintrange", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_296, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns a random int from min to max - 1.", .example = "", .sources = "" },
+    { .name = "reacquire", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the AI look for a new spot to attack its enemy from.", .example = "", .sources = "" },
+    { .name = "removevehiclefromcompass", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Hides the vehicle from the compass.", .example = "", .sources = "" },
+    { .name = "reset", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Resets every property of the hud element to its default.", .example = "", .sources = "" },
+    { .name = "resettimeout", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Resets the script's infinite loop timer.", .example = "", .sources = "" },
+    { .name = "resumespeed", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_301, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the vehicle go back to its path speed.", .example = "", .sources = "" },
+    { .name = "rewindfx", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_302, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Rewinds the effects a player sees by a time, as for a killcam. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "rotatepitch", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_303, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Rotates a script_brushmodel, script_model or script_origin in pitch by an angle over time.", .example = "", .sources = "" },
+    { .name = "rotateroll", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_304, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Rotates a script_brushmodel, script_model or script_origin in roll by an angle over time.", .example = "", .sources = "" },
+    { .name = "rotateto", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_305, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Rotates a script_brushmodel, script_model or script_origin to a set of angles over time.", .example = "", .sources = "" },
+    { .name = "rotatevelocity", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_306, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Spins a script_brushmodel, script_model or script_origin at a rate for a time.", .example = "", .sources = "" },
+    { .name = "rotateyaw", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_307, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Rotates a script_brushmodel, script_model or script_origin in yaw by an angle over time.", .example = "", .sources = "" },
+    { .name = "savegame", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_308, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Saves the game, unless the player is dead.", .example = "", .sources = "" },
+    { .name = "sayall", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Says the arguments, joined, in chat to everyone as the player. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "sayteam", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Says the arguments, joined, in chat to the player's team as the player. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "scaleovertime", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_311, .required = 3, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Scales the hud element's shader to a size over time.", .example = "", .sources = "" },
+    { .name = "setaimanims", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_312, .required = 6, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the animations the AI blends between to aim and shoot.", .example = "", .sources = "" },
+    { .name = "setanim", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_313, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Blends an animation in, leaving its siblings.", .example = "", .sources = "" },
+    { .name = "setanimknob", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_314, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Blends an animation in and its siblings out.", .example = "", .sources = "" },
+    { .name = "setanimknoball", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_315, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Blends an animation in and every other animation under a root out.", .example = "", .sources = "" },
+    { .name = "setanimknoballrestart", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_316, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Like setanimknoball, and starts the animation over.", .example = "", .sources = "" },
+    { .name = "setanimknobrestart", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_317, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Like setanimknob, and starts the animation over.", .example = "", .sources = "" },
+    { .name = "setanimrestart", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_318, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Like setanim, and starts the animation over.", .example = "", .sources = "" },
+    { .name = "setarchive", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_319, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Turns recording the game for killcams on or off. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "setautopickup", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_320, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Turns picking up weapons by walking over them on or off.", .example = "", .sources = "" },
+    { .name = "setbottomarc", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_321, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets how far down a turret can aim.", .example = "", .sources = "" },
+    { .name = "setbounds", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_322, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the entity's bounding box. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "setclientcvar", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_323, .required = 2, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets a cvar on the player's client. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "setclientnamemode", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_324, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets whether a player's name changes at once or when updateclientnames is called. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "setclock", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_325, .required = 3, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Shows a clock counting down.", .example = "", .sources = "" },
+    { .name = "setclockup", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_326, .required = 3, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Shows a clock counting up.", .example = "", .sources = "" },
+    { .name = "setcontents", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_327, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Sets the entity's content flags. Returns the old ones.", .example = "", .sources = "" },
+    { .name = "setculldist", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_328, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Sets the distance beyond which nothing is drawn.", .example = "", .sources = "" },
+    { .name = "setcullfog", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_329, .required = 6, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Sets linear fog, nothing drawn past the far distance.", .example = "", .sources = "" },
+    { .name = "setcursorhint", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_330, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the icon shown when a player can use the entity.", .example = "", .sources = "" },
+    { .name = "setcvar", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_331, .required = 2, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets a cvar. In multiplayer, true as a third argument after a string value also marks the cvar for the server info.", .example = "", .sources = "" },
+    { .name = "setentertime", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_332, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets when the player entered the game, for the time on the scoreboard. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "setexpfog", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_333, .required = 5, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Sets exponential fog.", .example = "", .sources = "" },
+    { .name = "setfatigue", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_334, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Sets the player's fatigue. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "setflaggedanim", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_335, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Like setanim, and notifies the entity with the animation's notetracks.", .example = "", .sources = "" },
+    { .name = "setflaggedanimknob", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_336, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Like setanimknob, and notifies the entity with the animation's notetracks.", .example = "", .sources = "" },
+    { .name = "setflaggedanimknoball", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_337, .required = 3, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Like setanimknoball, and notifies the entity with the animation's notetracks.", .example = "", .sources = "" },
+    { .name = "setflaggedanimknoballrestart", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_338, .required = 3, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Like setanimknoballrestart, and notifies the entity with the animation's notetracks.", .example = "", .sources = "" },
+    { .name = "setflaggedanimknobrestart", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_339, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Like setanimknobrestart, and notifies the entity with the animation's notetracks.", .example = "", .sources = "" },
+    { .name = "setflaggedanimrestart", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_340, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Like setanimrestart, and notifies the entity with the animation's notetracks.", .example = "", .sources = "" },
+    { .name = "setfriendlychain", .method = true, .dev = false, .server = true, .client = false, .on = "sentient", .params = params_341, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Sets the friendly chain the sentient follows; on the player, the one friendlies follow.", .example = "", .sources = "" },
+    { .name = "setgoalentity", .method = true, .dev = false, .server = true, .client = false, .on = "sentient", .params = params_342, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the sentient's goal follow an entity.", .example = "", .sources = "" },
+    { .name = "setgoalnode", .method = true, .dev = false, .server = true, .client = false, .on = "sentient", .params = params_343, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the sentient's goal to a path node.", .example = "", .sources = "" },
+    { .name = "setgoalpos", .method = true, .dev = false, .server = true, .client = false, .on = "sentient", .params = params_344, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the sentient's goal to a position.", .example = "", .sources = "" },
+    { .name = "sethintstring", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_345, .required = 1, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the text a trigger_use or an AI shows when a player can use it, of up to 32 different ones.", .example = "", .sources = "" },
+    { .name = "setleftarc", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_346, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets how far left a turret can aim.", .example = "", .sources = "" },
+    { .name = "setlookat", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_347, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the AI look at a point. Needs setlookatanimnodes first.", .example = "", .sources = "" },
+    { .name = "setlookatanimnodes", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_348, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the animations the AI blends between to look around.", .example = "", .sources = "" },
+    { .name = "setlookatyawlimits", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_349, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets how far the AI may turn its head to look.", .example = "", .sources = "" },
+    { .name = "setmode", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_350, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets how a turret picks its targets.", .example = "", .sources = "" },
+    { .name = "setmodel", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_351, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the entity's model.", .example = "", .sources = "" },
+    { .name = "setnormalhealth", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_352, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the entity's health as a fraction of its most. Not on a dead entity.", .example = "", .sources = "" },
+    { .name = "setorigin", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_353, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Teleports the player.", .example = "", .sources = "" },
+    { .name = "setplayerangles", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_354, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the player's view angles.", .example = "", .sources = "" },
+    { .name = "setplayerignoreradiusdamage", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_355, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes radius damage skip the player, or not.", .example = "", .sources = "" },
+    { .name = "setproneanimnodes", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_356, .required = 5, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the animations the AI blends between to lie prone on a slope.", .example = "", .sources = "" },
+    { .name = "setreverb", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_357, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Sets the reverb the player hears.", .example = "", .sources = "" },
+    { .name = "setrightarc", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_358, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets how far right a turret can aim.", .example = "", .sources = "" },
+    { .name = "setshader", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_359, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Shows a shader on the hud element.", .example = "", .sources = "" },
+    { .name = "setsoundblend", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_360, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Blends a sound_blend entity between two sound aliases.", .example = "", .sources = "" },
+    { .name = "setspawnerteam", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_361, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the team of the AI an actor spawner spawns.", .example = "", .sources = "" },
+    { .name = "setspawnweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_362, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the weapon the player holds on spawning. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "setspeed", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_363, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the speed the vehicle drives its path at.", .example = "", .sources = "" },
+    { .name = "setswitchnode", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_364, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the vehicle switch to another path when it reaches a node.", .example = "", .sources = "" },
+    { .name = "settakedamage", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_365, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Sets whether the entity takes damage.", .example = "", .sources = "" },
+    { .name = "settargetentity", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_366, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the entity a turret aims at.", .example = "", .sources = "" },
+    { .name = "setteamscore", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_367, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets a team's score. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "settenthstimer", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_368, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Shows a timer counting down, in tenths of a second.", .example = "", .sources = "" },
+    { .name = "settenthstimerup", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_369, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Shows a timer counting up, in tenths of a second.", .example = "", .sources = "" },
+    { .name = "settext", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_370, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Shows a localized string on the hud element.", .example = "", .sources = "" },
+    { .name = "settimer", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_371, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Shows a timer counting down.", .example = "", .sources = "" },
+    { .name = "settimerup", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_372, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Shows a timer counting up.", .example = "", .sources = "" },
+    { .name = "settoparc", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_373, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets how far up a turret can aim.", .example = "", .sources = "" },
+    { .name = "setturretaccuracy", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_374, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets how accurate a turret is.", .example = "", .sources = "" },
+    { .name = "setturretanim", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_375, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the animation the AI plays on a turret.", .example = "", .sources = "" },
+    { .name = "setturretrange", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_376, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets how far a turret looks for targets.", .example = "", .sources = "" },
+    { .name = "setturrettargetent", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_377, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the vehicle's turret aim at an entity.", .example = "", .sources = "" },
+    { .name = "setturrettargetvec", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_378, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the vehicle's turret aim at a point.", .example = "", .sources = "" },
+    { .name = "setturretteam", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_379, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets a turret's team.", .example = "", .sources = "" },
+    { .name = "setvalue", .method = true, .dev = false, .server = true, .client = false, .on = "hudelem", .params = params_380, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Shows a number on the hud element.", .example = "", .sources = "" },
+    { .name = "setvelocity", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_381, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the player's velocity.", .example = "", .sources = "" },
+    { .name = "setviewmodel", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_382, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the model of the player's hands.", .example = "", .sources = "" },
+    { .name = "setwaitnode", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_383, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the vehicle stop at a node and notify \"reached_wait_node\".", .example = "", .sources = "" },
+    { .name = "setwaitspeed", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = params_384, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the speed the vehicle slows to on its way to its wait node.", .example = "", .sources = "" },
+    { .name = "setweaponslotammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_385, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the reserve ammo of the weapon in a slot.", .example = "", .sources = "" },
+    { .name = "setweaponslotclipammo", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_386, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the clip ammo of the weapon in a slot.", .example = "", .sources = "" },
+    { .name = "setweaponslotweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_387, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Puts a weapon in a slot.", .example = "", .sources = "" },
+    { .name = "setwind", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_388, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Sets the wind that moves effects.", .example = "", .sources = "" },
+    { .name = "setwinningplayer", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_389, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Names the player who won, for the end of the match. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "setwinningteam", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_390, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Names the team that won, for the end of the match. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "shellshock", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_391, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Shellshocks the player.", .example = "", .sources = "" },
+    { .name = "shoot", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_392, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the AI fire its weapon once.", .example = "", .sources = "" },
+    { .name = "shootturret", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Fires a turret once.", .example = "", .sources = "" },
+    { .name = "show", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Shows the entity after hide.", .example = "", .sources = "" },
+    { .name = "showscoreboard", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Shows the scoreboard to the player. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "sin", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_396, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the sine of an angle.", .example = "", .sources = "" },
+    { .name = "solid", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes a script_brushmodel solid.", .example = "", .sources = "" },
+    { .name = "soundfade", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_398, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Fades every sound to a volume.", .example = "", .sources = "" },
+    { .name = "spawn", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_399, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "Spawns an entity of a class at a point.", .example = "", .sources = "" },
+    { .name = "spawn", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_400, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Spawns the player at an origin and angles. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "spawnduplicate", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "Spawns a copy of the entity as it was spawned. Raises an error when it kept no spawn details. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "spawnstruct", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::structure, .doc = "Returns a new empty struct.", .example = "", .sources = "" },
+    { .name = "spawntriggermount", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_403, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "Spawns a trigger_mount over a box.", .example = "", .sources = "" },
+    { .name = "spawnturret", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_404, .required = 3, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "Spawns a turret.", .example = "", .sources = "" },
+    { .name = "spawnvehicle", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_405, .required = 5, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity, .doc = "Spawns a script_vehicle.", .example = "", .sources = "" },
+    { .name = "stalingradspawn", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_406, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "Spawns an AI from an actor spawner even where the player can see it. Returns it, or nothing when the spawn fails.", .example = "", .sources = "" },
+    { .name = "startenginesound", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Starts the vehicle's engine sound.", .example = "", .sources = "" },
+    { .name = "startfiring", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes a turret start firing.", .example = "", .sources = "" },
+    { .name = "startpath", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Starts the vehicle down the path attachpath put it on.", .example = "", .sources = "" },
+    { .name = "startscriptedanim", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_410, .required = 4, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Plays a scripted animation on the AI from the scripted animscript; animscripted calls it.", .example = "", .sources = "" },
+    { .name = "stopanimscripted", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Stops the animation animscripted started.", .example = "", .sources = "" },
+    { .name = "stopattachedfx", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_412, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Stops the effects playing on an entity's tags.", .example = "", .sources = "" },
+    { .name = "stopenginesound", .method = true, .dev = false, .server = true, .client = false, .on = "vehicle", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Stops the vehicle's engine sound.", .example = "", .sources = "" },
+    { .name = "stopfiring", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes a turret stop firing.", .example = "", .sources = "" },
+    { .name = "stoplookat", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_415, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the AI stop looking at the point setlookat gave it.", .example = "", .sources = "" },
+    { .name = "stoploopsound", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Stops the sound looping on the entity.", .example = "", .sources = "" },
+    { .name = "stopshellshock", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Ends the player's shellshock.", .example = "", .sources = "" },
+    { .name = "stopuseanimtree", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Removes the animation tree useanimtree set.", .example = "", .sources = "" },
+    { .name = "stopuseturret", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Makes the AI leave the turret it is using.", .example = "", .sources = "" },
+    { .name = "suicide", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Kills the player. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "switchtoweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_421, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Switches the player to a weapon. Returns false when the player does not have it.", .example = "", .sources = "" },
+    { .name = "takeallweapons", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Takes every weapon from the player.", .example = "", .sources = "" },
+    { .name = "takeweapon", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_423, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Takes a weapon from the player.", .example = "", .sources = "" },
+    { .name = "tan", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_424, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the tangent of an angle.", .example = "", .sources = "" },
+    { .name = "teleport", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_425, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Teleports the AI. Returns false when it fails, as when the player could see it happen.", .example = "", .sources = "" },
+    { .name = "throwgrenade", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Throws the grenade checkgrenadethrow found a throw for.", .example = "", .sources = "" },
+    { .name = "trackscriptstate", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_427, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Records a change of the AI's script state, for debugging.", .example = "", .sources = "" },
+    { .name = "traversemode", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_428, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets how the AI moves through traversals.", .example = "", .sources = "" },
+    { .name = "unlink", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Unlinks the entity from what it is linked to.", .example = "", .sources = "" },
+    { .name = "unlinkfromworld", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Takes the entity out of the world, so nothing collides with it. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "unlockdoor", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Unlocks a door.", .example = "", .sources = "" },
+    { .name = "unlocklightvis", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Lets the entity's lighting update again.", .example = "", .sources = "" },
+    { .name = "updateclientnames", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Applies the name changes players asked for; only under setclientnamemode \"manual_change\". Multiplayer only.", .example = "", .sources = "" },
+    { .name = "updateprone", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_434, .required = 5, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Blends the AI's prone animations to the slope under it.", .example = "", .sources = "" },
+    { .name = "useanimtree", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_435, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Sets the entity's animation tree.", .example = "", .sources = "" },
+    { .name = "usebuttonpressed", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether the player is pressing the use button.", .example = "", .sources = "" },
+    { .name = "useby", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = params_437, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::none, .doc = "Uses the entity as if an entity had, notifying \"trigger\".", .example = "", .sources = "" },
+    { .name = "useturret", .method = true, .dev = false, .server = true, .client = false, .on = "ai", .params = params_438, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Makes the AI use a turret. Returns whether it could.", .example = "", .sources = "" },
+    { .name = "vectordot", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_439, .required = 2, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the dot product of two vectors.", .example = "", .sources = "" },
+    { .name = "vectornormalize", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_440, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns a vector scaled to length 1.", .example = "", .sources = "" },
+    { .name = "vectortoangles", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_441, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::vector, .doc = "Returns the angles that point along a vector.", .example = "", .sources = "" },
+    { .name = "verifyposition", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a player could stand where the entity is. Multiplayer only.", .example = "", .sources = "" },
+    { .name = "viewkick", .method = true, .dev = false, .server = true, .client = false, .on = "player", .params = params_443, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Kicks the player's view as if hit from a point.", .example = "", .sources = "" },
+    { .name = "weaponclipsize", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_444, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns a weapon's clip size, 0 when unknown.", .example = "", .sources = "" },
+    { .name = "weaponfiretime", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_445, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::floating, .doc = "Returns the time between a weapon's shots, in seconds; 0 when unknown.", .example = "", .sources = "" },
+    { .name = "weaponisboltaction", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_446, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a weapon is bolt action.", .example = "", .sources = "" },
+    { .name = "weaponissemiauto", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_447, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::boolean, .doc = "Returns whether a weapon is semi-automatic.", .example = "", .sources = "" },
+    { .name = "weapontype", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = params_448, .required = 1, .variadic = false, .bounded = false, .checked = true, .returns = value_type::string, .doc = "Returns a weapon's type, such as \"bullet\" or \"grenade\"; \"none\" when unknown.", .example = "", .sources = "" },
+    { .name = "worldentnumber", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = {}, .required = 0, .variadic = false, .bounded = false, .checked = true, .returns = value_type::integer, .doc = "Returns the entity number of the world. Multiplayer only.", .example = "", .sources = "" },
 };
 
 } // namespace

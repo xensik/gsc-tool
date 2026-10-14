@@ -54,7 +54,7 @@ TEST_CASE("meta: a generated table is found by engine, and a builtin in it by na
     }
 }
 
-TEST_CASE("meta: two builds of a game make one table that takes what either takes", "[meta]")
+TEST_CASE("meta: a curated table takes what either build of a game takes", "[meta]")
 {
     auto const* lib = gsc::catalog::library_of("iw3");
 
@@ -65,7 +65,8 @@ TEST_CASE("meta: two builds of a game make one table that takes what either take
 
     REQUIRE(playsound->params.size() == 3);
     REQUIRE(playsound->required == 1);
-    REQUIRE(playsound->sources == "iw3-kisak-mp,iw3-kisak-sp");
+    REQUIRE(playsound->checked);
+    REQUIRE(playsound->bounded);
 
     // and what only one of them has is there too: actors are single player
     REQUIRE(lib->find("allowedstances", true)->on == "ai");

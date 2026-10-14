@@ -369,12 +369,22 @@ TEST_CASE("checker: a Call of Duty script's functions come before the engine's",
         REQUIRE(check(text, dialect::iw5, {}, iw5()).diag.errors > 0);
     }
 
+    SECTION("a call inside a method pointer call is not called on the object")
+    {
+        REQUIRE(check("main(){ self [[ level.f[ print( 1 ) ] ]](); }\n", dialect::iw1, {}, iw5()).messages() == messages{});
+    }
+
     SECTION("a plain call names a function, a call on an object a method")
     {
         REQUIRE(check("main(){ self setmodel( 1 ); }\n", dialect::iw1, {}, iw5()).messages() == messages{});
         REQUIRE(check("main(){ setmodel( 1 ); }\n", dialect::iw1, {}, iw5()).messages() == messages{ "unknown function 'setmodel'" });
         REQUIRE(check("main(){ setmodel( 1 ); }\n", dialect::iw5, {}, iw5()).messages() == messages{});
     }
+}
+
+TEST_CASE("checker: an argument left out is not counted", "[checker][feature]")
+{
+    REQUIRE(check("main(){ self setmodel( , \"a\" ); }\n", dialect::uo, {}, iw5(), true, &fixture::library).messages() == messages{});
 }
 
 TEST_CASE("checker: a builtin cannot be threaded", "[checker][feature]")

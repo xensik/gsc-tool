@@ -110,7 +110,7 @@ quick fixes on a report write the comment for you. A syntax error has no code.
 | Setting | Default | What it is |
 |---|---|---|
 | `gsc.serverPath` | `gsc-lsp` | The server executable, a full path or a name on `PATH`. |
-| `gsc.game` | `iw5` | The game the scripts are for: `iw1 iw5 iw6 iw7 iw8 iw9 s1 s2 s4 h1 h2 t6 t7`. |
+| `gsc.game` | `iw5` | The game the scripts are for: `iw1 uo iw3 iw5 iw6 iw7 iw8 iw9 s1 s2 s4 h1 h2 t6 t7`. |
 | `gsc.system` | `pc` | The system, which picks the builtin tables on the older consoles. |
 | `gsc.workdir` | *(workspace)* | Where includes and headers are looked up. |
 | `gsc.dumps` | `[]` | Folders holding the game's own scripts. |

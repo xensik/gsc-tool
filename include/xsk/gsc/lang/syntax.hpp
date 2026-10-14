@@ -43,10 +43,12 @@ struct syntax
         array_literal = 1 << 21,     // the '[ a, b ]' array; '[]' is the baseline's
         tuple_assign = 1 << 22,      // '[ a, b ] = value'
         constants = 1 << 23,         // 'name = value;' constants at file scope
-        casts = 1 << 24,             // '(int) x' and '(float) x': Call of Duty's, gone by iw5
+        casts = 1 << 24,             // '(int) x' and '(float) x': Call of Duty's, gone in Call of Duty 4
         block_scope = 1 << 25,       // a local belongs to the block that assigns it and is read only where every path has; without it a function's locals are one frame, undefined until assigned
         known_locals = 1 << 26,      // reading a local the function never assigns is an error; without it a warning, since it reads undefined
         reserved_builtins = 1 << 27, // a builtin's name is the engine's: a script function cannot take it, and a call naming one is the builtin, on an object or not; without it a script's own functions come first, and a plain call names a builtin function, a call on an object a method
+        empty_args = 1 << 28,        // an argument can be left out, 'f( , a )', and passes nothing: Call of Duty's
+        dowhile = 1 << 29,           // the 'do ... while' loop: Call of Duty's, gone in Call of Duty 4
     };
 
     syntax() = default;
