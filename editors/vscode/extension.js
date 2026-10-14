@@ -15,7 +15,7 @@ let client;
 function options() {
     const cfg = vscode.workspace.getConfiguration('gsc');
 
-    return { game: cfg.get('game'), system: cfg.get('system'), workdir: cfg.get('workdir') };
+    return { game: cfg.get('game'), system: cfg.get('system'), workdir: cfg.get('workdir'), dumps: cfg.get('dumps') };
 }
 
 async function start() {
@@ -24,6 +24,8 @@ async function start() {
     client = new LanguageClient('gsc', 'GSC Language Server', { command, args: [] }, {
         documentSelector: [{ scheme: 'file', language: 'gsc' }],
         initializationOptions: options(),
+        // a script that changes on disk changes what the ones including it read
+        synchronize: { fileEvents: vscode.workspace.createFileSystemWatcher('**/*.{gsc,csc,gsh}') },
     });
 
     try {

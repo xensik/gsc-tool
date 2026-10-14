@@ -25,6 +25,8 @@ auto read(settings const& cfg, document const& doc, unit::documents const& open,
     if (!cfg.workdir.empty())
         roots.emplace_back(cfg.workdir);
 
+    roots.insert(roots.end(), cfg.dumps.begin(), cfg.dumps.end());
+
     auto dir = fs::path{ doc.path }.parent_path();
 
     for (auto i = 0; i < max_levels && !dir.empty(); i++)

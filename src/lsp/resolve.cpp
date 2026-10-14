@@ -339,58 +339,17 @@ auto resolve(document const& doc, unit& world, gsc::builtins const* natives, usi
     if ((next != nullptr && next->type == token::LPAREN) || (prev != nullptr && prev->type == token::BITAND))
         return look.call(word, {});
 
-    // a local is where the function around it first writes it, which counts from the
-    // name of the function: Treyarch declares one inside a class too
-    auto const nested = arc ? 1u : 0u;
-    auto start = toks.size();
-    auto depth = 0u;
-    auto outer = 0u;
-
-    for (auto i = usize{ 0 }; i < at; i++)
-    {
-        if (toks[i].type == token::LBRACE)
-        {
-            depth++;
-        }
-        else if (toks[i].type == token::RBRACE)
-        {
-            depth = depth > 0 ? depth - 1 : 0;
-
-            if (depth == outer)
-                start = toks.size();
-        }
-        else if (toks[i].type == token::NAME && depth <= nested && declares(toks, i).has_value())
-        {
-            start = i;
-            outer = depth;
-        }
-    }
-
-    if (start == toks.size())
-        return std::nullopt;
-
+    // a local is where the function around it first writes it, the parameters first
+    auto const start = enclosing(toks, at, flags);
     auto body = toks.size();
 
-    for (auto i = start + 1; i <= at; i++)
+    for (auto i = start + 1; i <= at && start < toks.size(); i++)
     {
-        auto const& use = toks[i];
-
-        if (use.type == token::LBRACE && body == toks.size())
+        if (toks[i].type == token::LBRACE && body == toks.size())
             body = i;
 
-        if (use.type != token::NAME || gsc::make_token(use.data) != word)
-            continue;
-
-        auto const* left = near(toks, i, -1);
-        auto const* right = near(toks, i, 1);
-
-        if (left != nullptr && (left->type == token::DOT || left->type == token::ARROW || left->type == token::DOUBLECOLON))
-            continue;
-
-        if (right != nullptr && (right->type == token::LPAREN || right->type == token::DOUBLECOLON))
-            continue;
-
-        return look.make(i < body ? target::kind::parameter : target::kind::local, world.file, use.pos, word);
+        if (is_variable(toks, i, flags) && gsc::make_token(toks[i].data) == word)
+            return look.make(i < body ? target::kind::parameter : target::kind::local, world.file, toks[i].pos, word);
     }
 
     return std::nullopt;

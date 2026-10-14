@@ -25,4 +25,11 @@ auto near(std::vector<gsc::token> const& toks, usize at, int step) -> gsc::token
 // Whether a function can be declared where the name is, the caller knows.
 auto declares(std::vector<gsc::token> const& toks, usize at) -> std::optional<std::vector<std::string>>;
 
+// The name of the function a token is inside, the size of the list when it is in
+// none. A Treyarch function can sit in a class.
+auto enclosing(std::vector<gsc::token> const& toks, usize at, gsc::syntax flags) -> usize;
+
+// true for a name that reads as a variable: not a keyword, a field, a call nor what qualifies one
+auto is_variable(std::vector<gsc::token> const& toks, usize at, gsc::syntax flags) -> bool;
+
 } // namespace xsk::lsp

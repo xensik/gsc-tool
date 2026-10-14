@@ -4,6 +4,7 @@
 // that can be found in the LICENSE file.
 
 #include "xsk/stdinc.hpp"
+#include "xsk/gsc/lang/keywords.hpp"
 #include "xsk/gsc/lang/lexer.hpp"
 #include "xsk/gsc/lang/source.hpp"
 #include "xsk/lsp/scan.hpp"
@@ -67,6 +68,50 @@ auto declares(std::vector<token> const& toks, usize at) -> std::optional<std::ve
         return std::nullopt;
 
     return found;
+}
+
+auto enclosing(std::vector<token> const& toks, usize at, gsc::syntax flags) -> usize
+{
+    auto const nested = (flags & gsc::syntax::arc) ? 1u : 0u;
+    auto start = toks.size();
+    auto depth = 0u;
+    auto outer = 0u;
+
+    for (auto i = usize{ 0 }; i < at && i < toks.size(); i++)
+    {
+        if (toks[i].type == token::LBRACE)
+        {
+            depth++;
+        }
+        else if (toks[i].type == token::RBRACE)
+        {
+            depth = depth > 0 ? depth - 1 : 0;
+
+            if (depth == outer)
+                start = toks.size();
+        }
+        else if (toks[i].type == token::NAME && depth <= nested && declares(toks, i).has_value())
+        {
+            start = i;
+            outer = depth;
+        }
+    }
+
+    return start;
+}
+
+auto is_variable(std::vector<token> const& toks, usize at, gsc::syntax flags) -> bool
+{
+    if (toks[at].type != token::NAME || gsc::keyword_of(flags, gsc::make_token(toks[at].data)) != token::NAME)
+        return false;
+
+    auto const* prev = near(toks, at, -1);
+    auto const* next = near(toks, at, 1);
+
+    if (prev != nullptr && (prev->type == token::DOT || prev->type == token::ARROW || prev->type == token::DOUBLECOLON || prev->type == token::BITAND))
+        return false;
+
+    return next == nullptr || (next->type != token::LPAREN && next->type != token::DOUBLECOLON);
 }
 
 } // namespace xsk::lsp

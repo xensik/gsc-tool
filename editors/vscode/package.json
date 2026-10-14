@@ -1,7 +1,7 @@
 {
   "name": "gsc-lsp",
   "displayName": "GSC Language Support",
-  "description": "Call of Duty game scripts (GSC/CSC) through gsc-lsp: diagnostics, semantic highlighting and completion.",
+  "description": "Call of Duty game scripts (GSC/CSC) through gsc-lsp: diagnostics, semantic highlighting, completion, hover and go to definition.",
   "version": "0.1.0",
   "publisher": "xensik",
   "license": "GPL-3.0-only",
@@ -31,6 +31,13 @@
           ".gsh"
         ],
         "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gsc",
+        "scopeName": "source.gsc",
+        "path": "./syntaxes/gsc.tmLanguage.json"
       }
     ],
     "commands": [
@@ -88,6 +95,14 @@
           "type": "string",
           "default": "",
           "description": "Where included scripts and headers are looked up, absolute or relative to the workspace. Empty for the workspace itself. Whatever it is, the directories above a script are searched too."
+        },
+        "gsc.dumps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Folders holding the game's own scripts, absolute or relative to the workspace. Includes are looked up there after gsc.workdir, so a call into a stock script resolves, completes and jumps to its source."
         }
       }
     },

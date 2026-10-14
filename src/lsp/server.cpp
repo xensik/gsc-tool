@@ -115,9 +115,9 @@ auto server::handle(json const& msg) -> std::vector<json>
         {
             close(params, out);
         }
-        else if (method == "textDocument/didSave")
+        else if (method == "textDocument/didSave" || method == "workspace/didChangeWatchedFiles")
         {
-            // a script that includes the one just saved reads differently now
+            // a script that includes the one just saved, or changed behind the editor, reads differently now
             refresh(out);
         }
         else if (method == "workspace/didChangeConfiguration")
@@ -181,7 +181,7 @@ auto server::initialize(json const& params) -> json
         { "capabilities", json::object{
                               // 1: the whole text comes with every change
                               { "textDocumentSync", json::object{ { "openClose", true }, { "change", 1 }, { "save", true } } },
-                              { "completionProvider", json::object{ { "triggerCharacters", json::array{ ":" } } } },
+                              { "completionProvider", json::object{ { "triggerCharacters", json::array{ ":", "\\" } } } },
                               { "hoverProvider", true },
                               { "definitionProvider", true },
                               { "semanticTokensProvider", json::object{ { "legend", json::object{ { "tokenTypes", std::move(types) }, { "tokenModifiers", std::move(modifiers) } } }, { "full", true } } },
@@ -196,15 +196,28 @@ auto server::configure(json const& options) -> void
     cfg_.game = options["game"].str(cfg_.game);
     cfg_.system = options["system"].str(cfg_.system);
 
+    // a relative directory is counted from the workspace
+    auto const absolute = [this](std::string const& dir) {
+        if (std::filesystem::path{ dir }.is_absolute() || root_.empty())
+            return dir;
+
+        return (std::filesystem::path{ root_ } / dir).lexically_normal().generic_string();
+    };
+
     auto const workdir = options["workdir"].str();
 
-    // a relative one is counted from the workspace
-    if (workdir.empty())
-        cfg_.workdir = root_;
-    else if (std::filesystem::path{ workdir }.is_absolute() || root_.empty())
-        cfg_.workdir = workdir;
-    else
-        cfg_.workdir = (std::filesystem::path{ root_ } / workdir).lexically_normal().generic_string();
+    cfg_.workdir = workdir.empty() ? root_ : absolute(workdir);
+
+    if (!options["dumps"].is_null())
+    {
+        cfg_.dumps.clear();
+
+        for (auto const& dir : options["dumps"].items())
+        {
+            if (!dir.str().empty())
+                cfg_.dumps.push_back(absolute(dir.str()));
+        }
+    }
 
     lang_ = gsc::dialect::find(cfg_.game);
     natives_ = lang_ != nullptr ? gsc::catalog::builtins_of(lang_->game, resolve_system(cfg_.game, cfg_.system)) : std::nullopt;
@@ -352,7 +365,7 @@ auto server::completion(json const& params) -> json
     auto const column = utf8_offset(doc->line(line), static_cast<u32>(params["position"]["character"].num()));
     auto world = unit{ cfg_, *lang_, *doc, docs_ };
 
-    return json::object{ { "isIncomplete", false }, { "items", complete(*doc, world, natives_.has_value() ? &*natives_ : nullptr, line, column) } };
+    return json::object{ { "isIncomplete", false }, { "items", complete(*doc, world, natives_.has_value() ? &*natives_ : nullptr, cfg_, line, column) } };
 }
 
 auto server::tokens(json const& params) -> json

@@ -204,6 +204,7 @@ TEST_CASE("lsp: the server says what it can do", "[lsp]")
 
     REQUIRE(caps["textDocumentSync"]["change"].num() == 1);
     REQUIRE(caps["completionProvider"]["triggerCharacters"][0].str() == ":");
+    REQUIRE(caps["completionProvider"]["triggerCharacters"][1].str() == "\\");
     REQUIRE(caps["semanticTokensProvider"]["full"].flag());
     REQUIRE(caps["hoverProvider"].flag());
     REQUIRE(caps["definitionProvider"].flag());
@@ -415,6 +416,90 @@ TEST_CASE("lsp: completion offers what can be written there", "[lsp]")
         REQUIRE(item["kind"].num() == 3);
         REQUIRE(item["detail"].str() == "helper( a, b )  maps/util");
     }
+}
+
+TEST_CASE("lsp: completion knows the variables of the function it is in", "[lsp]")
+{
+    auto ed = editor{};
+
+    ed.open("main.gsc", "#define LIMIT 5\n\nf( a, b )\n{\n    c = a;\n    self.d = b;\n    e = LIMIT + g();\n    \n}\n\ng()\n{\n    h = 1;\n}\n");
+
+    auto const reply = ed.request("textDocument/completion", json::object{ { "textDocument", json::object{ { "uri", "file:///ws/main.gsc" } } }, { "position", json::object{ { "line", 7 }, { "character", 4 } } } });
+    auto vars = std::vector<std::string>{};
+
+    for (auto const& item : reply["result"]["items"].items())
+    {
+        if (item["kind"].num() == 6)
+            vars.push_back(std::format("{} {}", item["label"].str(), item["detail"].str()));
+    }
+
+    REQUIRE(vars == std::vector<std::string>{ "a parameter", "b parameter", "c local variable", "e local variable" });
+
+    SECTION("and none outside of one")
+    {
+        auto const out = ed.request("textDocument/completion", json::object{ { "textDocument", json::object{ { "uri", "file:///ws/main.gsc" } } }, { "position", json::object{ { "line", 9 }, { "character", 0 } } } });
+
+        REQUIRE(std::ranges::none_of(out["result"]["items"].items(), [](json const& item) { return item["kind"].num() == 6; }));
+    }
+}
+
+TEST_CASE("lsp: completion behind an include offers folders and scripts", "[lsp]")
+{
+    namespace fs = std::filesystem;
+
+    auto const root = fs::temp_directory_path() / "gsc-lsp-paths";
+
+    fs::remove_all(root);
+    fs::create_directories(root / "maps" / "mp");
+    fs::create_directories(root / ".git");
+
+    for (auto const* name : { "maps/mp/_utility.gsc", "maps/mp/_load.gsc", "maps/mp/client.csc", "maps/_art.gsc", "common.gsh", "readme.txt" })
+        std::ofstream{ root / name } << "\n";
+
+    auto ed = editor{};
+
+    ed.notify("workspace/didChangeConfiguration", json::object{ { "settings", json::object{ { "gsc", json::object{ { "workdir", root.generic_string() } } } } } });
+    ed.open("main.gsc", "#include \n#include maps\\mp\\_\n#inline \n#include maps/\nx = maps\\\n");
+
+    REQUIRE(ed.complete("main.gsc", 0, 9) == std::vector<std::string>{ "maps" });
+    REQUIRE(ed.complete("main.gsc", 1, 18) == std::vector<std::string>{ "_load", "_utility" });
+    REQUIRE(ed.complete("main.gsc", 2, 8) == std::vector<std::string>{ "common", "maps" });
+    REQUIRE(ed.complete("main.gsc", 3, 14) == std::vector<std::string>{ "_art", "mp" });
+
+    // a path anywhere else is not a file name
+    REQUIRE_FALSE(has(ed.complete("main.gsc", 4, 9), "mp"));
+
+    fs::remove_all(root);
+}
+
+TEST_CASE("lsp: the game's own scripts are found in a dump, and read again when they change", "[lsp]")
+{
+    namespace fs = std::filesystem;
+
+    auto const root = fs::temp_directory_path() / "gsc-lsp-dump";
+    auto const hud = root / "maps" / "mp" / "_hud.gsc";
+
+    fs::remove_all(root);
+    fs::create_directories(hud.parent_path());
+    std::ofstream{ hud } << "hud()\n{\n}\n";
+
+    auto ed = editor{};
+
+    ed.notify("workspace/didChangeConfiguration", json::object{ { "settings", json::object{ { "gsc", json::object{ { "dumps", json::array{ root.generic_string() } } } } } } });
+
+    REQUIRE(ed.open("main.gsc", "#include maps\\mp\\_hud;\n\nmain()\n{\n    hud();\n}\n")["diagnostics"].items().empty());
+    REQUIRE(ed.declared("main.gsc", 4, 5) == std::format("{} 0:0-3", lsp::path_to_uri(hud.generic_string())));
+    REQUIRE(ed.complete("main.gsc", 0, 12) == std::vector<std::string>{ "maps" });
+
+    // the script loses the function on disk, behind the editor's back
+    std::ofstream{ hud } << "other()\n{\n}\n";
+
+    auto const out = ed.notify("workspace/didChangeWatchedFiles", json::object{ { "changes", json::array{ json::object{ { "uri", lsp::path_to_uri(hud.generic_string()) }, { "type", 2 } } } } });
+
+    REQUIRE(out.size() == 1);
+    REQUIRE(out[0]["params"]["diagnostics"][0]["message"].str() == "unknown function 'hud'");
+
+    fs::remove_all(root);
 }
 
 TEST_CASE("lsp: a name says what it is and where it is declared", "[lsp]")

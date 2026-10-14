@@ -1,0 +1,97 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "GSC",
+  "scopeName": "source.gsc",
+  "comment": "The colors a script has before the server answers, and while it is not running. The server's semantic tokens paint over these.",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#directives" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#functions" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.block.documentation.gsc", "begin": "/@", "end": "@/" },
+        { "name": "comment.block.gsc", "begin": "/\\*", "end": "\\*/" },
+        { "name": "comment.line.double-slash.gsc", "match": "//.*$" },
+        { "name": "keyword.control.directive.dev.gsc", "match": "/#|#/" }
+      ]
+    },
+    "directives": {
+      "patterns": [
+        {
+          "match": "(?i)^\\s*(#\\s*(?:include|using|inline|insert))\\s+([A-Za-z0-9_\\\\/]+)",
+          "captures": {
+            "1": { "name": "keyword.control.directive.gsc" },
+            "2": { "name": "entity.name.namespace.gsc" }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(#\\s*(?:define|undef))\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.control.directive.gsc" },
+            "2": { "name": "entity.name.function.preprocessor.gsc" }
+          }
+        },
+        {
+          "name": "keyword.control.directive.gsc",
+          "match": "(?i)^\\s*#\\s*(?:if|ifdef|ifndef|elif|else|endif|using_animtree|animtree|precache|namespace|error|warning|pragma)\\b"
+        },
+        { "name": "constant.other.animation.gsc", "match": "%[A-Za-z_][A-Za-z0-9_]*" }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.gsc",
+      "begin": "[&#]?\"",
+      "end": "\"",
+      "patterns": [{ "name": "constant.character.escape.gsc", "match": "\\\\." }]
+    },
+    "numbers": {
+      "name": "constant.numeric.gsc",
+      "match": "\\b0[xX][0-9a-fA-F]+\\b|(?:\\b[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?\\b"
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.gsc",
+          "match": "(?i)\\b(?:if|else|do|while|for|foreach|in|switch|case|default|break|continue|return|wait|waitrealtime|waitframe|waittill|waittillmatch|waittillframeend|endon|notify|thread|childthread|thisthread|call|breakpoint|prof_begin|prof_end|assert|assertex|assertmsg|new)\\b"
+        },
+        {
+          "name": "storage.modifier.gsc",
+          "match": "(?i)\\b(?:function|private|autoexec|codecall|class|constructor|destructor|var|const)\\b"
+        },
+        { "name": "constant.language.gsc", "match": "(?i)\\b(?:true|false|undefined)\\b" },
+        { "name": "variable.language.gsc", "match": "(?i)\\b(?:self|level|game|anim|world|classes)\\b" },
+        { "name": "support.function.gsc", "match": "(?i)\\b(?:isdefined|istrue|size)\\b" }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "match": "([A-Za-z_][A-Za-z0-9_]*(?:[\\\\/][A-Za-z0-9_]+)*)\\s*(::)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "entity.name.namespace.gsc" },
+            "2": { "name": "punctuation.separator.scope.gsc" },
+            "3": { "name": "entity.name.function.gsc" }
+          }
+        },
+        {
+          "match": "(::\\s*|(?<![A-Za-z0-9_)\\]])&)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "punctuation.separator.scope.gsc" },
+            "2": { "name": "entity.name.function.gsc" }
+          }
+        },
+        { "name": "entity.name.function.gsc", "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()" }
+      ]
+    },
+    "operators": {
+      "name": "keyword.operator.gsc",
+      "match": "===|!==|==|!=|<=|>=|&&|\\|\\||<<=?|>>=?|\\+\\+|--|->|[-+*/%&|^]=?|[<>!~?:=]"
+    }
+  }
+}

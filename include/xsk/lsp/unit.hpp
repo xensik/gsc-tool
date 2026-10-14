@@ -18,8 +18,8 @@ namespace xsk::lsp
 // Everything the front end needs to read one document: its text, a way to reach the
 // headers and scripts it includes, and the functions of those scripts.
 //
-// An include is looked for in the working directory, then in each directory above
-// the document, so a script opened from anywhere inside a tree of scripts finds its
+// An include is looked for in the working directory, then in the dumps of the game's
+// own scripts, then in each directory above the document, so a script opened from anywhere inside a tree of scripts finds its
 // neighbours with nothing configured. A file the editor has open is read from there.
 //
 // ponytail: built again for every edit, includes and all. Parsing is fast enough
