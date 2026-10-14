@@ -444,6 +444,9 @@ auto frame_checker::read(expr const& exp) -> void
         case node::expr_negate:
             read(*exp.as<expr_negate>().rvalue);
             break;
+        case node::expr_cast:
+            read(*exp.as<expr_cast>().rvalue);
+            break;
         case node::expr_not:
             read(*exp.as<expr_not>().rvalue);
             break;
@@ -475,7 +478,10 @@ auto frame_checker::read_local(expr_identifier const& exp, bool warn) -> void
 
     if (!frame_.contains(exp.value))
     {
-        diag_->error(exp.loc(), std::format("local variable '{}' not found", exp.value), {}, "unknown-local");
+        if (env_->syntax & syntax::known_locals)
+            diag_->error(exp.loc(), std::format("local variable '{}' not found", exp.value), {}, "unknown-local");
+        else if (assigned_.insert(exp.value).second)
+            diag_->warning(exp.loc(), std::format("local variable '{}' is never assigned, it reads undefined", exp.value), {}, "unknown-local");
     }
     else if (warn && assigned_.insert(exp.value).second)
     {

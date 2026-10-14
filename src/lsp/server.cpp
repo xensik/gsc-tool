@@ -65,6 +65,18 @@ auto resolve_system(std::string_view game, std::string_view system) -> std::stri
     return std::string{ system };
 }
 
+// The names of a game the language server only reads, with no engine tables of its
+// own: the builtins the database knows for it.
+auto names_of(gsc::meta::library const& lib) -> gsc::builtins
+{
+    auto out = gsc::builtins{};
+
+    for (auto const& entry : lib.builtins)
+        (entry.method ? out.methods : out.functions).emplace(entry.name);
+
+    return out;
+}
+
 // a line from 0 and a byte into it, from the line and UTF-16 column a request gives
 auto where(document const& doc, json const& params) -> std::pair<usize, usize>
 {
@@ -339,6 +351,9 @@ auto server::configure(json const& options) -> void
     lang_ = gsc::dialect::find(cfg_.game);
     natives_ = lang_ != nullptr ? gsc::catalog::builtins_of(lang_->game, resolve_system(cfg_.game, cfg_.system)) : std::nullopt;
     library_ = gsc::catalog::library_of(cfg_.game);
+
+    if (!natives_ && lang_ != nullptr && library_ != nullptr)
+        natives_ = names_of(*library_);
 }
 
 auto server::open(json const& params, std::vector<json>& out) -> void

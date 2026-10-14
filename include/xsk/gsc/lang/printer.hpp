@@ -93,6 +93,7 @@ private:
     auto print_expr_binary(expr_binary const& exp) -> void;
     auto print_expr_not(expr_not const& exp) -> void;
     auto print_expr_negate(expr_negate const& exp) -> void;
+    auto print_expr_cast(expr_cast const& exp) -> void;
     auto print_expr_complement(expr_complement const& exp) -> void;
     auto print_expr_new(expr_new const& exp) -> void;
     auto print_expr_call(expr_call const& exp) -> void;

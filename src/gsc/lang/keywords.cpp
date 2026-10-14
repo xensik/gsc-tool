@@ -131,6 +131,27 @@ constexpr auto arc_keywords = sorted(std::to_array<keyword>({
     { "new", token::NEW },
 }));
 
+// the flag a keyword needs, or none when every dialect whose table has it keeps it
+constexpr auto needs(token::kind kind) -> syntax::values
+{
+    switch (kind)
+    {
+        case token::FOREACH:
+        case token::IN: return syntax::foreach;
+        case token::WAITTILLFRAMEEND: return syntax::waittillframeend;
+        case token::BREAKPOINT: return syntax::breakpoint;
+        case token::CHILDTHREAD: return syntax::childthread;
+        case token::THISTHREAD: return syntax::thisthread;
+        case token::CALL: return syntax::builtin_call;
+        case token::ASSERT:
+        case token::ASSERTEX:
+        case token::ASSERTMSG: return syntax::asserts;
+        case token::PROFBEGIN:
+        case token::PROFEND: return syntax::profile;
+        default: return syntax::none;
+    }
+}
+
 auto table_of(syntax flags) -> std::span<keyword const>
 {
     if (flags & syntax::arc)
@@ -146,6 +167,9 @@ auto keyword_of(syntax flags, std::string_view name) -> token::kind
     auto const list = table_of(flags);
     auto const it = std::ranges::lower_bound(list, name, {}, &keyword::first);
     auto const kind = (it != list.end() && it->first == name) ? it->second : token::NAME;
+
+    if (auto const flag = needs(kind); flag != syntax::none && !(flags & flag))
+        return token::NAME;
 
     if (!(flags & syntax::arc))
     {

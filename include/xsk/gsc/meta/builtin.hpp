@@ -26,6 +26,7 @@ struct builtin
     std::span<param const> params;
     u8 required;   // how many of the params a call must give
     bool variadic; // and takes any number past them
+    bool bounded;  // the engine rejects more than params; otherwise what is past them is ignored
     bool checked;  // the counts come from a source that can tell: the engine's own code
     value_type returns;
     std::string_view doc;

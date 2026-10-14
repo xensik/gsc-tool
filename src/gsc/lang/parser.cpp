@@ -140,7 +140,7 @@ auto parser::parse_declaration() -> decl::ptr
     }
 
     // decl_constant: NAME ASSIGN expr SEMICOLON
-    if (!arc_ && check(token::NAME) && peek().type == token::ASSIGN)
+    if ((env_->syntax & syntax::constants) && check(token::NAME) && peek().type == token::ASSIGN)
     {
         return parse_decl_constant();
     }
@@ -495,8 +495,8 @@ auto parser::parse_stmt_expr() -> stmt_expr::ptr
         return stmt_expr::make(loc, expr_decrement::make(loc, std::move(obj), true));
     }
 
-    // tuple assign, which the Treyarch dialects do not have
-    if (!arc_ && check(token::LBRACKET) && peek().type != token::LBRACKET)
+    // tuple assign
+    if ((env_->syntax & syntax::tuple_assign) && check(token::LBRACKET) && peek().type != token::LBRACKET)
     {
         auto tup = parse_expr_tuple();
         expect(token::ASSIGN);
@@ -585,8 +585,8 @@ auto parser::parse_stmt_for_expr() -> stmt::ptr
         return stmt_expr::make(loc, expr_decrement::make(loc, std::move(obj), true));
     }
 
-    // tuple assign, which the Treyarch dialects do not have
-    if (!arc_ && check(token::LBRACKET) && peek().type != token::LBRACKET)
+    // tuple assign
+    if ((env_->syntax & syntax::tuple_assign) && check(token::LBRACKET) && peek().type != token::LBRACKET)
     {
         auto tup = parse_expr_tuple();
         expect(token::ASSIGN);
@@ -664,8 +664,8 @@ auto parser::parse_stmt_call_or_assign() -> stmt::ptr
         return stmt_expr::make(loc, expr_decrement::make(loc, std::move(obj), true));
     }
 
-    // tuple assign, which the Treyarch dialects do not have
-    if (!arc_ && check(token::LBRACKET) && peek().type != token::LBRACKET)
+    // tuple assign
+    if ((env_->syntax & syntax::tuple_assign) && check(token::LBRACKET) && peek().type != token::LBRACKET)
     {
         auto tup = parse_expr_tuple();
         expect(token::ASSIGN);
@@ -857,11 +857,11 @@ auto parser::parse_stmt_if() -> stmt::ptr
     auto test = parse_expr();
     expect(token::RPAREN);
     // Treyarch source hangs a dev block straight off the test: 'if ( false ) /# line( a, b ); #/'
-    auto body = arc_ ? parse_stmt_or_dev() : parse_stmt();
+    auto body = (env_->syntax & syntax::dev_body) ? parse_stmt_or_dev() : parse_stmt();
 
     if (match(token::ELSE))
     {
-        auto els = arc_ ? parse_stmt_or_dev() : parse_stmt();
+        auto els = (env_->syntax & syntax::dev_body) ? parse_stmt_or_dev() : parse_stmt();
         return stmt_ifelse::make(loc, std::move(test), std::move(body), std::move(els));
     }
 
@@ -1116,7 +1116,7 @@ auto parser::parse_expr_ternary() -> expr::ptr
     auto loc = tok_.pos;
     auto lhs = parse_expr_or();
 
-    if (match(token::QMARK))
+    if ((env_->syntax & syntax::ternary) && match(token::QMARK))
     {
         auto true_expr = parse_expr();
         expect(token::COLON);
@@ -1480,8 +1480,8 @@ auto parser::parse_expr_primary() -> expr::ptr
                 return expr_empty_array::make(loc);
             }
 
-            // Treyarch has no '[ a, b ]' literal, a second bracket can only open a pointer call
-            if (arc_)
+            // without the '[ a, b ]' literal, a second bracket can only open a pointer call
+            if (!(env_->syntax & syntax::array_literal))
             {
                 if (peek().type == token::LBRACKET)
                 {
@@ -2383,6 +2383,11 @@ auto parser::parse_expr_paren_or_vector() -> expr::ptr
 
     expect(token::RPAREN);
 
+    // '(int) x' and '(float) x'. As in C, the parenthesised type name makes it a cast
+    // whatever follows, '(int) -x' included.
+    if ((env_->syntax & syntax::casts) && first->is<expr_identifier>() && (first->as<expr_identifier>().value == "int" || first->as<expr_identifier>().value == "float") && starts_operand())
+        return expr_cast::make(loc, std::move(first->as<expr_identifier>().value), parse_expr_unary());
+
     // A parenthesised expression can be the base of a field, array or method access:
     // '( GetAIArray() ).size', '( self GetPlayerAngles() )[ 1 ]', '( a b() ) c()'. The
     // parens are only grouping there, so the chain is built on the inner expression and
@@ -2393,6 +2398,34 @@ auto parser::parse_expr_paren_or_vector() -> expr::ptr
     auto node = parse_expr_postfix(std::move(first));
 
     return node.get() == inner ? expr_paren::make(loc, std::move(node)) : std::move(node);
+}
+
+// what can open the operand of a cast
+auto parser::starts_operand() const -> bool
+{
+    switch (tok_.type)
+    {
+        case token::NAME:
+        case token::PATH:
+        case token::INT:
+        case token::FLT:
+        case token::LPAREN:
+        case token::LBRACKET:
+        case token::MINUS:
+        case token::BANG:
+        case token::TILDE:
+        case token::DOUBLECOLON:
+        case token::SELF:
+        case token::LEVEL:
+        case token::GAME:
+        case token::ANIM:
+        case token::TRUE:
+        case token::FALSE:
+        case token::UNDEFINED:
+            return true;
+        default:
+            return false;
+    }
 }
 
 auto parser::parse_expr_reference() -> expr::ptr

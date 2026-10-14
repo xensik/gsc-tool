@@ -7,6 +7,7 @@
 
 #include "xsk/stdinc.hpp"
 #include "xsk/gsc/lang/checker.hpp"
+#include "xsk/gsc/lang/dialect.hpp"
 #include "xsk/gsc/lang/parser.hpp"
 #include "xsk/gsc/lang/printer.hpp"
 #include "xsk/gsc/meta/library.hpp"
@@ -18,29 +19,32 @@ namespace xsk::test
 // differ in the syntax flags and in the engine name that comes predefined.
 enum class dialect
 {
+    iw1,
     iw5,
     t6,
     t7,
 };
 
-inline auto dialect_syntax(dialect d) -> gsc::syntax
+// the game's own entry in the dialect table, so a case runs on the flags the game has
+inline auto dialect_of(dialect d) -> gsc::dialect const&
 {
     switch (d)
     {
-        case dialect::t6: return gsc::syntax::arc | gsc::syntax::hashstr;
-        case dialect::t7: return gsc::syntax::arc | gsc::syntax::hashstr | gsc::syntax::t7 | gsc::syntax::namespaces | gsc::syntax::refvarg | gsc::syntax::foreach_line;
-        default: return gsc::syntax::none;
+        case dialect::iw1: return *gsc::dialect::find("iw1");
+        case dialect::t6: return *gsc::dialect::find("t6");
+        case dialect::t7: return *gsc::dialect::find("t7");
+        default: return *gsc::dialect::find("iw5");
     }
+}
+
+inline auto dialect_syntax(dialect d) -> gsc::syntax
+{
+    return dialect_of(d).syntax;
 }
 
 inline auto dialect_engine(dialect d) -> std::string
 {
-    switch (d)
-    {
-        case dialect::t6: return "T6";
-        case dialect::t7: return "T7";
-        default: return "IW5";
-    }
+    return std::string{ dialect_of(d).engine };
 }
 
 // One source text, named test.gsc, with everything a front-end stage needs to read
@@ -265,10 +269,10 @@ inline constexpr gsc::meta::param setmodel_params[] = {
 };
 
 inline constexpr gsc::meta::builtin builtins[] = {
-    { .name = "getent", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = getent_params, .required = 2, .variadic = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "The entity a key has a value on.", .example = "spawn = getent( \"start\", \"targetname\" );", .sources = "test" },
-    { .name = "iprintln", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = iprintln_params, .required = 1, .variadic = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "test" },
-    { .name = "playsound", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = playsound_params, .required = 1, .variadic = false, .checked = false, .returns = value_type::unknown, .doc = "", .example = "", .sources = "test" },
-    { .name = "setmodel", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = setmodel_params, .required = 1, .variadic = false, .checked = true, .returns = value_type::none, .doc = "Shows a model on the entity.", .example = "", .sources = "test" },
+    { .name = "getent", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = getent_params, .required = 2, .variadic = false, .bounded = true, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "The entity a key has a value on.", .example = "spawn = getent( \"start\", \"targetname\" );", .sources = "test" },
+    { .name = "iprintln", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = iprintln_params, .required = 1, .variadic = true, .bounded = false, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "test" },
+    { .name = "playsound", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = playsound_params, .required = 1, .variadic = false, .bounded = false, .checked = false, .returns = value_type::unknown, .doc = "", .example = "", .sources = "test" },
+    { .name = "setmodel", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = setmodel_params, .required = 1, .variadic = false, .bounded = true, .checked = true, .returns = value_type::none, .doc = "Shows a model on the entity.", .example = "", .sources = "test" },
 };
 
 inline constexpr auto library = gsc::meta::library{ "iw5", builtins };

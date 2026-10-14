@@ -181,6 +181,68 @@ TEST_CASE("parser: constants are deprecated, not wrong", "[parser][feature]")
 
 // --- dialect specific ---
 
+TEST_CASE("parser: Call of Duty is the baseline, what came after needs its flag", "[parser][feature]")
+{
+    auto const kind_of = [](gsc::program const& prog) { return prog.declarations[0]->as<gsc::decl_function>().body->block->list[0]->kind(); };
+
+    SECTION("the words later games keep are plain names")
+    {
+        auto const text = "main(){ foreach = 1; in = 2; childthread = 3; thisthread = 4; call = 5; breakpoint = 6; waittillframeend = 7; assertex = 8; }\n";
+
+        REQUIRE(parse(text, dialect::iw1).diag.list.empty());
+        REQUIRE(parse(text, dialect::iw5).diag.errors > 0);
+    }
+
+    SECTION("assert and prof_begin are calls to builtins, not statements")
+    {
+        auto const text = "main(){ assert( 1 ); }\n";
+
+        REQUIRE(kind_of(*parse(text, dialect::iw1).prog) == node::stmt_expr);
+        REQUIRE(kind_of(*parse(text, dialect::iw5).prog) == node::stmt_assert);
+        REQUIRE(kind_of(*parse("main(){ prof_begin( \"x\" ); }\n", dialect::iw1).prog) == node::stmt_expr);
+    }
+
+    SECTION("the later statements and expressions are errors")
+    {
+        auto const text = GENERATE(as<std::string>{},
+                                   "main(){ a = b ? 1 : 2; }\n",
+                                   "main(){ foreach ( a in b ) wait 1; }\n",
+                                   "main(){ waittillframeend; }\n",
+                                   "main(){ self childthread main(); }\n",
+                                   "main(){ a = [ 1, 2 ]; }\n",
+                                   "main(){ [ a, b ] = c; }\n",
+                                   "VALUE = 5;\nmain(){}\n");
+
+        CAPTURE(text);
+        REQUIRE(parse(text, dialect::iw1).diag.errors > 0);
+        REQUIRE(parse(text, dialect::iw5).diag.errors == 0);
+    }
+
+    SECTION("casts, which Call of Duty has and later games do not")
+    {
+        auto const res = parse("main(){ a = (int) b; c = (float)-1 * 2; d = (x) - 1; }\n", dialect::iw1);
+        REQUIRE(res.diag.list.empty());
+
+        auto const& body = res.prog->declarations[0]->as<gsc::decl_function>().body->block->list;
+        REQUIRE(body[0]->as<gsc::stmt_expr>().value->as<gsc::expr_assign>().rvalue->kind() == node::expr_cast);
+        REQUIRE(body[2]->as<gsc::stmt_expr>().value->as<gsc::expr_assign>().rvalue->kind() == node::expr_binary);
+        REQUIRE(parse("main(){ a = (int) b; }\n", dialect::iw5).diag.errors > 0);
+    }
+
+    SECTION("a dev block can be the body of a brace-less branch")
+    {
+        auto const text = "main(){ if ( a ) b = 1; else /# c = 2; #/\n}\n";
+
+        REQUIRE(parse(text, dialect::iw1).diag.list.empty());
+        REQUIRE(parse(text, dialect::iw5).diag.errors > 0);
+    }
+
+    SECTION("what Call of Duty has")
+    {
+        REQUIRE(parse("#using_animtree( \"generic_human\" );\nmain(){ a = []; b = %idle; [[ level.f ]]( a ); self thread [[ level.f ]](); c = ::main; d = &\"STR\"; /# e = 1; #/ e = a.size; f |= 1; self waittillmatch( \"x\", \"end\" ); do { wait 1; } while ( 0 ); }\n", dialect::iw1).diag.list.empty());
+    }
+}
+
 TEST_CASE("parser: a keyword of one dialect is a name in the other", "[parser][feature]")
 {
     SECTION("the T7 words are plain names before it")

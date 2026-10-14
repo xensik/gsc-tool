@@ -12,21 +12,27 @@ namespace xsk::gsc
 namespace
 {
 
-constexpr auto t7_syntax = syntax::arc | syntax::hashstr | syntax::t7 | syntax::namespaces | syntax::refvarg | syntax::foreach_line;
+// ponytail: every Infinity Ward game from iw5 on gets the whole set it was parsed with
+// before the baseline was Call of Duty. Split it by the game that brought each in when
+// a game between them gets a dialect.
+constexpr auto iw_syntax = syntax::include | syntax::inline_file | syntax::ternary | syntax::foreach | syntax::waittillframeend | syntax::breakpoint | syntax::childthread | syntax::thisthread | syntax::builtin_call | syntax::asserts | syntax::profile | syntax::array_literal | syntax::tuple_assign | syntax::constants | syntax::block_scope | syntax::known_locals | syntax::reserved_builtins;
+constexpr auto arc_syntax = syntax::arc | syntax::hashstr | syntax::dev_body | syntax::known_locals | syntax::reserved_builtins | syntax::include | syntax::inline_file | syntax::ternary | syntax::foreach | syntax::waittillframeend | syntax::profile;
+constexpr auto t7_syntax = arc_syntax | syntax::t7 | syntax::namespaces | syntax::refvarg | syntax::foreach_line;
 
 // t8, t9 and jup are missing on purpose: nothing has been checked against their source
 constexpr auto dialects = std::to_array<dialect>({
-    { "iw5", "IW5", syntax::none },
-    { "iw6", "IW6", syntax::none },
-    { "iw7", "IW7", syntax::none },
-    { "iw8", "IW8", syntax::waitframe | syntax::boolfuncs },
-    { "iw9", "IW9", syntax::waitframe | syntax::boolfuncs | syntax::foreach_index },
-    { "s1", "S1", syntax::waitframe },
-    { "s2", "S2", syntax::waitframe },
-    { "s4", "S4", syntax::waitframe | syntax::boolfuncs },
-    { "h1", "H1", syntax::waitframe },
-    { "h2", "H2", syntax::waitframe },
-    { "t6", "T6", syntax::arc | syntax::hashstr },
+    { "iw1", "IW1", syntax::casts | syntax::dev_body },
+    { "iw5", "IW5", iw_syntax },
+    { "iw6", "IW6", iw_syntax },
+    { "iw7", "IW7", iw_syntax },
+    { "iw8", "IW8", iw_syntax | syntax::waitframe | syntax::boolfuncs },
+    { "iw9", "IW9", iw_syntax | syntax::waitframe | syntax::boolfuncs | syntax::foreach_index },
+    { "s1", "S1", iw_syntax | syntax::waitframe },
+    { "s2", "S2", iw_syntax | syntax::waitframe },
+    { "s4", "S4", iw_syntax | syntax::waitframe | syntax::boolfuncs },
+    { "h1", "H1", iw_syntax | syntax::waitframe },
+    { "h2", "H2", iw_syntax | syntax::waitframe },
+    { "t6", "T6", arc_syntax },
     { "t7", "T7", t7_syntax },
 });
 

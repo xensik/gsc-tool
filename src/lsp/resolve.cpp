@@ -250,7 +250,8 @@ struct resolver
                 return std::nullopt;
         }
 
-        if (!arc)
+        // where builtin names are reserved the engine's comes first
+        if (!arc && (world.env.syntax & gsc::syntax::reserved_builtins))
         {
             if (auto found = builtin(name); found.has_value())
                 return found;

@@ -1,0 +1,7723 @@
+{
+  "engine": "uo",
+  "builtins": [
+    {
+      "name": "acos",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "addtestclient",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "addvehicletocompass",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "allowcomplaint",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "allowspectateteam",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "bool",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "ambientplay",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "alias_name",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "fadetime",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "ambientstop",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "fadetime",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "anglestoforward",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "anglestoright",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "anglestoup",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "animhasnotetrack",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "animation",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "announcement",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "asin",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "assert",
+      "method": false,
+      "dev": true,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "atan",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "attach",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "bool",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "attachpath",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "attackbuttonpressed",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "bullettrace",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "bool",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "array",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "clearturrettarget",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "clearvehicleposition",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "clientannouncement",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "cloneplayer",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "undefined|entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "closemenu",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "closer",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "cos",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "delete",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "destroy",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "detach",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "detachall",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "disablegrenadebounce",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "disablegrenadetouchdamage",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "disableweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "distance",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "distancesquared",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "dodamage",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "dodamagemod",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "dropitem",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "undefined|entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "earthquake",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "enablegrenadebounce",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "enablegrenadetouchdamage",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "enablelinkto",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "enableweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "exitlevel",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "fadeovertime",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "finishplayerdamage",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "firealtturret",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "firegunner",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "fireturret",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "freevehicle",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "freezecontrols",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "bool",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "get_fire_time",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getaltheat",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getaltoverheating",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getangledelta",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "animation",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getanimlength",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "animation",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getattachignorecollision",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getattachmodelname",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getattachsize",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getattachtagname",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getbrushmodelcenter",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getcurrentweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getcvar",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getcvarfloat",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getcvarint",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getdismountspot",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getent",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getentarray",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "array",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getentbynum",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getentitynumber",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "geteye",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getfatigue",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getfractionmaxammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getfractionstartammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getfullclipammo",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getguid",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getgunnerheat",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getgunneroverheating",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getmovedelta",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "animation",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getnormalhealth",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getnumparts",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getnumvehicles",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getorigin",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getpartname",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getspeedmph",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getstance",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getstarttime",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getteamplayersalive",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getteamscore",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "gettime",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getturretheat",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getturretoverheating",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getvehicleowner",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getviewmodel",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getweaponclassname",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "undefined|string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getweaponmodel",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getweaponslotammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getweaponslotclipammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getweaponslotweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "getwheelsurface",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "giveclipammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "givemaxammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "givestartammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "giveweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "grenadeexplosioneffect",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "hasweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "hide",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "iprintln",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "iprintln",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "iprintlnbold",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "iprintlnbold",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "isads",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "isalive",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "isdefined",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "isdoorlocked",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "isinvehicle",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "islookingat",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "isonground",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "isplayer",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "isplayernumber",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "istouching",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "isturretready",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "isvalidplayer",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "joltbody",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "length",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "lengthsquared",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "line",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "linkintoworld",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "linkto",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "loadfx",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "localtoworldcoords",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "lockdoor",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "logprint",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "makecvarserverinfo",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "makevehicleunusable",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "makevehicleusable",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "map_restart",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "meleebuttonpressed",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "movegravity",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "moveovertime",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "moveto",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "movex",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "movey",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "movez",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "musicplay",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "musicstop",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "fadetime",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "newclienthudelem",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "newhudelem",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "newteamhudelem",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "notsolid",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "obituary",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "objective_add",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "objective_current",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "objective_delete",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "objective_icon",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "objective_onentity",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "objective_position",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "objective_state",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "objective_team",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "openmenu",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "openmenunomouse",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "pingplayer",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "placespawnpoint",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "playfx",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "effect",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "vector",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "optional",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "playfxonplayer",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "playfxontag",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "effect",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "entity",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "playlocalsound",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "playloopedfx",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "playloopsound",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "playsound",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "positionwouldtelefrag",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "precacheheadicon",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "precacheitem",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "precachemenu",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "precachemodel",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "precacheshader",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "precacheshellshock",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "precachestatusicon",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "precachestring",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "istring",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "precacheturret",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "precachevehicle",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "print",
+      "method": false,
+      "dev": true,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "print3d",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "println",
+      "method": false,
+      "dev": true,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "prof_begin",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "prof_end",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "radiusdamage",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "randomfloat",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "randomfloatrange",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "randomint",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "randomintrange",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "removevehiclefromcompass",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "reset",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "resettimeout",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "resumespeed",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "rewindfx",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "entity",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "time",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "rotatepitch",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "rotateroll",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "rotateto",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "rotatevelocity",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "rotateyaw",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "sayall",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "sayteam",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "scaleovertime",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setarchive",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "bool",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setbottomarc",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setbounds",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setclientcvar",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setclientnamemode",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setclock",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setclockup",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setcontents",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setcullfog",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "near",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "far",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "red",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "green",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "blue",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "transition",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setcursorhint",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setcvar",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "bool",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setentertime",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setexpfog",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "density",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "red",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "green",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "blue",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "transition",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setfatigue",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "sethintstring",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setleftarc",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setmodel",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setnormalhealth",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setorigin",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setplayerangles",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setplayerignoreradiusdamage",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "bool",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setreverb",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "roomtype",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "wetlevel",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "fadetime",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setrightarc",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setshader",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "shadername",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "optional_width",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "optional_height",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "optional_right_texcoord",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "o",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setspawnweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setspeed",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setswitchnode",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "settakedamage",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "bool",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setteamscore",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "settenthstimer",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "settenthstimerup",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "settext",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "istring",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "settimer",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "settimerup",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "settoparc",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setturrettargetent",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setturrettargetvec",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setvalue",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setviewmodel",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setwaitnode",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setwaitspeed",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setweaponslotammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setweaponslotclipammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setweaponslotweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setwind",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "vector",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "strength",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setwinningplayer",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "setwinningteam",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "shellshock",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "shellshockname",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "duration",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "show",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "showscoreboard",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "sin",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "solid",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "soundfade",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "spawn",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "spawn",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "spawnduplicate",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "spawnstruct",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "struct",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "spawntriggermount",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "bool",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "spawnturret",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "startenginesound",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "startpath",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "stopenginesound",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "vehicle",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "stoploopsound",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "stopshellshock",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "suicide",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "switchtoweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "takeallweapons",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "takeweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "tan",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "unlink",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "unlinkfromworld",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "unlockdoor",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "updateclientnames",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "usebuttonpressed",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "useby",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "vectordot",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "vectornormalize",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "vectortoangles",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "verifyposition",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "viewkick",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "force",
+          "type": "int|float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "source",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    },
+    {
+      "name": "worldentnumber",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "uo-linux"
+      ]
+    }
+  ]
+}

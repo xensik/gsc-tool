@@ -205,8 +205,9 @@ auto workspace::forget(std::string const& name) -> void
 }
 
 // The file a call to a name from a script binds to, the way the checker binds it:
-// what a qualifier names, the engine, the script itself, then its includes in the
-// order they are written. Empty for the engine's and for what nothing declares.
+// what a qualifier names, the engine where builtin names are reserved, the script
+// itself, then its includes in the order they are written. Empty for the engine's and
+// for what nothing declares.
 auto workspace::bind(std::string const& script, std::string const& name, std::string const& qualifier) -> std::string
 {
     auto const ext = script.ends_with(".csc") ? std::string{ ".csc" } : std::string{ ".gsc" };
@@ -221,7 +222,7 @@ auto workspace::bind(std::string const& script, std::string const& name, std::st
             return {};
     }
 
-    if (!arc_ && natives_ != nullptr && (natives_->is_function(name) || natives_->is_method(name)))
+    if (!arc_ && (env_.syntax & gsc::syntax::reserved_builtins) && natives_ != nullptr && (natives_->is_function(name) || natives_->is_method(name)))
         return {};
 
     if (symbols(script).find(name) != nullptr)

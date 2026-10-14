@@ -149,7 +149,7 @@ auto checker::declare(program const& prog) -> void
         {
             auto const& name = dec->as<decl_function>().name->value;
 
-            if (natives_ != nullptr && (natives_->is_function(name) || natives_->is_method(name)))
+            if ((env_->syntax & syntax::reserved_builtins) && natives_ != nullptr && (natives_->is_function(name) || natives_->is_method(name)))
                 error(dec->loc(), std::format("function name '{}' already defined as builtin", name));
             else if (!functions_.insert(arc_ ? std::format("{}::{}", space, name) : name).second)
                 error(dec->loc(), std::format("function name '{}' already defined as local function", name));
@@ -233,7 +233,7 @@ auto checker::check_function(decl_function const& func, bool member) -> void
 
     // ponytail: a method of a Treyarch class is skipped. A name in it can be a member
     // of the class or of one it extends, and classes are not in the index yet.
-    if (!arc_)
+    if (env_->syntax & syntax::block_scope)
         locals_.check(func);
     else if (!member)
         frame_.check(func);
@@ -629,6 +629,9 @@ auto checker::check_expr(expr const& exp) -> void
         case node::expr_negate:
             check_expr(*exp.as<expr_negate>().rvalue);
             break;
+        case node::expr_cast:
+            check_expr(*exp.as<expr_cast>().rvalue);
+            break;
         case node::expr_not:
             check_expr(*exp.as<expr_not>().rvalue);
             break;
@@ -696,9 +699,9 @@ auto checker::check_function_call(expr_function const& exp) -> void
     {
         // linked by name when the game loads the script
     }
-    else if (natives_ != nullptr && (natives_->is_function(name) || natives_->is_method(name)))
+    else if (auto const kind = builtin_kind(name, method); kind.has_value())
     {
-        result_.bindings.insert({ &exp, { natives_->is_function(name) ? binding::kind::builtin_function : binding::kind::builtin_method, {} } });
+        result_.bindings.insert({ &exp, { *kind, {} } });
 
         if (exp.mode != call::mode::normal)
             error(exp.loc(), "builtin calls can't be threaded");
@@ -719,6 +722,26 @@ auto checker::check_function_call(expr_function const& exp) -> void
         // when both are there to say it
         error(exp.loc(), std::format("unknown function '{}'", name), "unknown-function");
     }
+}
+
+// The builtin a call names, if any. Where builtin names are reserved a call is the
+// builtin however it is made. Where they are not, a function of the script comes first,
+// and then a call on an object is a method and any other a function.
+auto checker::builtin_kind(std::string const& name, bool method) const -> std::optional<binding::kind>
+{
+    if (natives_ == nullptr || (!(env_->syntax & syntax::reserved_builtins) && functions_.contains(name)))
+        return std::nullopt;
+
+    auto const function = natives_->is_function(name) && (!method || (env_->syntax & syntax::reserved_builtins));
+    auto const as_method = natives_->is_method(name) && (method || (env_->syntax & syntax::reserved_builtins));
+
+    if (function)
+        return binding::kind::builtin_function;
+
+    if (as_method)
+        return binding::kind::builtin_method;
+
+    return std::nullopt;
 }
 
 // A builtin the database has counts for from the engine's own code, called with
@@ -743,10 +766,13 @@ auto checker::check_builtin_call(expr_function const& exp, bool method) -> void
     auto const most = info->params.size();
     auto const say = [](usize count) { return std::format("{} argument{}", count, count == 1 ? "" : "s"); };
 
+    // Too few reads a parameter that is not there, which stops the script. Too many
+    // is only wrong when the engine checks for it, and even then a retail build lets
+    // it go: shipped scripts do it.
     if (given < info->required)
         error(exp.loc(), std::format("'{}' takes {}{}, {} given", name, info->required == most && !info->variadic ? "" : "at least ", say(info->required), given), "builtin-arg-count");
-    else if (!info->variadic && given > most)
-        error(exp.loc(), std::format("'{}' takes {}{}, {} given", name, info->required == most ? "" : "at most ", say(most), given), "builtin-arg-count");
+    else if (info->bounded && !info->variadic && given > most)
+        diag_->warning(exp.loc(), std::format("'{}' takes {}{}, {} given", name, info->required == most ? "" : "at most ", say(most), given), {}, "builtin-arg-count");
 }
 
 auto checker::check_reference(expr_reference const& exp) -> void
@@ -760,13 +786,9 @@ auto checker::check_reference(expr_reference const& exp) -> void
     else if (arc_)
     {
     }
-    else if (natives_ != nullptr && natives_->is_function(name))
+    else if (auto const kind = builtin_kind(name, false); kind.has_value())
     {
-        result_.bindings.insert({ &exp, { binding::kind::builtin_function, {} } });
-    }
-    else if (natives_ != nullptr && natives_->is_method(name))
-    {
-        result_.bindings.insert({ &exp, { binding::kind::builtin_method, {} } });
+        result_.bindings.insert({ &exp, { *kind, {} } });
     }
     else if (functions_.contains(name))
     {

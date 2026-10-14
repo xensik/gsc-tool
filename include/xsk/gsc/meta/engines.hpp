@@ -13,5 +13,11 @@
 namespace xsk::gsc::meta
 {
 
-// none yet
+auto iw1() -> library const&;
+auto uo() -> library const&;
+auto iw2() -> library const&;
+auto iw3() -> library const&;
+auto iw4() -> library const&;
+auto iw6() -> library const&;
+
 } // namespace xsk::gsc::meta

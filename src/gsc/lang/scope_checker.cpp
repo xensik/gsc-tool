@@ -904,6 +904,9 @@ auto scope_checker::read(expr const& exp, scope& scp) -> void
         case node::expr_negate:
             read(*exp.as<expr_negate>().rvalue, scp);
             break;
+        case node::expr_cast:
+            read(*exp.as<expr_cast>().rvalue, scp);
+            break;
         case node::expr_not:
             read(*exp.as<expr_not>().rvalue, scp);
             break;

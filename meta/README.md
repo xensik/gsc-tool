@@ -15,7 +15,8 @@ meta/
   engines.json                  the engines, by id: iw1 uo iw2 t3 iw3 t4 iw4 t5 iw5 t6 iw6 s1 t7 iw7 h1 s2 t8 iw8 h2 t9 s4 iw9 jup
   <engine>/
     sources/<source>.json       one layer per source, as imported: edit these
-    builtins.json               the layers merged: generated, committed so a change reads as a diff
+    builtins.json               the layers merged: generated, committed so a change reads as a diff;
+                                or, for an engine with no sources, curated by hand: edit it
 src/gsc/meta/engine/<engine>.cpp    the C++ table: generated
 include/xsk/gsc/meta/engines.hpp    their declarations: generated
 src/gsc/catalog/library.cpp         the lookup by engine id: generated
@@ -29,8 +30,15 @@ scripts/meta.py check         # layers well formed, sources agreeing, outputs cu
 scripts/meta.py selftest      # the merge rules, on a fixture
 ```
 
-Then build as usual. A table is only linked into a program that asks the catalog
-for it, so `gsc-tool` stays the size it was.
+An engine curated by hand has no `sources/`: its `builtins.json` is written by a
+person who read each builtin's code, and `gen` takes it as it is. `check` holds it
+to the format of a layer and to alphabetical order, a function before a method of
+the same name.
+
+Then build as usual; when an engine gets its first table, run `premake5 gmake2`
+first, the build lists `src/gsc/meta/engine/*.cpp` when it is generated. A table
+is only linked into a program that asks the catalog for it, so `gsc-tool` stays
+the size it was.
 
 ## A layer
 
@@ -75,6 +83,7 @@ lowercase, the way scripts are.
 | `params[].kind` | the kind of entity a parameter takes, when it takes one |
 | `params[].doc` | what the parameter is for |
 | `variadic` | takes any number of arguments past `params` |
+| `bounded` | the engine rejects more arguments than `params`; without it what is past them is ignored, the way an Infinity Ward VM pops what it was given |
 | `returns` | a type, `void` for nothing |
 | `dev` | only in a developer build |
 | `server`, `client` | callable from `.gsc`, from `.csc` |
@@ -84,6 +93,31 @@ Types: `void undefined bool int float string istring hash vector array struct
 entity function animation animtree any`. `istring` is a localized string
 (`&"MENU_X"`), `hash` a hashed one (`#"name"`), `function` a function pointer,
 `animation` a `%name`.
+
+## A curated engine
+
+```json
+{
+  "engine": "iw1",
+  "builtins": [
+    {
+      "name": "ambientplay",
+      "method": false,
+      "params": [
+        { "name": "alias", "type": "string", "doc": "a sound alias, not empty" },
+        { "name": "fadetime", "type": "float", "optional": true, "doc": "seconds to fade in" }
+      ],
+      "bounded": true,
+      "returns": "void",
+      "doc": "Plays an ambient sound alias for everyone, replacing the one playing."
+    }
+  ]
+}
+```
+
+The fields are a layer's. What an entry leaves out is the usual: a server builtin,
+not developer only, taking exactly what it lists and ignoring the rest, and
+checked, since its counts were read off the engine's code.
 
 ## Who is trusted for what
 
@@ -105,13 +139,22 @@ Each field of a merged builtin comes from the best source that has it:
   `docs`, then `native`, then `callsite`. A decompilation has no names worth
   showing.
 
-A parameter's name and doc are only taken from a source that agrees on how many
-parameters there are. When two sources disagree on the counts, `check` and
-`merge` say so.
+A parameter's name and doc come by its place, first from a source that agrees on
+how many parameters there are. When two sources disagree on the counts, `check`
+and `merge` say so.
 
-A builtin is **checked**, and the checker reports a call with too few or too many
-arguments, only when its parameters come from a `manual` or `native` source.
-Counts read off documentation or guessed from calls are shown, never enforced.
+Sources of the same kind that disagree, as the single player and the multiplayer
+build of one game, are both right: the merged builtin takes what either takes,
+the fewest required, the most parameters, every type either gives. A call one
+build accepts is never reported.
+
+A builtin is **checked**, and the checker reports a call with too few arguments,
+only when its parameters come from a `manual` or `native` source. Counts read off
+documentation or guessed from calls are shown, never enforced. Too few is an
+error: the builtin reads a parameter that is not there and the script stops. Too
+many is a warning, and only for a `bounded` builtin: elsewhere the engine ignores
+the rest, and even a bounded one is called with more by shipped scripts, which a
+retail build lets go.
 
 ## What a native source can tell
 
@@ -130,3 +173,96 @@ pointer and a developer flag. Reading the function gives most of a signature:
 - `Scr_Error("USAGE: ...")` strings: often the parameter names.
 
 An importer turns one source into one layer, and does nothing else.
+
+### `scripts/meta_source.py`
+
+Reads an IW-family source tree, never building or running it:
+
+```bash
+scripts/meta_source.py cod2rev path/to/CoD2rev_Server   # -> meta/iw2/sources/cod2rev.json
+scripts/meta.py build iw2
+```
+
+Each source is an entry of `SOURCES` in the script: the engine; the files of the
+build (every source file under a folder, or the lists a CMake project keeps) and
+the defines it is compiled with, so an `#ifdef` is decided the way the build
+decides it; and the builtin tables, by file and name, in the order the engine
+looks a name up, a method table with what its methods are called on. A table is
+named with its file because a decompilation reuses a static name across files,
+and a helper is looked for in the file that calls it first, for the same reason.
+Per builtin it reads:
+
+- the getters, typed by what each one takes (the `GETTERS` table, read off the
+  script VM's own code);
+- a read guarded by a test of `Scr_GetNumParam()`, the else of one, or the code
+  after an early `return` under one: optional;
+- a read at a computed index, a loop over the count or a helper handed a range:
+  variadic;
+- an error on the count: tried for 0 to 16 arguments under every test of the
+  count that leads to it, the ones around it, an `else` it sits in, and the tests
+  before it that return or jump away; a switch on the count whose default is an
+  error; the count is unsigned, so `n - 2 > 1` holds for 0 too. An error under a
+  test of something else says nothing of the count;
+- a read under `count >= 3 && Scr_GetInt( 2 )`: optional;
+- a probe (`Scr_GetType(i) == VAR_ISTRING`) adds what it compares with; a getter
+  that only runs after a probe (`... && Scr_GetEntity(i)`), or after a probe that
+  answers what it turns away and returns, takes anything;
+- `Scr_Add*` is what comes back, except what fills an array (`Scr_MakeArray`) or
+  goes to a notify or a script thread, and only from the builtin or the helper it
+  hands off to;
+- calls into the source's own functions, with literal arguments put in place;
+- a `"USAGE: ..."` string for the parameter names.
+
+A builtin whose code is empty, only raises an error, or calls the script VM from
+inline assembly gets no parameters at all: a decompiled dedicated server strips
+developer functions, a reconstruction can leave one in assembly, and neither must
+read as a builtin that takes nothing. An error on the count bounds the builtin
+wherever it is raised, in a helper it hands off to as well.
+
+What a getter accepts is wider than its type: an IW `Scr_GetFloat` takes an int,
+`Scr_GetString` an int, a float or a vector, cast. A parameter says what the
+engine asks for; those casts hold for the whole engine.
+
+### `scripts/meta_ida.py`
+
+For an engine with no source, its IDA database: run inside IDA, with Hex-Rays, on
+a database whose functions are named (a PDB, a dedicated server built with
+symbols). `export()` takes the lookups the engine calls, in order, and writes the
+tables they read (id, function, developer flag) with the pseudocode of every
+builtin and of what it calls. `scripts/meta_source.py` reads that export with a
+source whose `files` is `{"ida": true}`, naming the ids by the engine tables of
+this repository. A source marked `stripped`, a dedicated server, gets no
+parameters for a native that neither reads one nor asks the count: such a build
+keeps what only a client does as natives that ignore what they are given.
+
+Pseudocode of an optimized build adds shapes of its own, read the same way: the
+count kept with an offset (`v1 = Scr_GetNumParam() - 1`), errors with their text
+stripped (`Scr_ErrorInternal()`), a jump to an error (`goto LABEL_20`), a test
+partly about the count (`n == 1 && x`), and a read under a test of what another
+parameter is (`if ( !I_stricmp( String, "weapon" ) )`), optional.
+
+## Sources
+
+| Engine | Source | Kind | Builtins |
+|---|---|---|---|
+| `iw1` | curated from the multiplayer `gamex86.dll` of Call of Duty, read builtin by builtin in IDA | curated | 360 |
+| `uo` | the Linux dedicated server's `game.mp.uo.i386.so`, exported from IDA (`uo-linux`); a draft until curated | native | 285 |
+| `iw2` | [voron00/CoD2rev_Server](https://github.com/voron00/CoD2rev_Server) @ `19e9c64`, the dedicated server | native | 293, 15 with no code |
+| `iw3` | KisakCOD @ `b3199b90`, the single player build (`kisak-sp`) | native | 708 |
+| `iw3` | KisakCOD @ `b3199b90`, the multiplayer build (`kisak-mp`) | native | 434, 329 shared with single player, 20 of those taking other arguments there |
+| `iw4` | mw2-decomp @ `0c8c60a42`, a reconstruction of `iw4mp.exe` (`mw2-decomp`) | native | 725, 27 with no code |
+| `iw6` | the IDA database of `iw6_ds.exe`, the Ghosts dedicated server (`iw6-ds`) | native | 1163 |
+
+Checked against what shipped: the 807 Call of Duty scripts of its `.pk3`s pass
+20,431 calls to builtins, of which 4 pass too few (`getent( self.target )`, as in
+Ghosts below). Calls with more arguments than listed go to builtins that ignore
+them: `attach` takes a model and a tag, and 175 calls add a third.
+
+For Ghosts, the 621 scripts in `data/bin/iw6`,
+decompiled and opened in the language server with this table, draw 8 errors and
+4 warnings. Each of the errors is a call the engine's code cannot take as
+written (`getent( self.target )` reads a second argument that is not there).
+
+A decompilation carries its own mistakes: KisakCOD's single player `cansee`
+reads its timeout from parameter 0, CoD2rev's `finishplayerdamage` its inflictor
+from 1. The layers say what the code says; a `manual` layer is where a fix goes.

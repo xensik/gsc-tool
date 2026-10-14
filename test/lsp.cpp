@@ -980,6 +980,17 @@ TEST_CASE("lsp: the game decides the language", "[lsp][feature]")
         REQUIRE(ed.hover("main.gsc", 6, 20) == "```gsc\na\n```\n\n*parameter*");
     }
 
+    SECTION("iw1 has no engine tables: its builtins come from the database")
+    {
+        auto ed = editor{ "iw1" };
+        auto const out = ed.open("main.gsc", "main()\n{\n    iprintln( \"x\" );\n    a = getent( \"a\" );\n    b();\n}\n");
+        auto const& list = out["diagnostics"].items();
+
+        REQUIRE(list.size() == 2);
+        REQUIRE(list[0]["code"].str() == "builtin-arg-count");
+        REQUIRE(list[1]["code"].str() == "unknown-function");
+    }
+
     SECTION("iw5 has neither")
     {
         auto ed = editor{ "iw5" };

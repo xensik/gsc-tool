@@ -917,6 +917,9 @@ auto printer::print_expr(expr const& exp) -> void
         case node::expr_negate:
             print_expr_negate(exp.as<expr_negate>());
             break;
+        case node::expr_cast:
+            print_expr_cast(exp.as<expr_cast>());
+            break;
         case node::expr_not:
             print_expr_not(exp.as<expr_not>());
             break;
@@ -1271,6 +1274,12 @@ auto printer::print_expr_negate(expr_negate const& exp) -> void
     print_expr(*exp.rvalue);
 }
 
+auto printer::print_expr_cast(expr_cast const& exp) -> void
+{
+    std::format_to(std::back_inserter(buf_), "({}) ", exp.type);
+    print_expr(*exp.rvalue);
+}
+
 auto printer::print_expr_complement(expr_complement const& exp) -> void
 {
     std::format_to(std::back_inserter(buf_), "~");
@@ -1298,6 +1307,7 @@ auto printer::print_expr_base(expr const& exp) -> void
     {
         case node::expr_complement:
         case node::expr_negate:
+        case node::expr_cast:
         case node::expr_not:
         case node::expr_binary:
         case node::expr_ternary:

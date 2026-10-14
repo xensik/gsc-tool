@@ -70,6 +70,7 @@ private:
     auto check_arguments(expr_arguments const& args) -> void;
     auto check_call(call const& exp) -> void;
     auto check_function_call(expr_function const& exp) -> void;
+    auto builtin_kind(std::string const& name, bool method) const -> std::optional<binding::kind>;
     auto check_builtin_call(expr_function const& exp, bool method) -> void;
     auto check_reference(expr_reference const& exp) -> void;
     auto check_lvalue(expr const& exp) -> void;

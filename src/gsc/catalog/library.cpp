@@ -12,8 +12,26 @@
 namespace xsk::gsc::catalog
 {
 
-auto library_of([[maybe_unused]] std::string_view engine) -> meta::library const*
+auto library_of(std::string_view engine) -> meta::library const*
 {
+    if (engine == "iw1")
+        return &meta::iw1();
+
+    if (engine == "uo")
+        return &meta::uo();
+
+    if (engine == "iw2")
+        return &meta::iw2();
+
+    if (engine == "iw3")
+        return &meta::iw3();
+
+    if (engine == "iw4")
+        return &meta::iw4();
+
+    if (engine == "iw6")
+        return &meta::iw6();
+
     return nullptr;
 }
 

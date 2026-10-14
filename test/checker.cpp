@@ -339,6 +339,44 @@ TEST_CASE("checker: world and classes are objects in Treyarch scripts only", "[c
     REQUIRE(check("function main(){ world.a = 1; x = classes.b; }\n", dialect::t7).messages() == messages{});
 }
 
+TEST_CASE("checker: a Call of Duty function's locals are one frame", "[checker][feature]")
+{
+    SECTION("a local assigned on one path is read as it is, undefined on the others")
+    {
+        auto const text = "main( x ){ if ( x ) a = 1; b = a; }\n";
+
+        REQUIRE(check(text, dialect::iw1).messages() == messages{});
+        REQUIRE(check(text, dialect::iw5).messages() == messages{ "local variable 'a' not found" });
+    }
+
+    SECTION("one never assigned reads undefined: a warning, not an error")
+    {
+        auto const res = check("main(){ b = a; }\n", dialect::iw1);
+
+        REQUIRE(res.diag.errors == 0);
+        REQUIRE(res.messages() == messages{ "local variable 'a' is never assigned, it reads undefined" });
+        REQUIRE(check("main(){ b = a; }\n", dialect::iw5).diag.errors == 1);
+    }
+}
+
+TEST_CASE("checker: a Call of Duty script's functions come before the engine's", "[checker][feature]")
+{
+    SECTION("a function can take a builtin's name, and a call finds it first")
+    {
+        auto const text = "print(){}\nmain(){ print(); thread print(); }\n";
+
+        REQUIRE(check(text, dialect::iw1, {}, iw5()).messages() == messages{});
+        REQUIRE(check(text, dialect::iw5, {}, iw5()).diag.errors > 0);
+    }
+
+    SECTION("a plain call names a function, a call on an object a method")
+    {
+        REQUIRE(check("main(){ self setmodel( 1 ); }\n", dialect::iw1, {}, iw5()).messages() == messages{});
+        REQUIRE(check("main(){ setmodel( 1 ); }\n", dialect::iw1, {}, iw5()).messages() == messages{ "unknown function 'setmodel'" });
+        REQUIRE(check("main(){ setmodel( 1 ); }\n", dialect::iw5, {}, iw5()).messages() == messages{});
+    }
+}
+
 TEST_CASE("checker: a builtin cannot be threaded", "[checker][feature]")
 {
     REQUIRE(check("main(){ thread print( 1 ); }\n", dialect::iw5, {}, iw5()).messages() == messages{ "builtin calls can't be threaded" });
@@ -516,6 +554,17 @@ TEST_CASE("checker: a builtin is called with the arguments the engine takes", "[
         REQUIRE(run("self setmodel();") == messages{ "'setmodel' takes at least 1 argument, 0 given" });
         REQUIRE(run("self setmodel( \"a\", 1, 2 );") == messages{ "'setmodel' takes at most 2 arguments, 3 given" });
         REQUIRE(check("main(){ getent(); }\n", dialect::iw5, {}, iw5(), true, &fixture::library).diag.list[0].code == "builtin-arg-count");
+    }
+
+    SECTION("too few stops the script, too many only bothers an engine that checks, and only as a warning")
+    {
+        auto const res = check("main(){ getent(); self setmodel( \"a\", 1, 2 ); }\n", dialect::iw5, {}, iw5(), true, &fixture::library);
+
+        REQUIRE(res.diag.list[0].severity == gsc::diagnostic::level::error);
+        REQUIRE(res.diag.list[1].severity == gsc::diagnostic::level::warning);
+
+        // playsound reads one argument and does not check how many it got: the rest are ignored
+        REQUIRE(run("self playsound( \"a\", \"b\", 1 );").empty());
     }
 
     SECTION("what is right, takes any number, or has no counts to trust says nothing")

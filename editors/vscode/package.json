@@ -63,6 +63,7 @@
           "type": "string",
           "default": "iw5",
           "enum": [
+            "iw1",
             "iw5",
             "iw6",
             "iw7",

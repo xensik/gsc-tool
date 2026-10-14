@@ -36,9 +36,13 @@ preprocessor::preprocessor(source_env const* env, diagnostics* diag, u32 file) :
     directives_.try_emplace("warning", directive::WARNING);
     directives_.try_emplace("error", directive::ERROR);
     directives_.try_emplace("line", directive::LINE);
-    directives_.try_emplace("include", directive::INCLUDE);
-    directives_.try_emplace("inline", directive::INLINE);
     directives_.try_emplace("using_animtree", directive::USINGTREE);
+
+    if (env->syntax & syntax::include)
+        directives_.try_emplace("include", directive::INCLUDE);
+
+    if (env->syntax & syntax::inline_file)
+        directives_.try_emplace("inline", directive::INLINE);
 
     if (env->syntax & syntax::t7)
     {

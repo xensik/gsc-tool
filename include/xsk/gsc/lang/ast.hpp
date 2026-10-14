@@ -85,6 +85,7 @@ struct node : public utils::pooled
         expr_new,
         expr_complement,
         expr_negate,
+        expr_cast,
         expr_not,
         expr_binary,
         expr_ternary,
@@ -907,6 +908,18 @@ struct expr_negate final : public expr
 
     expr_negate(location const& loc, expr::ptr rvalue);
     XSK_AST_MAKE(expr_negate)
+};
+
+// '(int) x', '(float) x'
+struct expr_cast final : public expr
+{
+    using ptr = std::unique_ptr<expr_cast>;
+
+    std::string type;
+    expr::ptr rvalue;
+
+    expr_cast(location const& loc, std::string type, expr::ptr rvalue);
+    XSK_AST_MAKE(expr_cast)
 };
 
 struct expr_not final : public expr

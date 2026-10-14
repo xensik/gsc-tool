@@ -128,8 +128,14 @@ auto directives(gsc::syntax flags) -> json::array
 {
     auto out = json::array{};
 
-    for (auto const* name : { "if", "ifdef", "ifndef", "elif", "elifdef", "elifndef", "else", "endif", "define", "undef", "pragma", "warning", "error", "line", "include", "inline", "using_animtree" })
+    for (auto const* name : { "if", "ifdef", "ifndef", "elif", "elifdef", "elifndef", "else", "endif", "define", "undef", "pragma", "warning", "error", "line", "using_animtree" })
         out.push_back(make(name, keyword, "directive"));
+
+    if (flags & gsc::syntax::include)
+        out.push_back(make("include", keyword, "directive"));
+
+    if (flags & gsc::syntax::inline_file)
+        out.push_back(make("inline", keyword, "directive"));
 
     if (flags & gsc::syntax::t7)
     {

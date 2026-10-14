@@ -1,0 +1,8014 @@
+{
+  "engine": "iw2",
+  "builtins": [
+    {
+      "name": "acos",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "addtestclient",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "allclientsprint",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "allowspectateteam",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "ambientplay",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "alias_name",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "fadetime",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "ambientstop",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "fadetime",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "anglestoforward",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "anglestoright",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "anglestoup",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "animhasnotetrack",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "animation",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "announcement",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "asin",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "assert",
+      "method": false,
+      "dev": true,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "assertex",
+      "method": false,
+      "dev": true,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "assertmsg",
+      "method": false,
+      "dev": true,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "atan",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "attach",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "attackbuttonpressed",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "ban",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "bullettrace",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "array",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "bullettracepassed",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "clientannouncement",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "clientclaimtrigger",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "clientprint",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "clientreleasetrigger",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "cloneplayer",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "undefined|entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "closefile",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "closeingamemenu",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "closemenu",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "closer",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "cos",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "deactivatechannelvolumes",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "priority",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "fadetime",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "deactivatereverb",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "priority",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "fadetime",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "delete",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "destroy",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "detach",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "detachall",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "disableaimassist",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "disablegrenadebounce",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "disablegrenadetouchdamage",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "disableweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "distance",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "distancesquared",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "dropitem",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "undefined|entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "earthquake",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "enableaimassist",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "enablegrenadebounce",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "enablegrenadetouchdamage",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "enablelinkto",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "enableweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "endparty",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "exitlevel",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "fadeovertime",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "fgetarg",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "finishplayerdamage",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "undefined|entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "undefined|vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "undefined|vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "fprintln",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "freadln",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "freezecontrols",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getammocount",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getangledelta",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "animation",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getanimlength",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "animation",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getattachignorecollision",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getattachmodelname",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getattachsize",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getattachtagname",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getbrushmodelcenter",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getclandescription",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getclanid",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getclanmotto",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getclanname",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getclanurl",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getcurrentoffhand",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getcurrentweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getcvar",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getcvarfloat",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getcvarint",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getent",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getentarray",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "array",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getentbynum",
+      "method": false,
+      "dev": true,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "undefined|entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getentitynumber",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "geteye",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getfractionmaxammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getfractionstartammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getguid",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getmovedelta",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "animation",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getnormalhealth",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getnorthyaw",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getnumparts",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getorigin",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getpartname",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getplayerangles",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getstarttime",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getsubstr",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getteamplayersalive",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getteamscore",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "gettime",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getviewmodel",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getweaponmodel",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getweaponslotammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getweaponslotclipammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "getweaponslotweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "givemaxammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "givestartammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "giveweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "grenadeexplosioneffect",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "hasweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "hide",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "int",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int|float|string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "iprintln",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "iprintln",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "iprintlnbold",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "iprintlnbold",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "isalive",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "isdefined",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "islookingat",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "isonground",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "isplayer",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "isplayernumber",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "issplitscreen",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "isstring",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "issubstr",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "istalking",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "istouching",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "isvalidgametype",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "kick",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "length",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "lengthsquared",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "line",
+      "method": false,
+      "dev": true,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "linkto",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "loadfx",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "localtoworldcoords",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "logprint",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "makecvarserverinfo",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string|istring",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "map",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "map_restart",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "mapexists",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "matchend",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "meleebuttonpressed",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "movegravity",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "moveovertime",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "moveto",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "movex",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "movey",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "movez",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "musicplay",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "musicstop",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "fadetime",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "newclienthudelem",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "newhudelem",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "newteamhudelem",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "notsolid",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "obituary",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "objective_add",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "objective_current",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "objective_delete",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "objective_icon",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "objective_onentity",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "objective_position",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "objective_state",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "objective_team",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "openfile",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "openmenu",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "openmenunomouse",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "physicstrace",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "pingplayer",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "placespawnpoint",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "playerads",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "playfx",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "playfxontag",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "effect",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "entity",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "playlocalsound",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "playloopedfx",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "playlooprumble",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "playlooprumbleonpos",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "playloopsound",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "playrumble",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "playrumbleonpos",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "playsound",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "playsoundasmaster",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "positionwouldtelefrag",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "precacheheadicon",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "precacheitem",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "precachemenu",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "precachemodel",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "precacherumble",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "precacheshader",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "precacheshellshock",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "precachestatusicon",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "precachestring",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "istring",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "precacheturret",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "print",
+      "method": false,
+      "dev": true,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "print3d",
+      "method": false,
+      "dev": true,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "println",
+      "method": false,
+      "dev": true,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "radiusdamage",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "randomfloat",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "randomfloatrange",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "randomint",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "randomintrange",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "releaseclaimedtrigger",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "reset",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "resettimeout",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "rotatepitch",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "rotateroll",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "rotateto",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "rotatevelocity",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "rotateyaw",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "sayall",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "sayteam",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "scaleovertime",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "sendranks",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setarchive",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setbottomarc",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setchannelvolumes",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "priority",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "shock",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "fadetime",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setclientcvar",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string|istring",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setclientnamemode",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setclock",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setclockup",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setcontents",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setcullfog",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "near",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "far",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "red",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "green",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "blue",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "transition",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setcursorhint",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setcvar",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string|istring",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setentertime",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setexpfog",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "density",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "red",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "green",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "blue",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "transition",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setgametypestring",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "sethintstring",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "any",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": true,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setleftarc",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setmapnamestring",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setmodel",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setnormalhealth",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setorigin",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setplayerangles",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setplayerignoreradiusdamage",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setplayernamestring",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setplayerteamrank",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setreverb",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "priority",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "roomtype",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "drylevel",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "wetlevel",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "fadetime",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setrightarc",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setshader",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "shadername",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "optional_width",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        },
+        {
+          "name": "optional_height",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setspawnweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setstablemissile",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setteamfortrigger",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setteamscore",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "settenthstimer",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "settenthstimerup",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "settext",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "istring",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "settimer",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "settimerup",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "settoparc",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setvalue",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setviewmodel",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setvotenocount",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setvotestring",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setvotetime",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setvoteyescount",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setwaypoint",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "hudelem",
+      "params": [
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setweaponclipammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setweaponslotammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setweaponslotclipammo",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setweaponslotweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setwinningplayer",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "setwinningteam",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "shellshock",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "shellshockname",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "duration",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "show",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "showscoreboard",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "showtoplayer",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "sighttracepassed",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "sin",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "solid",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "soundexists",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "soundfade",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "spawn",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "int",
+          "kind": "",
+          "doc": "",
+          "optional": true
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "spawn",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "spawnstruct",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "struct",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "spawnturret",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "entity",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "stopallrumbles",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "stoploopsound",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "stoprumble",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": false,
+      "returns": "",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "stopshellshock",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "strtok",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "array",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "suicide",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "switchtooffhand",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "switchtoweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "takeallweapons",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "takeweapon",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "tan",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "tolower",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "string",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "string",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "unlink",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "updateclientnames",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "updatescores",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "usebuttonpressed",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "bool",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "useby",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "entity",
+      "params": [
+        {
+          "name": "",
+          "type": "entity",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "vectordot",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "float",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "vectornormalize",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "vectortoangles",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [
+        {
+          "name": "",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "vector",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "viewkick",
+      "method": true,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "player",
+      "params": [
+        {
+          "name": "force",
+          "type": "int|float",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        },
+        {
+          "name": "source",
+          "type": "vector",
+          "kind": "",
+          "doc": "",
+          "optional": false
+        }
+      ],
+      "variadic": false,
+      "bounded": true,
+      "checked": true,
+      "returns": "void",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    },
+    {
+      "name": "worldentnumber",
+      "method": false,
+      "dev": false,
+      "server": true,
+      "client": false,
+      "on": "",
+      "params": [],
+      "variadic": false,
+      "bounded": false,
+      "checked": true,
+      "returns": "int",
+      "doc": "",
+      "example": "",
+      "sources": [
+        "iw2-cod2rev"
+      ]
+    }
+  ]
+}

@@ -137,6 +137,7 @@ private:
     auto parse_expr_angleclamp180() -> expr::ptr;
     auto parse_expr_vectortoangles() -> expr::ptr;
     auto parse_expr_paren_or_vector() -> expr::ptr;
+    auto starts_operand() const -> bool;
     auto parse_expr_tuple() -> expr::ptr;
     auto parse_expr_identifier() -> expr_identifier::ptr;
     auto parse_expr_identifier_nosize() -> expr_identifier::ptr;

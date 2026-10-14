@@ -395,6 +395,7 @@ XSK_EXPR_IS(expr_call)
 XSK_EXPR_IS(expr_new)
 XSK_EXPR_IS(expr_complement)
 XSK_EXPR_IS(expr_negate)
+XSK_EXPR_IS(expr_cast)
 XSK_EXPR_IS(expr_not)
 XSK_EXPR_IS(expr_binary)
 XSK_EXPR_IS(expr_ternary)
@@ -713,6 +714,10 @@ expr_complement::expr_complement(location const& loc, expr::ptr rvalue) : expr{ 
 }
 
 expr_negate::expr_negate(location const& loc, expr::ptr rvalue) : expr{ type::expr_negate, loc }, rvalue{ std::move(rvalue) }
+{
+}
+
+expr_cast::expr_cast(location const& loc, std::string type, expr::ptr rvalue) : expr{ type::expr_cast, loc }, type{ std::move(type) }, rvalue{ std::move(rvalue) }
 {
 }
 

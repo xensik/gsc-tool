@@ -694,6 +694,14 @@ TEST_CASE("ppr: directives gated by syntax::t7", "[ppr][feature]")
     }
 }
 
+TEST_CASE("ppr: #include and #inline gated by their flags", "[ppr][feature]")
+{
+    REQUIRE(ppr_errors("#include foo;\n", dialect::iw1) == 1);
+    REQUIRE(ppr_errors("#inline foo;\n", dialect::iw1) == 1);
+    REQUIRE(ppr_all("#include foo;\n", dialect::iw5)[0].type == token::INCLUDE);
+    REQUIRE(ppr_all("#using_animtree( \"generic\" );\n", dialect::iw1)[0].type == token::USINGTREE);
+}
+
 TEST_CASE("ppr: hashed strings gated by syntax::hashstr", "[ppr][feature]")
 {
     SECTION("the Treyarch dialects read #\"name\" as one token")
