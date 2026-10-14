@@ -1,0 +1,27 @@
+{
+  "engines": [
+    { "id": "iw1", "title": "Call of Duty", "year": 2003, "client": false },
+    { "id": "uo", "title": "Call of Duty: United Offensive", "year": 2004, "client": false },
+    { "id": "iw2", "title": "Call of Duty 2", "year": 2005, "client": false },
+    { "id": "t3", "title": "Call of Duty 3", "year": 2006, "client": false },
+    { "id": "iw3", "title": "Call of Duty 4: Modern Warfare", "year": 2007, "client": false },
+    { "id": "t4", "title": "Call of Duty: World at War", "year": 2008, "client": true },
+    { "id": "iw4", "title": "Call of Duty: Modern Warfare 2", "year": 2009, "client": false },
+    { "id": "t5", "title": "Call of Duty: Black Ops", "year": 2010, "client": true },
+    { "id": "iw5", "title": "Call of Duty: Modern Warfare 3", "year": 2011, "client": false },
+    { "id": "t6", "title": "Call of Duty: Black Ops II", "year": 2012, "client": true },
+    { "id": "iw6", "title": "Call of Duty: Ghosts", "year": 2013, "client": false },
+    { "id": "s1", "title": "Call of Duty: Advanced Warfare", "year": 2014, "client": false },
+    { "id": "t7", "title": "Call of Duty: Black Ops III", "year": 2015, "client": true },
+    { "id": "iw7", "title": "Call of Duty: Infinite Warfare", "year": 2016, "client": false },
+    { "id": "h1", "title": "Call of Duty: Modern Warfare Remastered", "year": 2016, "client": false },
+    { "id": "s2", "title": "Call of Duty: WWII", "year": 2017, "client": false },
+    { "id": "t8", "title": "Call of Duty: Black Ops 4", "year": 2018, "client": true },
+    { "id": "iw8", "title": "Call of Duty: Modern Warfare", "year": 2019, "client": false },
+    { "id": "h2", "title": "Call of Duty: Modern Warfare 2 Campaign Remastered", "year": 2020, "client": false },
+    { "id": "t9", "title": "Call of Duty: Black Ops Cold War", "year": 2020, "client": true },
+    { "id": "s4", "title": "Call of Duty: Vanguard", "year": 2021, "client": false },
+    { "id": "iw9", "title": "Call of Duty: Modern Warfare II", "year": 2022, "client": false },
+    { "id": "jup", "title": "Call of Duty: Modern Warfare III", "year": 2023, "client": false }
+  ]
+}

@@ -14,7 +14,7 @@ namespace xsk::lsp
 using gsc::token;
 using utils::json;
 
-auto signature(document const& doc, unit& world, gsc::builtins const* natives, usize line, usize column) -> json
+auto signature(document const& doc, unit& world, gsc::builtins const* natives, gsc::meta::library const* library, usize line, usize column) -> json
 {
     auto const toks = scan(doc, world.env.syntax);
     auto const cursor = gsc::position{ static_cast<i32>(line + 1), static_cast<i32>(column + 1) };
@@ -69,9 +69,9 @@ auto signature(document const& doc, unit& world, gsc::builtins const* natives, u
     if (name == nullptr || name->type != token::NAME)
         return nullptr;
 
-    auto const found = resolve(doc, world, natives, static_cast<usize>(name->pos.begin.line - 1), static_cast<usize>(name->pos.begin.column - 1));
+    auto const found = resolve(doc, world, natives, library, static_cast<usize>(name->pos.begin.line - 1), static_cast<usize>(name->pos.begin.column - 1));
 
-    if (!found.has_value() || found->type != target::kind::function)
+    if (!found.has_value() || (found->type != target::kind::function && found->info == nullptr))
         return nullptr;
 
     // a parameter by where it is in the label, which a name alone would not say:
@@ -83,7 +83,22 @@ auto signature(document const& doc, unit& world, gsc::builtins const* natives, u
     {
         auto const at = found->detail.find(param, from);
 
-        params.push_back(json::object{ { "label", json::array{ at, at + param.size() } } });
+        auto item = json::object{ { "label", json::array{ at, at + param.size() } } };
+
+        // what the database knows of the parameter: its type, and what it is for
+        if (found->info != nullptr)
+        {
+            auto const& known = found->info->params[params.size()];
+            auto const type = gsc::meta::to_string(known.type);
+            auto const kind = known.kind.empty() ? type : std::format("{} ({})", type, known.kind);
+            auto const text = kind.empty() ? std::string{ known.doc } : known.doc.empty() ? kind
+                                                                                          : std::format("{}: {}", kind, known.doc);
+
+            if (!text.empty())
+                item.emplace_back("documentation", text);
+        }
+
+        params.push_back(std::move(item));
         from = at + param.size();
     }
 

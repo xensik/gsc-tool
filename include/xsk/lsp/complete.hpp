@@ -8,6 +8,7 @@
 #include "xsk/stdinc.hpp"
 #include "xsk/utils/json.hpp"
 #include "xsk/gsc/lang/builtins.hpp"
+#include "xsk/gsc/meta/library.hpp"
 #include "xsk/lsp/settings.hpp"
 #include "xsk/lsp/unit.hpp"
 
@@ -24,6 +25,6 @@ namespace xsk::lsp
 // on. Behind '#' the directives, and behind '#ifdef' the macros. With 'snippets' a
 // function is written as a call with its parameters to fill in. Nothing inside a
 // comment or a string. 'natives' can be null.
-auto complete(document const& doc, unit& world, gsc::builtins const* natives, settings const& cfg, bool snippets, usize line, usize column) -> utils::json::array;
+auto complete(document const& doc, unit& world, gsc::builtins const* natives, gsc::meta::library const* library, settings const& cfg, bool snippets, usize line, usize column) -> utils::json::array;
 
 } // namespace xsk::lsp

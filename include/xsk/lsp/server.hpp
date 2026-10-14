@@ -9,6 +9,7 @@
 #include "xsk/utils/json.hpp"
 #include "xsk/gsc/lang/builtins.hpp"
 #include "xsk/gsc/lang/dialect.hpp"
+#include "xsk/gsc/meta/library.hpp"
 #include "xsk/lsp/document.hpp"
 #include "xsk/lsp/occurrence.hpp"
 #include "xsk/lsp/settings.hpp"
@@ -38,6 +39,7 @@ private:
     std::string root_;
     gsc::dialect const* lang_{ nullptr };
     std::optional<gsc::builtins> natives_;
+    gsc::meta::library const* library_{ nullptr };   // what the builtin database knows of the game
     std::unordered_map<std::string, document> docs_; // by uri
     std::unique_ptr<workspace> ws_;                  // built when first asked about, and again when it changes shape
     bool repaint_{ false };                          // the editor asks for its tokens again when told to

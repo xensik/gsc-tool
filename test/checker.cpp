@@ -504,6 +504,33 @@ TEST_CASE("checker: Infinity Ward locals live in the block that first assigns th
     }
 }
 
+TEST_CASE("checker: a builtin is called with the arguments the engine takes", "[checker]")
+{
+    auto const run = [](std::string_view body) {
+        return check(std::format("main(){{ {} }}\n", body), dialect::iw5, {}, iw5(), true, &fixture::library).messages();
+    };
+
+    SECTION("too few or too many, said with a code to mute it by")
+    {
+        REQUIRE(run("e = getent( \"a\" );") == messages{ "'getent' takes 2 arguments, 1 given" });
+        REQUIRE(run("self setmodel();") == messages{ "'setmodel' takes at least 1 argument, 0 given" });
+        REQUIRE(run("self setmodel( \"a\", 1, 2 );") == messages{ "'setmodel' takes at most 2 arguments, 3 given" });
+        REQUIRE(check("main(){ getent(); }\n", dialect::iw5, {}, iw5(), true, &fixture::library).diag.list[0].code == "builtin-arg-count");
+    }
+
+    SECTION("what is right, takes any number, or has no counts to trust says nothing")
+    {
+        REQUIRE(run("e = getent( \"a\", \"b\" ); self setmodel( \"a\" ); self setmodel( \"a\", 1 );").empty());
+        REQUIRE(run("iprintln( \"a\", 1, 2, 3 );").empty());
+        REQUIRE(run("self playsound();").empty());
+    }
+
+    SECTION("the arguments of a method call are checked as calls of their own")
+    {
+        REQUIRE(run("self setmodel( getent( \"a\" ) );") == messages{ "'getent' takes 2 arguments, 1 given" });
+    }
+}
+
 TEST_CASE("checker: what follows a return, a break or a continue never runs", "[checker]")
 {
     auto const d = GENERATE(dialect::iw5, dialect::t6);

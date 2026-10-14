@@ -6,6 +6,7 @@
 #pragma once
 
 #include "xsk/stdinc.hpp"
+#include "xsk/gsc/meta/builtin.hpp"
 
 namespace xsk::lsp
 {
@@ -35,6 +36,7 @@ struct target
     u32 line{ 0 };
     u32 begin{ 0 };
     u32 end{ 0 };
+    gsc::meta::builtin const* info{ nullptr }; // what the database knows of a builtin, when it knows it
 };
 
 } // namespace xsk::lsp

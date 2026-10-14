@@ -64,7 +64,7 @@ auto indent(std::string_view text, i32 line) -> std::string_view
 
 // A Treyarch dev block is always compiled, behind an opcode that skips it at run
 // time, so there is no build that leaves it unchecked.
-checker::checker(source_env const* env, diagnostics* diag, index* scripts, builtins const* natives, bool dev) : env_{ env }, diag_{ diag }, scripts_{ scripts }, natives_{ natives }, locals_{ env, diag, &constants_, dev }, frame_{ env, diag, &constants_ }, arc_{ static_cast<bool>(env->syntax & syntax::arc) }, dev_{ dev || arc_ }
+checker::checker(source_env const* env, diagnostics* diag, index* scripts, builtins const* natives, bool dev, meta::library const* library) : env_{ env }, diag_{ diag }, scripts_{ scripts }, natives_{ natives }, library_{ library }, locals_{ env, diag, &constants_, dev }, frame_{ env, diag, &constants_ }, arc_{ static_cast<bool>(env->syntax & syntax::arc) }, dev_{ dev || arc_ }
 {
 }
 
@@ -619,7 +619,9 @@ auto checker::check_expr(expr const& exp) -> void
             break;
         case node::expr_method:
             check_object(*exp.as<expr_method>().obj);
+            method_ = true;
             check_call(*exp.as<expr_method>().value);
+            method_ = false;
             break;
         case node::expr_complement:
             check_expr(*exp.as<expr_complement>().rvalue);
@@ -679,6 +681,9 @@ auto checker::check_call(call const& exp) -> void
 // then this script, then the includes in the order they are written.
 auto checker::check_function_call(expr_function const& exp) -> void
 {
+    // what the arguments call is called on nothing, whatever this call is
+    auto const method = std::exchange(method_, false);
+
     check_arguments(*exp.args);
 
     auto const& name = exp.name->value;
@@ -697,6 +702,8 @@ auto checker::check_function_call(expr_function const& exp) -> void
 
         if (exp.mode != call::mode::normal)
             error(exp.loc(), "builtin calls can't be threaded");
+
+        check_builtin_call(exp, method);
     }
     else if (functions_.contains(name))
     {
@@ -712,6 +719,34 @@ auto checker::check_function_call(expr_function const& exp) -> void
         // when both are there to say it
         error(exp.loc(), std::format("unknown function '{}'", name), "unknown-function");
     }
+}
+
+// A builtin the database has counts for from the engine's own code, called with
+// fewer or more arguments than the engine takes: the game stops the script there.
+auto checker::check_builtin_call(expr_function const& exp, bool method) -> void
+{
+    if (library_ == nullptr)
+        return;
+
+    auto const& name = exp.name->value;
+
+    // a name the engine only has one way is that one, however it is called
+    auto const* info = library_->find(name, method);
+
+    if (info == nullptr)
+        info = library_->find(name, !method);
+
+    if (info == nullptr || !info->checked)
+        return;
+
+    auto const given = exp.args->list.size();
+    auto const most = info->params.size();
+    auto const say = [](usize count) { return std::format("{} argument{}", count, count == 1 ? "" : "s"); };
+
+    if (given < info->required)
+        error(exp.loc(), std::format("'{}' takes {}{}, {} given", name, info->required == most && !info->variadic ? "" : "at least ", say(info->required), given), "builtin-arg-count");
+    else if (!info->variadic && given > most)
+        error(exp.loc(), std::format("'{}' takes {}{}, {} given", name, info->required == most ? "" : "at most ", say(most), given), "builtin-arg-count");
 }
 
 auto checker::check_reference(expr_reference const& exp) -> void

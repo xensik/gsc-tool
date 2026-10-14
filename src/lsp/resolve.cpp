@@ -144,6 +144,7 @@ struct resolver
     document const& doc;
     unit& world;
     gsc::builtins const* natives;
+    gsc::meta::library const* library;
     gsc::program const& prog;
     gsc::script_symbols const& own;
     bool arc;
@@ -196,13 +197,37 @@ struct resolver
 
     auto builtin(std::string const& name) const -> std::optional<target>
     {
-        if (natives != nullptr && natives->is_function(name))
-            return target{ .type = target::kind::builtin_function, .name = name, .detail = name, .params = {}, .about = {}, .script = {}, .path = {} };
+        if (natives == nullptr || (!natives->is_function(name) && !natives->is_method(name)))
+            return std::nullopt;
 
-        if (natives != nullptr && natives->is_method(name))
-            return target{ .type = target::kind::builtin_method, .name = name, .detail = name, .params = {}, .about = {}, .script = {}, .path = {} };
+        auto const method = !natives->is_function(name);
+        auto out = target{ .type = method ? target::kind::builtin_method : target::kind::builtin_function, .name = name, .detail = name, .params = {}, .about = {}, .script = {}, .path = {} };
 
-        return std::nullopt;
+        // a name the engine only has one way is that one
+        if (library != nullptr)
+            out.info = library->find(name, method) != nullptr ? library->find(name, method) : library->find(name, !method);
+
+        if (out.info == nullptr)
+            return out;
+
+        // 'name( a, [b], ... )', an optional parameter in brackets and one no source names by its place
+        out.detail = name + "(";
+
+        for (auto i = usize{ 0 }; i < out.info->params.size(); i++)
+        {
+            auto const& param = out.info->params[i];
+            auto label = param.name.empty() ? std::format("arg{}", i + 1) : std::string{ param.name };
+
+            out.detail += std::format("{}{}", i == 0 ? " " : ", ", i < out.info->required ? label : std::format("[{}]", label));
+            out.params.push_back(std::move(label));
+        }
+
+        if (out.info->variadic)
+            out.detail += out.info->params.empty() ? " ..." : ", ...";
+
+        out.detail += out.info->params.empty() && !out.info->variadic ? ")" : " )";
+        out.about = out.info->doc;
+        return out;
     }
 
     auto function(gsc::symbol const& func) -> target
@@ -246,7 +271,7 @@ struct resolver
 
 } // namespace
 
-auto resolve(document const& doc, unit& world, gsc::builtins const* natives, usize line, usize column) -> std::optional<target>
+auto resolve(document const& doc, unit& world, gsc::builtins const* natives, gsc::meta::library const* library, usize line, usize column) -> std::optional<target>
 {
     auto const flags = world.env.syntax;
     auto const toks = scan(doc, flags);
@@ -264,7 +289,7 @@ auto resolve(document const& doc, unit& world, gsc::builtins const* natives, usi
     auto reader = gsc::parser{ &world.env, &diag, world.file };
     auto const prog = reader.parse();
     auto const arc = static_cast<bool>(flags & gsc::syntax::arc);
-    auto look = resolver{ doc, world, natives, *prog, world.scripts.add(doc.path, *prog, diag.errors), arc };
+    auto look = resolver{ doc, world, natives, library, *prog, world.scripts.add(doc.path, *prog, diag.errors), arc };
 
     // '#include maps\mp\_utility;' names a script, '#inline' a header
     if (prev != nullptr && prev->type == token::NAME && prev->pos.begin.line == tok.pos.begin.line)

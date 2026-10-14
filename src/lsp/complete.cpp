@@ -184,7 +184,7 @@ auto paths(std::vector<fs::path> const& roots, std::string_view written, std::st
 
 } // namespace
 
-auto complete(document const& doc, unit& world, gsc::builtins const* natives, settings const& cfg, bool snippets, usize line, usize column) -> json::array
+auto complete(document const& doc, unit& world, gsc::builtins const* natives, gsc::meta::library const* library, settings const& cfg, bool snippets, usize line, usize column) -> json::array
 {
     auto const written = doc.line(line).substr(0, column);
 
@@ -354,10 +354,29 @@ auto complete(document const& doc, unit& world, gsc::builtins const* natives, se
     if (natives != nullptr)
     {
         // a builtin the tables only know by its id is nothing anyone would type
+        // a builtin the database knows is written with the parameters a call must give
+        auto const required = [library](std::string const& name, bool method) -> std::optional<std::vector<std::string>> {
+            auto const* info = library != nullptr ? library->find(name, method) : nullptr;
+
+            if (info == nullptr)
+                return std::nullopt;
+
+            auto out = std::vector<std::string>{};
+
+            for (auto i = usize{ 0 }; i < info->required; i++)
+                out.push_back(info->params[i].name.empty() ? std::format("arg{}", i + 1) : std::string{ info->params[i].name });
+
+            return out;
+        };
+
         for (auto const& name : natives->functions)
         {
-            if (!name.starts_with("_func_"))
-                out.push_back(make_call(name, function, "builtin function", nullptr, parens));
+            if (name.starts_with("_func_"))
+                continue;
+
+            auto const params = required(name, false);
+
+            out.push_back(make_call(name, function, "builtin function", params.has_value() ? &*params : nullptr, parens));
         }
 
         for (auto const& name : natives->methods)
@@ -365,7 +384,8 @@ auto complete(document const& doc, unit& world, gsc::builtins const* natives, se
             if (name.starts_with("_meth_"))
                 continue;
 
-            auto item = make_call(name, method, "builtin method", nullptr, parens);
+            auto const params = required(name, true);
+            auto item = make_call(name, method, "builtin method", params.has_value() ? &*params : nullptr, parens);
 
             item.emplace_back("sortText", std::format("{}{}", object ? "0" : "~", name));
             out.push_back(std::move(item));

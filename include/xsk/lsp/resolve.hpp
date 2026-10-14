@@ -7,6 +7,7 @@
 
 #include "xsk/stdinc.hpp"
 #include "xsk/gsc/lang/builtins.hpp"
+#include "xsk/gsc/meta/library.hpp"
 #include "xsk/lsp/target.hpp"
 #include "xsk/lsp/unit.hpp"
 
@@ -19,7 +20,7 @@ namespace xsk::lsp
 // A call is looked up the way the checker does it: the engine first, then the
 // document, then its includes in the order they are written. A local is the first
 // time its name is written in the function around it, the parameters included.
-// 'natives' can be null.
-auto resolve(document const& doc, unit& world, gsc::builtins const* natives, usize line, usize column) -> std::optional<target>;
+// A builtin the 'library' knows comes with its parameters. Either can be null.
+auto resolve(document const& doc, unit& world, gsc::builtins const* natives, gsc::meta::library const* library, usize line, usize column) -> std::optional<target>;
 
 } // namespace xsk::lsp

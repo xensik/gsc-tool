@@ -4,7 +4,14 @@
 // that can be found in the LICENSE file.
 
 #include "xsk/stdinc.hpp"
+#include "common.hpp"
+#include "xsk/gsc/catalog/builtins.hpp"
+#include "xsk/gsc/lang/dialect.hpp"
+#include "xsk/lsp/complete.hpp"
+#include "xsk/lsp/describe.hpp"
 #include "xsk/lsp/highlight.hpp"
+#include "xsk/lsp/resolve.hpp"
+#include "xsk/lsp/signature.hpp"
 #include "xsk/lsp/server.hpp"
 #include "xsk/lsp/text.hpp"
 #include "xsk/lsp/transport.hpp"
@@ -888,6 +895,63 @@ TEST_CASE("lsp: a compiled script is said to be one, and nothing more", "[lsp]")
     REQUIRE(out["diagnostics"][0]["code"].str() == "compiled-script");
     REQUIRE(ed.whole("textDocument/semanticTokens/full", "struct.gsc").is_null());
     REQUIRE(ed.at("textDocument/completion", "struct.gsc", 0, 3).is_null());
+}
+
+TEST_CASE("lsp: what the builtin database knows shows where a builtin is used", "[lsp]")
+{
+    auto const open = lsp::unit::documents{};
+    auto const cfg = lsp::settings{};
+    auto const natives = gsc::catalog::builtins_of("iw5", "pc32");
+    auto doc = lsp::document{};
+
+    doc.uri = "file:///ws/main.gsc";
+    doc.path = "/ws/main.gsc";
+    doc.text = "main()\n{\n    e = getent( \"a\", \n    self setmodel( \"m\" );\n    iprintln( \"x\" );\n    \n}\n";
+    doc.lines = lsp::line_starts(doc.text);
+
+    auto world = lsp::unit{ cfg, *gsc::dialect::find("iw5"), doc, open };
+
+    SECTION("hover: the parameters with their types and docs, what comes back, a use, and where it is called")
+    {
+        auto const getent = lsp::resolve(doc, world, &*natives, &fixture::library, 2, 9);
+        auto const setmodel = lsp::resolve(doc, world, &*natives, &fixture::library, 3, 10);
+
+        REQUIRE(getent->detail == "getent( value, key )");
+        REQUIRE(lsp::describe(*getent) == "```gsc\ngetent( value, key )\n```\n\nThe entity a key has a value on.\n\n- `value` string: what the key has to be\n- `key` string\n\nReturns `undefined|entity`.\n\n```gsc\nspawn = getent( \"start\", \"targetname\" );\n```\n\n*builtin function*");
+        REQUIRE(setmodel->detail == "setmodel( model, [arg2] )");
+        REQUIRE(lsp::describe(*setmodel).ends_with("- `arg2` int|float, optional\n\n*builtin method, called on entity*"));
+        REQUIRE(lsp::resolve(doc, world, &*natives, &fixture::library, 4, 5)->detail == "iprintln( text, ... )");
+
+        // and without the database, only that it is one
+        REQUIRE(lsp::describe(*lsp::resolve(doc, world, &*natives, nullptr, 2, 9)) == "```gsc\ngetent\n```\n\n*builtin function*");
+    }
+
+    SECTION("signature help: the parameter being written, with what it is")
+    {
+        auto const help = lsp::signature(doc, world, &*natives, &fixture::library, 2, 21);
+
+        REQUIRE(help["signatures"][0]["label"].str() == "getent( value, key )");
+        REQUIRE(help["signatures"][0]["parameters"][0]["documentation"].str() == "string: what the key has to be");
+        REQUIRE(help["activeParameter"].num() == 1);
+    }
+
+    SECTION("completion: a call with the parameters it must have, the rest left to type")
+    {
+        auto const items = json{ lsp::complete(doc, world, &*natives, &fixture::library, cfg, true, 5, 4) };
+        auto const text = [&items](std::string_view label) {
+            for (auto const& item : items.items())
+            {
+                if (item["label"].str() == label)
+                    return item["insertText"].str();
+            }
+
+            return std::string{};
+        };
+
+        REQUIRE(text("getent") == "getent( ${1:value}, ${2:key} )");
+        REQUIRE(text("setmodel") == "setmodel( ${1:model} )");
+        REQUIRE(text("spawn") == "spawn( $0 )");
+    }
 }
 
 TEST_CASE("lsp: the game decides the language", "[lsp][feature]")

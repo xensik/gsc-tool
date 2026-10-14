@@ -223,7 +223,9 @@ project "gsc-lang"
         -- the language half of the engine tables: the names of the builtins
         "./src/gsc/engine/*_func.cpp",
         "./src/gsc/engine/*_meth.cpp",
-        "./src/gsc/engine/*_builtins.cpp"
+        "./src/gsc/engine/*_builtins.cpp",
+        -- and what the builtin database knows of them, one table per engine, see meta/README.md
+        "./src/gsc/meta/**.cpp"
     }
 
     includedirs {

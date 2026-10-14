@@ -5,11 +5,13 @@
 
 #include "xsk/stdinc.hpp"
 #include "xsk/gsc/catalog/builtins.hpp"
+#include "xsk/gsc/catalog/library.hpp"
 #include "xsk/gsc/lang/checker.hpp"
 #include "xsk/gsc/lang/keywords.hpp"
 #include "xsk/gsc/lang/parser.hpp"
 #include "xsk/lsp/complete.hpp"
 #include "xsk/lsp/highlight.hpp"
+#include "xsk/lsp/describe.hpp"
 #include "xsk/lsp/mute.hpp"
 #include "xsk/lsp/outline.hpp"
 #include "xsk/lsp/place.hpp"
@@ -336,6 +338,7 @@ auto server::configure(json const& options) -> void
     ws_.reset();
     lang_ = gsc::dialect::find(cfg_.game);
     natives_ = lang_ != nullptr ? gsc::catalog::builtins_of(lang_->game, resolve_system(cfg_.game, cfg_.system)) : std::nullopt;
+    library_ = gsc::catalog::library_of(cfg_.game);
 }
 
 auto server::open(json const& params, std::vector<json>& out) -> void
@@ -441,7 +444,7 @@ auto server::analyze(document& doc) -> void
 
     // a tree with holes in it would only add reports about what is missing
     if (diag.errors == 0)
-        gsc::checker{ &world.env, &diag, &world.scripts, natives_.has_value() ? &*natives_ : nullptr, true }.check(*prog);
+        gsc::checker{ &world.env, &diag, &world.scripts, natives_.has_value() ? &*natives_ : nullptr, true, library_ }.check(*prog);
 
     for (auto& entry : diag.list)
     {
@@ -516,7 +519,7 @@ auto server::completion(json const& params) -> json
     auto const column = utf8_offset(doc->line(line), static_cast<u32>(params["position"]["character"].num()));
     auto world = unit{ cfg_, *lang_, *doc, docs_ };
 
-    return json::object{ { "isIncomplete", false }, { "items", complete(*doc, world, natives_.has_value() ? &*natives_ : nullptr, cfg_, snippets_, line, column) } };
+    return json::object{ { "isIncomplete", false }, { "items", complete(*doc, world, natives_.has_value() ? &*natives_ : nullptr, library_, cfg_, snippets_, line, column) } };
 }
 
 auto server::tokens(json const& params) -> json
@@ -533,8 +536,6 @@ auto server::tokens(json const& params) -> json
     return json::object{ { "data", std::move(data) } };
 }
 
-// The declaration in a block of code, then the comment above it, then what it is
-// and where: what a name tells about itself in the editor.
 auto server::hover(json const& params) -> json
 {
     auto const found = lookup(params);
@@ -542,39 +543,7 @@ auto server::hover(json const& params) -> json
     if (!found.has_value())
         return nullptr;
 
-    auto text = std::format("```gsc\n{}\n```", found->detail);
-
-    if (!found->about.empty())
-    {
-        // a line break of the comment is one in the hover too, not a space
-        text += "\n\n";
-
-        for (auto const c : found->about)
-            text += c == '\n' ? std::string{ "  \n" } : std::string{ c };
-    }
-
-    auto label = std::string{};
-
-    switch (found->type)
-    {
-        case target::kind::script: label = found->path; break;
-        case target::kind::function: label = found->script; break;
-        case target::kind::builtin_function: label = "builtin function"; break;
-        case target::kind::builtin_method: label = "builtin method"; break;
-        case target::kind::macro:
-            if (found->path.empty())
-                label = "predefined macro";
-            else
-                label = found->script.empty() ? "macro" : std::format("macro in {}", found->script);
-            break;
-        case target::kind::parameter: label = "parameter"; break;
-        case target::kind::local: label = "local variable"; break;
-    }
-
-    if (!label.empty())
-        text += std::format("\n\n*{}*", label);
-
-    return json::object{ { "contents", json::object{ { "kind", "markdown" }, { "value", std::move(text) } } } };
+    return json::object{ { "contents", json::object{ { "kind", "markdown" }, { "value", describe(*found) } } } };
 }
 
 // where a name is declared, nothing for what the engine or the preprocessor gives
@@ -601,7 +570,7 @@ auto server::lookup(json const& params) -> std::optional<target>
     auto const [line, column] = where(*doc, params);
     auto world = unit{ cfg_, *lang_, *doc, docs_ };
 
-    return resolve(*doc, world, natives_.has_value() ? &*natives_ : nullptr, line, column);
+    return resolve(*doc, world, natives_.has_value() ? &*natives_ : nullptr, library_, line, column);
 }
 
 auto server::signature_help(json const& params) -> json
@@ -614,7 +583,7 @@ auto server::signature_help(json const& params) -> json
     auto const [line, column] = where(*doc, params);
     auto world = unit{ cfg_, *lang_, *doc, docs_ };
 
-    return signature(*doc, world, natives_.has_value() ? &*natives_ : nullptr, line, column);
+    return signature(*doc, world, natives_.has_value() ? &*natives_ : nullptr, library_, line, column);
 }
 
 auto server::ws() -> workspace&

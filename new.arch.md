@@ -363,6 +363,33 @@ The index maps a file to its functions, with name, params, location and doc comm
 - The arc engines have one hash table per game mixing all names. Nothing separates builtin functions from methods or fields, so method completion cannot be filtered there.
 - No table in either family records argument counts.
 
+### Builtin database
+
+`meta/` holds what each engine's builtins take, give back and do, for every engine from `iw1` to `jup` (`meta/README.md`). The engine tables say a builtin exists; the database says what it is.
+
+- One layer per source per engine (`meta/<engine>/sources/*.json`), merged into `builtins.json` with each field taken from the source trusted most for it: the engine's own code for counts and types, the documentation for names and prose.
+- `scripts/meta.py` merges, checks and generates constexpr tables (`src/gsc/meta/engine/<engine>.cpp`) into `gsc-lang`, one function per engine; `catalog::library_of` is the only place that names them all.
+- Types are `meta::builtin`, `meta::param`, `meta::value_type` (a bit set), and `meta::library` (sorted, found by binary search).
+- The checker reports `builtin-arg-count` when the counts come from a `native` or `manual` source. The server shows parameters, types, returns and examples in hover, signature help and completion.
+- [x] Scaffold: types, merge and generate, checker rule, LSP use, a fixture in the tests. No engine has data yet.
+- [ ] Importers, one per source: the kisak iw3 decompilation and the iw4 one (`native`), IDA exports for the engines with no source (`native`), mod tools documentation (`docs`), argument counts from the corpus (`callsite`).
+- [ ] The command line passes no library to the checker yet: linking every table into `gsc-tool` is the cost, a table per game context the way.
+- [ ] Engine fields (`self.origin`, `level.players`) and their types, the same way.
+
+### LSP backlog
+
+What gscode has and this server does not, in the order the pieces depend on each other:
+
+1. With the database: builtin docs, signatures and argument checks everywhere (above); a `sys::`-style namespace for the engine's functions on Treyarch.
+2. Formatting, on the printer, if a parse and print keeps comments and blank lines; whitespace only, refusing a file with syntax errors, checking its own output.
+3. Lints on the workspace index: unused `#include`/`#using`, unused locals and parameters, too many arguments to a script function, duplicate and non-constant `case` labels, a statement with no effect, division by a literal zero; organize imports.
+4. Navigation: call hierarchy, selection range, document links on include paths, code lens with reference counts, semantic token deltas and ranges.
+5. Fields: `level.x` and `self.x` as a workspace vocabulary of writes, for completion, references, rename and definition.
+6. Completion that imports: a function from a script not included yet, adding the `#include` or `#using`.
+7. Type flow: inferred local types in hover and inlay hints, parameter name hints at calls. Needs the database's return types.
+8. Diagnostics for closed files across the workspace; `#pragma disable`/`restore` regions on top of `gsc-ignore`.
+9. Extension: snippets, ScriptDoc generation, rewriting includes when a script is renamed.
+
 ## Intermediate representation
 
 Plain structs, shared by every target.

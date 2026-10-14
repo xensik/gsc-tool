@@ -9,6 +9,7 @@
 #include "xsk/gsc/lang/checker.hpp"
 #include "xsk/gsc/lang/parser.hpp"
 #include "xsk/gsc/lang/printer.hpp"
+#include "xsk/gsc/meta/library.hpp"
 
 namespace xsk::test
 {
@@ -237,16 +238,53 @@ struct checked
     }
 };
 
+// A builtin database for iw5 made up for the tests, real builtin names with what a
+// source could say of them: counts the engine's code gave (checked), counts only the
+// docs gave (not), an optional parameter, and one that takes any number.
+namespace fixture
+{
+
+using gsc::meta::value_type;
+
+inline constexpr gsc::meta::param getent_params[] = {
+    { "value", value_type::string, "", "what the key has to be" },
+    { "key", value_type::string, "", "" },
+};
+
+inline constexpr gsc::meta::param iprintln_params[] = {
+    { "text", value_type::string | value_type::istring, "", "" },
+};
+
+inline constexpr gsc::meta::param playsound_params[] = {
+    { "alias", value_type::string, "", "" },
+};
+
+inline constexpr gsc::meta::param setmodel_params[] = {
+    { "model", value_type::string, "", "the model to show" },
+    { "", value_type::integer | value_type::floating, "", "" },
+};
+
+inline constexpr gsc::meta::builtin builtins[] = {
+    { .name = "getent", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = getent_params, .required = 2, .variadic = false, .checked = true, .returns = value_type::entity | value_type::undefined, .doc = "The entity a key has a value on.", .example = "spawn = getent( \"start\", \"targetname\" );", .sources = "test" },
+    { .name = "iprintln", .method = false, .dev = false, .server = true, .client = false, .on = "", .params = iprintln_params, .required = 1, .variadic = true, .checked = true, .returns = value_type::none, .doc = "", .example = "", .sources = "test" },
+    { .name = "playsound", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = playsound_params, .required = 1, .variadic = false, .checked = false, .returns = value_type::unknown, .doc = "", .example = "", .sources = "test" },
+    { .name = "setmodel", .method = true, .dev = false, .server = true, .client = false, .on = "entity", .params = setmodel_params, .required = 1, .variadic = false, .checked = true, .returns = value_type::none, .doc = "Shows a model on the entity.", .example = "", .sources = "test" },
+};
+
+inline constexpr auto library = gsc::meta::library{ "iw5", builtins };
+
+} // namespace fixture
+
 // 'natives' is the table of builtins, null for an engine that has none. With 'dev'
 // off what sits in a dev block is not checked.
-inline auto check(std::string_view src, dialect d = dialect::iw5, header_map files = {}, gsc::builtins const* natives = nullptr, bool dev = true) -> checked
+inline auto check(std::string_view src, dialect d = dialect::iw5, header_map files = {}, gsc::builtins const* natives = nullptr, bool dev = true, gsc::meta::library const* library = nullptr) -> checked
 {
     auto u = unit{ src, d };
     u.headers = std::move(files);
 
     auto scripts = gsc::index{ &u.env, ".gsc" };
     auto prog = gsc::parser{ &u.env, &u.diag, u.file }.parse();
-    auto info = gsc::checker{ &u.env, &u.diag, &scripts, natives, dev }.check(*prog);
+    auto info = gsc::checker{ &u.env, &u.diag, &scripts, natives, dev, library }.check(*prog);
 
     return { std::move(prog), std::move(u.diag), std::move(info) };
 }

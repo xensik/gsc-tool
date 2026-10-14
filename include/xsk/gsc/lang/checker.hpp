@@ -12,6 +12,7 @@
 #include "xsk/gsc/lang/frame_checker.hpp"
 #include "xsk/gsc/lang/index.hpp"
 #include "xsk/gsc/lang/scope_checker.hpp"
+#include "xsk/gsc/meta/library.hpp"
 
 namespace xsk::gsc
 {
@@ -27,6 +28,7 @@ private:
     diagnostics* diag_;
     index* scripts_;
     builtins const* natives_;
+    meta::library const* library_;
     analysis result_;
     std::vector<std::string> includes_;
     std::unordered_set<std::string> functions_;
@@ -39,13 +41,16 @@ private:
     bool dev_;
     bool indev_{ false };
     bool animtree_{ false };
+    bool method_{ false }; // the call being checked is made on something
 
 public:
     // 'scripts' resolves includes and 'natives' tells a builtin from a script
     // function. Either can be null: names that need the missing one are then left
     // unresolved without a report. With 'dev' off what sits in a dev block is not
-    // looked at, the way a production build drops it.
-    checker(source_env const* env, diagnostics* diag, index* scripts, builtins const* natives, bool dev);
+    // looked at, the way a production build drops it. With a 'library' a call to a
+    // builtin is checked against how many arguments the engine takes, when the
+    // database got that from a source that can tell.
+    checker(source_env const* env, diagnostics* diag, index* scripts, builtins const* natives, bool dev, meta::library const* library = nullptr);
     auto check(program const& prog) -> analysis;
 
 private:
@@ -65,6 +70,7 @@ private:
     auto check_arguments(expr_arguments const& args) -> void;
     auto check_call(call const& exp) -> void;
     auto check_function_call(expr_function const& exp) -> void;
+    auto check_builtin_call(expr_function const& exp, bool method) -> void;
     auto check_reference(expr_reference const& exp) -> void;
     auto check_lvalue(expr const& exp) -> void;
     auto check_object(expr const& exp) -> void;
