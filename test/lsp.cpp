@@ -83,6 +83,18 @@ struct editor
         return out;
     }
 
+    // the answer to a request about a place in a document
+    auto at(std::string_view method, std::string_view name, i64 line, i64 character) -> json
+    {
+        return request(method, json::object{ { "textDocument", json::object{ { "uri", std::format("file:///ws/{}", name) } } }, { "position", json::object{ { "line", line }, { "character", character } } } })["result"];
+    }
+
+    // the answer to a request about a whole document
+    auto whole(std::string_view method, std::string_view name) -> json
+    {
+        return request(method, json::object{ { "textDocument", json::object{ { "uri", std::format("file:///ws/{}", name) } } } })["result"];
+    }
+
     // what the editor shows for the name at a place, empty for nothing
     auto hover(std::string_view name, i64 line, i64 character) -> std::string
     {
@@ -208,6 +220,9 @@ TEST_CASE("lsp: the server says what it can do", "[lsp]")
     REQUIRE(caps["semanticTokensProvider"]["full"].flag());
     REQUIRE(caps["hoverProvider"].flag());
     REQUIRE(caps["definitionProvider"].flag());
+    REQUIRE(caps["documentSymbolProvider"].flag());
+    REQUIRE(caps["foldingRangeProvider"].flag());
+    REQUIRE(caps["signatureHelpProvider"]["triggerCharacters"][0].str() == "(");
     REQUIRE(caps["semanticTokensProvider"]["legend"]["tokenTypes"].items().size() == lsp::token_types.size());
 
     SECTION("a request it does not know gets an error, a notification nothing")
@@ -549,6 +564,150 @@ TEST_CASE("lsp: a name says what it is and where it is declared", "[lsp]")
         REQUIRE(ed.hover("main.gsc", 13, 5).empty());
         REQUIRE(ed.hover("main.gsc", 18, 6).empty());
         REQUIRE(ed.hover("main.gsc", 2, 0).empty());
+    }
+}
+
+TEST_CASE("lsp: completion knows directives, macros, calls and methods", "[lsp]")
+{
+    auto ed = editor{};
+
+    ed.request("initialize", json::object{ { "rootUri", "file:///ws" }, { "capabilities", json::object{ { "textDocument", json::object{ { "completion", json::object{ { "completionItem", json::object{ { "snippetSupport", true } } } } } } } } }, { "initializationOptions", json::object{ { "game", "iw5" } } } });
+    ed.open("maps/util.gsc", "helper( a, b )\n{\n}\n\nnone()\n{\n}\n");
+    ed.open("main.gsc", "#include maps\\util;\n#define LIMIT 5\n\nmain()\n{\n    self \n    x = \n    f = ::\n    helper();\n    /#\n}\n#\n#ifdef \n#if \n");
+
+    // the item of a label, null when there is none
+    auto const item = [&ed](i64 line, i64 character, std::string_view label) {
+        auto const list = ed.at("textDocument/completion", "main.gsc", line, character);
+
+        for (auto const& entry : list["items"].items())
+        {
+            if (entry["label"].str() == label)
+                return entry;
+        }
+
+        return json{};
+    };
+
+    SECTION("behind '#' the directives of the dialect")
+    {
+        auto const list = ed.complete("main.gsc", 11, 1);
+
+        REQUIRE(has(list, "include"));
+        REQUIRE(has(list, "ifdef"));
+        REQUIRE_FALSE(has(list, "using"));
+        REQUIRE_FALSE(has(list, "main"));
+    }
+
+    SECTION("behind a condition the macros, the engine's name, and 'defined' for '#if'")
+    {
+        REQUIRE(ed.complete("main.gsc", 12, 7) == std::vector<std::string>{ "LIMIT", "IW5" });
+        REQUIRE(has(ed.complete("main.gsc", 13, 4), "defined"));
+    }
+
+    SECTION("nothing behind a '#' that starts no directive")
+    {
+        REQUIRE(ed.complete("main.gsc", 9, 6).empty());
+    }
+
+    SECTION("a function is written as a call, unless the text says it is none")
+    {
+        REQUIRE(item(6, 8, "helper")["insertText"].str() == "helper( ${1:a}, ${2:b} )");
+        REQUIRE(item(6, 8, "helper")["insertTextFormat"].num() == 2);
+        REQUIRE(item(6, 8, "none")["insertText"].str() == "none()");
+        REQUIRE(item(6, 8, "setmodel")["insertText"].str() == "setmodel( $0 )");
+        REQUIRE(item(7, 10, "main")["insertText"].is_null());
+        REQUIRE(item(8, 6, "helper")["insertText"].is_null());
+    }
+
+    SECTION("the engine's methods come first where a method goes, and last elsewhere")
+    {
+        REQUIRE(item(5, 9, "setmodel")["sortText"].str() == "0setmodel");
+        REQUIRE(item(6, 8, "setmodel")["sortText"].str() == "~setmodel");
+    }
+}
+
+TEST_CASE("lsp: signature help follows the arguments being written", "[lsp]")
+{
+    auto ed = editor{};
+
+    ed.open("maps/util.gsc", "// waits\nhelper( a, b )\n{\n}\n");
+    ed.open("main.gsc", "#include maps\\util;\n\nmain()\n{\n    helper( 1, \n    helper( x[ 1, \n    setmodel( \n}\n");
+
+    auto const help = ed.at("textDocument/signatureHelp", "main.gsc", 4, 15);
+    auto const& sig = help["signatures"][0];
+
+    REQUIRE(sig["label"].str() == "helper( a, b )");
+    REQUIRE(sig["parameters"][0]["label"][0].num() == 8);
+    REQUIRE(sig["parameters"][1]["label"][0].num() == 11);
+    REQUIRE(sig["documentation"]["value"].str() == "waits");
+    REQUIRE(help["activeParameter"].num() == 1);
+
+    REQUIRE(ed.at("textDocument/signatureHelp", "main.gsc", 4, 12)["activeParameter"].num() == 0);
+
+    // a comma inside an index is not one between arguments
+    REQUIRE(ed.at("textDocument/signatureHelp", "main.gsc", 5, 18)["activeParameter"].num() == 0);
+
+    // the engine's functions have no parameters on record, and a block is no call
+    REQUIRE(ed.at("textDocument/signatureHelp", "main.gsc", 6, 14).is_null());
+    REQUIRE(ed.at("textDocument/signatureHelp", "main.gsc", 7, 1).is_null());
+}
+
+TEST_CASE("lsp: a document has an outline and folds", "[lsp]")
+{
+    // 'name kind line:column-line:column', and the children after a '>'
+    auto const outline = [](json const& list) {
+        auto out = std::vector<std::string>{};
+        auto const walk = [&out](auto const& self, json const& items, std::string_view prefix) -> void {
+            for (auto const& item : items.items())
+            {
+                auto const& r = item["range"];
+
+                out.push_back(std::format("{}{} {} {}:{}-{}:{}", prefix, item["name"].str(), item["kind"].num(), r["start"]["line"].num(), r["start"]["character"].num(), r["end"]["line"].num(), r["end"]["character"].num()));
+                self(self, item["children"], ">");
+            }
+        };
+
+        walk(walk, list, "");
+        return out;
+    };
+
+    SECTION("functions and macros")
+    {
+        auto ed = editor{};
+
+        ed.open("main.gsc", "#include maps\\util;\n#define LIMIT 5\n\nmain( a, b )\n{\n    if ( a )\n    {\n    }\n}\n\nother()\n{\n}\n");
+
+        auto const list = ed.whole("textDocument/documentSymbol", "main.gsc");
+
+        REQUIRE(outline(list) == std::vector<std::string>{ "LIMIT 14 1:0-1:15", "main 12 3:0-8:1", "other 12 10:0-12:1" });
+        REQUIRE(list[1]["detail"].str() == "( a, b )");
+        REQUIRE(list[1]["selectionRange"]["end"]["character"].num() == 4);
+    }
+
+    SECTION("a t7 class holds its methods")
+    {
+        auto ed = editor{ "t7" };
+
+        ed.open("main.gsc", "class thing\n{\n    var x;\n\n    constructor()\n    {\n    }\n\n    function go( a )\n    {\n    }\n}\n\nfunction main()\n{\n}\n");
+
+        REQUIRE(outline(ed.whole("textDocument/documentSymbol", "main.gsc")) == std::vector<std::string>{ "thing 5 0:0-11:1", ">constructor 6 4:0-6:5", ">go 6 8:0-10:5", "main 12 13:0-15:1" });
+    }
+
+    SECTION("blocks, comments, dev blocks, includes and what '#if' left out")
+    {
+        auto ed = editor{};
+
+        ed.open("main.gsc", "#include a;\n#include b;\n// one\n// two\nmain()\n{\n    /#\n    x = 1;\n    #/\n    if ( x )\n    {\n    }\n    else\n    {\n        y = 2;\n    }\n}\n/*\n block\n*/\n#if 0\nz\n#endif\n");
+
+        auto const folds = ed.whole("textDocument/foldingRange", "main.gsc");
+        auto out = std::vector<std::string>{};
+
+        for (auto const& fold : folds.items())
+            out.push_back(std::format("{}-{} {}", fold["startLine"].num(), fold["endLine"].num(), fold["kind"].str()));
+
+        std::ranges::sort(out);
+
+        REQUIRE(out == std::vector<std::string>{ "0-1 imports", "12-15 ", "17-19 comment", "2-3 comment", "20-21 region", "4-16 ", "6-8 region", "9-11 " });
     }
 }
 

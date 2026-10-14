@@ -24,6 +24,8 @@ namespace xsk::lsp
 // - semantic tokens: the document as it is written, token by token
 // - completion: functions, methods, macros and keywords
 // - hover and definition: what a name stands for and where it is declared
+// - signature help: the parameters of the call being written
+// - document symbols and folding ranges: the shape of a document
 struct server
 {
 private:
@@ -33,6 +35,7 @@ private:
     std::optional<gsc::builtins> natives_;
     std::unordered_map<std::string, document> docs_; // by uri
     bool repaint_{ false };                          // the editor asks for its tokens again when told to
+    bool snippets_{ false };                         // and can fill in the parameters of a call
     bool shutdown_{ false };
     bool exited_{ false };
 
@@ -62,6 +65,7 @@ private:
     auto hover(json const& params) -> json;
     auto definition(json const& params) -> json;
     auto lookup(json const& params) -> std::optional<target>;
+    auto signature_help(json const& params) -> json;
     auto find(json const& params) -> document*;
 };
 

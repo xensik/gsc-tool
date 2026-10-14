@@ -38,9 +38,38 @@ auto before(gsc::position const& a, gsc::position const& b) -> bool
     return a.line < b.line || (a.line == b.line && a.column < b.column);
 }
 
-auto make(std::string_view label, item kind, std::string detail) -> json
+auto make(std::string_view label, item kind, std::string detail) -> json::object
 {
     return json::object{ { "label", label }, { "kind", static_cast<i32>(kind) }, { "detail", std::move(detail) } };
+}
+
+// A function written as a call when the item is taken, with its parameters to fill
+// in, or the engine's, whose parameters nothing records, with the cursor between the
+// parentheses. Without 'parens' only the name: the text says it is no call.
+auto make_call(std::string_view label, item kind, std::string detail, std::vector<std::string> const* params, bool parens) -> json::object
+{
+    auto out = make(label, kind, std::move(detail));
+
+    if (!parens)
+        return out;
+
+    auto text = std::format("{}(", label);
+
+    if (params == nullptr)
+        text += " $0 )";
+    else if (params->empty())
+        text += ")";
+    else
+    {
+        for (auto i = usize{ 0 }; i < params->size(); i++)
+            text += std::format("{}${{{}:{}}}", i == 0 ? " " : ", ", i + 1, (*params)[i]);
+
+        text += " )";
+    }
+
+    out.emplace_back("insertText", std::move(text));
+    out.emplace_back("insertTextFormat", 2);
+    return out;
 }
 
 // 'name( a, b )', and the script it is from when that is another one
@@ -59,34 +88,56 @@ auto signature(gsc::symbol const& func, std::string_view script) -> std::string
     return out;
 }
 
-// '#include maps\mp\_', written up to the cursor: the directive and the path so far
-auto directive_path(std::string_view text) -> std::optional<std::pair<std::string_view, std::string_view>>
+auto is_word(char c) -> bool
+{
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+}
+
+// A directive written up to the cursor, '#include maps\mp\_': its name, and what
+// follows the name once the name is done. A '#' that starts no directive, as in
+// '#/' or '#"hash"', is nothing.
+auto directive_of(std::string_view text) -> std::optional<std::pair<std::string_view, std::optional<std::string_view>>>
 {
     auto at = text.find_first_not_of(" \t");
 
     if (at == std::string_view::npos || text[at] != '#')
         return std::nullopt;
 
-    at = text.find_first_not_of(" \t", at + 1);
+    at = std::min(text.find_first_not_of(" \t", at + 1), text.size());
 
-    auto const end = text.find_first_of(" \t", at);
+    auto end = at;
 
-    if (at == std::string_view::npos || end == std::string_view::npos)
-        return std::nullopt;
+    while (end < text.size() && is_word(text[end]))
+        end++;
 
     auto const name = text.substr(at, end - at);
 
-    if (name != "include" && name != "using" && name != "inline" && name != "insert")
+    if (end == text.size())
+        return std::pair{ name, std::nullopt };
+
+    if (text[end] != ' ' && text[end] != '\t')
         return std::nullopt;
 
-    auto const begin = text.find_first_not_of(" \t", end);
-    auto const path = begin != std::string_view::npos ? text.substr(begin) : std::string_view{};
-    auto const valid = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '\\' || c == '/'; };
+    auto const rest = text.substr(end);
 
-    if (!std::ranges::all_of(path, valid))
-        return std::nullopt;
+    return std::pair{ name, rest.substr(std::min(rest.find_first_not_of(" \t"), rest.size())) };
+}
 
-    return std::pair{ name, path };
+// the directives the preprocessor knows, see its constructor
+auto directives(gsc::syntax flags) -> json::array
+{
+    auto out = json::array{};
+
+    for (auto const* name : { "if", "ifdef", "ifndef", "elif", "elifdef", "elifndef", "else", "endif", "define", "undef", "pragma", "warning", "error", "line", "include", "inline", "using_animtree" })
+        out.push_back(make(name, keyword, "directive"));
+
+    if (flags & gsc::syntax::t7)
+    {
+        for (auto const* name : { "using", "insert", "precache", "namespace" })
+            out.push_back(make(name, keyword, "directive"));
+    }
+
+    return out;
 }
 
 // the folders and the files with an extension in the folder a path written so far points into, under any of the roots
@@ -133,19 +184,59 @@ auto paths(std::vector<fs::path> const& roots, std::string_view written, std::st
 
 } // namespace
 
-auto complete(document const& doc, unit& world, gsc::builtins const* natives, settings const& cfg, usize line, usize column) -> json::array
+auto complete(document const& doc, unit& world, gsc::builtins const* natives, settings const& cfg, bool snippets, usize line, usize column) -> json::array
 {
-    // what an include names is a file, found where includes are looked for first
-    if (auto const directive = directive_path(doc.line(line).substr(0, column)); directive.has_value())
+    auto const written = doc.line(line).substr(0, column);
+
+    if (auto const directive = directive_of(written); directive.has_value())
     {
-        auto const header = directive->first == "inline" || directive->first == "insert";
-        auto roots = std::vector<fs::path>{ cfg.dumps.begin(), cfg.dumps.end() };
+        auto const& [name, rest] = *directive;
 
-        roots.insert(roots.begin(), cfg.workdir.empty() ? fs::path{ doc.path }.parent_path() : fs::path{ cfg.workdir });
+        if (!rest.has_value())
+            return directives(world.env.syntax);
 
-        return paths(roots, directive->second, header ? ".gsh" : doc.path.ends_with(".csc") ? ".csc"
-                                                                                            : ".gsc");
+        // what an include names is a file, found where includes are looked for first
+        if (name == "include" || name == "using" || name == "inline" || name == "insert")
+        {
+            if (!std::ranges::all_of(*rest, [](char c) { return is_word(c) || c == '\\' || c == '/'; }))
+                return {};
+
+            auto const header = name == "inline" || name == "insert";
+            auto roots = std::vector<fs::path>{ cfg.dumps.begin(), cfg.dumps.end() };
+
+            roots.insert(roots.begin(), cfg.workdir.empty() ? fs::path{ doc.path }.parent_path() : fs::path{ cfg.workdir });
+
+            if (header)
+                return paths(roots, *rest, ".gsh");
+
+            return paths(roots, *rest, doc.path.ends_with(".csc") ? ".csc" : ".gsc");
+        }
+
+        // a condition asks about macros, the engine's name among them
+        if (name == "ifdef" || name == "ifndef" || name == "elifdef" || name == "elifndef" || name == "undef" || name == "if" || name == "elif")
+        {
+            auto out = json::array{};
+
+            for (auto const& macro : doc.info.macros)
+                out.push_back(make(macro, constant, "macro"));
+
+            if (!world.env.engine.empty())
+                out.push_back(make(world.env.engine, constant, "predefined macro"));
+
+            if (name == "if" || name == "elif")
+                out.push_back(make("defined", keyword, "operator"));
+
+            return out;
+        }
+
+        // what a macro expands to is code like any other
+        if (name != "define")
+            return {};
     }
+
+    // a '#' that starts no directive starts nothing to offer: '/#', '#"hash"'
+    if (written.ends_with('#'))
+        return {};
 
     auto const cursor = gsc::position{ static_cast<i32>(line + 1), static_cast<i32>(column + 1) };
     auto diag = gsc::diagnostics{};
@@ -185,27 +276,53 @@ auto complete(document const& doc, unit& world, gsc::builtins const* natives, se
         toks.pop_back();
 
     auto out = json::array{};
+    auto const* last = toks.empty() ? nullptr : &toks.back();
+    auto const* path = toks.size() >= 2 ? &toks[toks.size() - 2] : nullptr;
+    auto const qualified = last != nullptr && last->type == token::DOUBLECOLON && path != nullptr && (path->type == token::PATH || path->type == token::NAME);
+
+    // A name is written as a call unless the text already says what it is: '::name'
+    // and '&name' take a function, and a '(' after the word is already there.
+    auto rest = doc.line(line).substr(column);
+
+    while (!rest.empty() && is_word(rest.front()))
+        rest.remove_prefix(1);
+
+    rest.remove_prefix(std::min(rest.find_first_not_of(" \t"), rest.size()));
+
+    auto const reference = last != nullptr && (last->type == token::BITAND || (last->type == token::DOUBLECOLON && !qualified));
+    auto const parens = snippets && !reference && !rest.starts_with('(');
 
     // behind '::' only the functions of the script named in front of it
-    if (!toks.empty() && toks.back().type == token::DOUBLECOLON)
+    if (last != nullptr && last->type == token::DOUBLECOLON)
     {
-        auto const* path = toks.size() >= 2 ? &toks[toks.size() - 2] : nullptr;
-
-        if (path != nullptr && (path->type == token::PATH || path->type == token::NAME))
+        if (qualified)
         {
             auto const script = gsc::make_token(path->data);
 
             for (auto const& func : world.scripts.script(script).functions)
-                out.push_back(make(func.name, function, signature(func, script)));
+                out.push_back(make_call(func.name, function, signature(func, script), &func.params, parens));
 
             return out;
         }
 
         for (auto const& func : doc.info.functions)
-            out.push_back(make(func.name, function, signature(func, {})));
+            out.push_back(make_call(func.name, function, signature(func, {}), &func.params, parens));
 
         return out;
     }
+
+    // 'ent |' is where a method goes: the engine's come first there, and last elsewhere
+    auto const object = [&]() {
+        if (last == nullptr || last->pos.end.line != cursor.line)
+            return false;
+
+        if (last->type == token::RBRACKET)
+            return true;
+
+        auto const kind = last->type == token::NAME ? gsc::keyword_of(world.env.syntax, gsc::make_token(last->data)) : token::EOS;
+
+        return kind == token::NAME || kind == token::SELF || kind == token::LEVEL || kind == token::GAME || kind == token::ANIM || kind == token::WORLD;
+    }();
 
     // the parameters and the locals the function around the cursor has written so far
     if (auto const start = enclosing(toks, toks.size(), world.env.syntax); start < toks.size())
@@ -226,12 +343,12 @@ auto complete(document const& doc, unit& world, gsc::builtins const* natives, se
     }
 
     for (auto const& func : doc.info.functions)
-        out.push_back(make(func.name, function, signature(func, {})));
+        out.push_back(make_call(func.name, function, signature(func, {}), &func.params, parens));
 
     for (auto const& script : doc.info.includes)
     {
         for (auto const& func : world.scripts.script(script).functions)
-            out.push_back(make(func.name, function, signature(func, script)));
+            out.push_back(make_call(func.name, function, signature(func, script), &func.params, parens));
     }
 
     if (natives != nullptr)
@@ -240,13 +357,18 @@ auto complete(document const& doc, unit& world, gsc::builtins const* natives, se
         for (auto const& name : natives->functions)
         {
             if (!name.starts_with("_func_"))
-                out.push_back(make(name, function, "builtin function"));
+                out.push_back(make_call(name, function, "builtin function", nullptr, parens));
         }
 
         for (auto const& name : natives->methods)
         {
-            if (!name.starts_with("_meth_"))
-                out.push_back(make(name, method, "builtin method"));
+            if (name.starts_with("_meth_"))
+                continue;
+
+            auto item = make_call(name, method, "builtin method", nullptr, parens);
+
+            item.emplace_back("sortText", std::format("{}{}", object ? "0" : "~", name));
+            out.push_back(std::move(item));
         }
     }
 

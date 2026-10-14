@@ -20,7 +20,10 @@ namespace xsk::lsp
 // working directory and the dumps, the document's own folder when there is none. Anywhere else the
 // parameters and locals of the function around the place, the functions of the
 // document and of the scripts it includes, the builtins, the macros and the
-// keywords. Nothing inside a comment or a string. 'natives' can be null.
-auto complete(document const& doc, unit& world, gsc::builtins const* natives, settings const& cfg, usize line, usize column) -> utils::json::array;
+// keywords, with the engine's methods first behind something they can be called
+// on. Behind '#' the directives, and behind '#ifdef' the macros. With 'snippets' a
+// function is written as a call with its parameters to fill in. Nothing inside a
+// comment or a string. 'natives' can be null.
+auto complete(document const& doc, unit& world, gsc::builtins const* natives, settings const& cfg, bool snippets, usize line, usize column) -> utils::json::array;
 
 } // namespace xsk::lsp

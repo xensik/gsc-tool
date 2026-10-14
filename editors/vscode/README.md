@@ -13,7 +13,14 @@ What you get in `.gsc`, `.csc` and `.gsh` files:
   functions of the script and of the ones it includes, the engine's builtin
   functions and methods, macros and keywords. Behind `maps\mp\_utility::` only
   the functions of that script. Behind `#include` the folders and scripts under
-  `gsc.workdir` and `gsc.dumps`.
+  `gsc.workdir` and `gsc.dumps`. Behind `#` the directives, behind `#ifdef` the
+  macros. A function goes in as a call with its parameters to fill in, and
+  behind `self ` or `ent ` the engine's methods come first.
+- **Signature help.** The parameters of the script function being called, with
+  the one being written marked.
+- **Outline and folding.** Functions, t7 classes and their methods, and macros
+  in the outline and breadcrumbs. Blocks, comment runs, dev blocks, includes and
+  what a `#if` left out fold.
 - **Hover and go to definition.** A function shows how it is declared and the
   comment written above it, and jumps to that declaration in its own script. So
   do macros, parameters, locals, and the scripts and headers an include names.
@@ -68,6 +75,8 @@ script that includes it.
 
 - The Treyarch games (`t6`, `t7`) have no table of builtins by name, so their
   builtins are not offered and unknown functions are not reported.
+- The engine's functions have no parameters on record, so signature help and
+  the call a completion writes have none for them.
 - The grammar the editor colors with before the server answers knows the
   language's shape, not its names: a builtin and a script function look the same
   until the semantic tokens arrive.

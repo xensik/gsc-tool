@@ -44,6 +44,10 @@ auto near(std::vector<token> const& toks, usize at, int step) -> token const*
 
 auto declares(std::vector<token> const& toks, usize at) -> std::optional<std::vector<std::string>>
 {
+    // 'function name(' is not a declaration of 'function'
+    if (auto const* next = near(toks, at, 1); next == nullptr || next->type != token::LPAREN)
+        return std::nullopt;
+
     auto found = std::vector<std::string>{};
     auto level = 0;
     auto i = at + 1;

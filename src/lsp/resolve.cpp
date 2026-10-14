@@ -157,7 +157,7 @@ struct resolver
     // something declared in one of the files of the unit
     auto make(target::kind type, u32 file, gsc::location const& loc, std::string detail) -> target
     {
-        auto out = target{ .type = type, .detail = std::move(detail), .about = {}, .script = {}, .path = doc.path };
+        auto out = target{ .type = type, .detail = std::move(detail), .params = {}, .about = {}, .script = {}, .path = doc.path };
         auto text = std::string_view{ doc.text };
 
         if (file != world.file)
@@ -197,23 +197,26 @@ struct resolver
         if (world.files.load(name) == 0)
             return std::nullopt;
 
-        return target{ .type = target::kind::script, .detail = name, .about = {}, .script = name, .path = world.located[name] };
+        return target{ .type = target::kind::script, .detail = name, .params = {}, .about = {}, .script = name, .path = world.located[name] };
     }
 
     auto builtin(std::string const& name) const -> std::optional<target>
     {
         if (natives != nullptr && natives->is_function(name))
-            return target{ .type = target::kind::builtin_function, .detail = name, .about = {}, .script = {}, .path = {} };
+            return target{ .type = target::kind::builtin_function, .detail = name, .params = {}, .about = {}, .script = {}, .path = {} };
 
         if (natives != nullptr && natives->is_method(name))
-            return target{ .type = target::kind::builtin_method, .detail = name, .about = {}, .script = {}, .path = {} };
+            return target{ .type = target::kind::builtin_method, .detail = name, .params = {}, .about = {}, .script = {}, .path = {} };
 
         return std::nullopt;
     }
 
     auto function(gsc::symbol const& func) -> target
     {
-        return make(target::kind::function, func.loc.file, func.loc, signature(func));
+        auto out = make(target::kind::function, func.loc.file, func.loc, signature(func));
+
+        out.params = func.params;
+        return out;
     }
 
     auto call(std::string const& name, std::string const& qualifier) -> std::optional<target>
@@ -318,7 +321,7 @@ auto resolve(document const& doc, unit& world, gsc::builtins const* natives, usi
         if (auto const itr = macros.find(tok.data); itr != macros.end())
         {
             if (itr->second.pos.file == 0)
-                return target{ .type = target::kind::macro, .detail = tok.data, .about = {}, .script = {}, .path = {} };
+                return target{ .type = target::kind::macro, .detail = tok.data, .params = {}, .about = {}, .script = {}, .path = {} };
 
             return look.make(target::kind::macro, itr->second.pos.file, itr->second.pos, {});
         }

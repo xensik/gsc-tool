@@ -26,10 +26,11 @@ struct target
     };
 
     kind type;
-    std::string detail; // how it is declared: 'name( a, b )', '#define NAME 1'
-    std::string about;  // the comment written right above the declaration
-    std::string script; // the script or header it is in, the way an include names it; empty for the document itself
-    std::string path;   // the file it is declared in, empty for what the engine or the preprocessor gives
+    std::string detail;              // how it is declared: 'name( a, b )', '#define NAME 1'
+    std::vector<std::string> params; // of a function a script declares, in the order 'detail' lists them
+    std::string about;               // the comment written right above the declaration
+    std::string script;              // the script or header it is in, the way an include names it; empty for the document itself
+    std::string path;                // the file it is declared in, empty for what the engine or the preprocessor gives
     u32 line{ 0 };
     u32 begin{ 0 };
     u32 end{ 0 };

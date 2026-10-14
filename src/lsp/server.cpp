@@ -9,7 +9,10 @@
 #include "xsk/gsc/lang/parser.hpp"
 #include "xsk/lsp/complete.hpp"
 #include "xsk/lsp/highlight.hpp"
+#include "xsk/lsp/outline.hpp"
+#include "xsk/lsp/place.hpp"
 #include "xsk/lsp/resolve.hpp"
+#include "xsk/lsp/signature.hpp"
 #include "xsk/lsp/server.hpp"
 #include "xsk/lsp/text.hpp"
 #include "xsk/lsp/unit.hpp"
@@ -54,21 +57,6 @@ auto resolve_system(std::string_view game, std::string_view system) -> std::stri
         return (game == "iw5" || game == "t6") ? "pc32" : "pc64";
 
     return std::string{ system };
-}
-
-// a place in a document the way the protocol counts it
-auto position(document const& doc, gsc::position const& at) -> json
-{
-    auto const line = static_cast<usize>(std::max(at.line, 1) - 1);
-    auto const text = doc.line(line);
-    auto const column = std::min(static_cast<usize>(std::max(at.column, 1) - 1), text.size());
-
-    return json::object{ { "line", line }, { "character", utf16_length(text.substr(0, column)) } };
-}
-
-auto range(document const& doc, gsc::location const& loc) -> json
-{
-    return json::object{ { "start", position(doc, loc.begin) }, { "end", position(doc, loc.end) } };
 }
 
 } // namespace
@@ -141,6 +129,21 @@ auto server::handle(json const& msg) -> std::vector<json>
         {
             out.push_back(respond(id, definition(params)));
         }
+        else if (method == "textDocument/signatureHelp")
+        {
+            out.push_back(respond(id, signature_help(params)));
+        }
+        else if (method == "textDocument/documentSymbol" || method == "textDocument/foldingRange")
+        {
+            auto const* doc = find(params);
+
+            if (doc == nullptr || lang_ == nullptr)
+                out.push_back(respond(id, json::array{}));
+            else if (method == "textDocument/documentSymbol")
+                out.push_back(respond(id, symbols(*doc, lang_->syntax)));
+            else
+                out.push_back(respond(id, folds(*doc, lang_->syntax)));
+        }
         else if (request)
         {
             out.push_back(fail(id, method_not_found, std::format("method '{}' is not implemented", method)));
@@ -166,6 +169,7 @@ auto server::initialize(json const& params) -> json
         root_ = params["rootPath"].str();
 
     repaint_ = params["capabilities"]["workspace"]["semanticTokens"]["refreshSupport"].flag();
+    snippets_ = params["capabilities"]["textDocument"]["completion"]["completionItem"]["snippetSupport"].flag();
     configure(params["initializationOptions"]);
 
     auto types = json::array{};
@@ -181,9 +185,12 @@ auto server::initialize(json const& params) -> json
         { "capabilities", json::object{
                               // 1: the whole text comes with every change
                               { "textDocumentSync", json::object{ { "openClose", true }, { "change", 1 }, { "save", true } } },
-                              { "completionProvider", json::object{ { "triggerCharacters", json::array{ ":", "\\" } } } },
+                              { "completionProvider", json::object{ { "triggerCharacters", json::array{ ":", "\\", "#" } } } },
                               { "hoverProvider", true },
                               { "definitionProvider", true },
+                              { "signatureHelpProvider", json::object{ { "triggerCharacters", json::array{ "(", "," } } } },
+                              { "documentSymbolProvider", true },
+                              { "foldingRangeProvider", true },
                               { "semanticTokensProvider", json::object{ { "legend", json::object{ { "tokenTypes", std::move(types) }, { "tokenModifiers", std::move(modifiers) } } }, { "full", true } } },
                           } },
         { "serverInfo", json::object{ { "name", "gsc-lsp" }, { "version", XSK_VERSION_STR } } },
@@ -365,7 +372,7 @@ auto server::completion(json const& params) -> json
     auto const column = utf8_offset(doc->line(line), static_cast<u32>(params["position"]["character"].num()));
     auto world = unit{ cfg_, *lang_, *doc, docs_ };
 
-    return json::object{ { "isIncomplete", false }, { "items", complete(*doc, world, natives_.has_value() ? &*natives_ : nullptr, cfg_, line, column) } };
+    return json::object{ { "isIncomplete", false }, { "items", complete(*doc, world, natives_.has_value() ? &*natives_ : nullptr, cfg_, snippets_, line, column) } };
 }
 
 auto server::tokens(json const& params) -> json
@@ -452,6 +459,20 @@ auto server::lookup(json const& params) -> std::optional<target>
     auto world = unit{ cfg_, *lang_, *doc, docs_ };
 
     return resolve(*doc, world, natives_.has_value() ? &*natives_ : nullptr, line, column);
+}
+
+auto server::signature_help(json const& params) -> json
+{
+    auto const* doc = find(params);
+
+    if (doc == nullptr || lang_ == nullptr)
+        return nullptr;
+
+    auto const line = static_cast<usize>(params["position"]["line"].num());
+    auto const column = utf8_offset(doc->line(line), static_cast<u32>(params["position"]["character"].num()));
+    auto world = unit{ cfg_, *lang_, *doc, docs_ };
+
+    return signature(*doc, world, natives_.has_value() ? &*natives_ : nullptr, line, column);
 }
 
 auto server::find(json const& params) -> document*
