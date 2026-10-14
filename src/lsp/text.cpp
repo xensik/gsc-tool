@@ -56,6 +56,11 @@ auto utf16_length(std::string_view text) -> u32
     return out;
 }
 
+auto compiled(std::string_view text) -> bool
+{
+    return text.substr(0, 4096).find('\0') != std::string_view::npos;
+}
+
 auto utf8_offset(std::string_view line, u32 units) -> usize
 {
     auto at = usize{ 0 };

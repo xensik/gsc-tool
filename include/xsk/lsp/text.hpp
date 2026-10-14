@@ -22,4 +22,8 @@ auto utf16_length(std::string_view text) -> u32;
 // the byte a number of UTF-16 code units into a line falls on, its length when past the end
 auto utf8_offset(std::string_view line, u32 units) -> usize;
 
+// true for bytecode under a source extension, as a t7 '.gsc' fresh out of a fastfile:
+// no source text has a NUL byte, and every compiled format has one in its header
+auto compiled(std::string_view text) -> bool;
+
 } // namespace xsk::lsp

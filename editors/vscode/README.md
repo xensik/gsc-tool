@@ -63,6 +63,14 @@ What you get in `.gsc`, `.csc` and `.gsh` files:
    { "gsc.serverPath": "/path/to/gsc-tool/build/bin/arm64/release/gsc-lsp" }
    ```
 
+## The game
+
+The status bar shows the game and system the scripts are read as while a script
+is open. Click it, or run **GSC: Select Game**, to change the game; a workspace
+keeps its own. A compiled script that comes with a `.gsc` name, as the t7 ones
+out of a fastfile do, is said to be one and left alone instead of reported as
+a thousand syntax errors.
+
 ## Muting a report
 
 A report that can be wrong for reasons outside the script, or that a script
@@ -95,6 +103,7 @@ quick fixes on a report write the comment for you. A syntax error has no code.
 | `deprecated-constant` | warning | a `NAME = value;` constant outside a function |
 | `unreachable-code` | warning | what follows a `return`, `break` or `continue` |
 | `misleading-indentation` | warning | a statement indented like the body of the brace-less `if` or loop above it |
+| `compiled-script` | warning | the file is bytecode, not source |
 
 ## Settings
 

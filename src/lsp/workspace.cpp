@@ -247,8 +247,9 @@ auto workspace::calls(std::string const& path, std::string const& name, std::str
 
         doc.text = text(script);
 
-        // most scripts never write the name, and lexing them would only say so
-        if (gsc::make_token(doc.text).find(word) == std::string::npos)
+        // most scripts never write the name, and lexing them would only say so;
+        // nor does bytecode, whatever strings it holds
+        if (compiled(doc.text) || gsc::make_token(doc.text).find(word) == std::string::npos)
             continue;
 
         doc.path = path_of(script);

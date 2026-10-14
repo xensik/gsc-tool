@@ -42,6 +42,10 @@
     ],
     "commands": [
       {
+        "command": "gsc.selectGame",
+        "title": "GSC: Select Game"
+      },
+      {
         "command": "gsc.restartServer",
         "title": "GSC: Restart Language Server"
       }

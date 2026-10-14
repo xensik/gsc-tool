@@ -135,7 +135,12 @@ auto server::handle(json const& msg) -> std::vector<json>
 
     try
     {
-        if (method == "initialize")
+        // there is nothing to say about the bytes of a compiled script but that it is one
+        if (auto const* doc = request && method.starts_with("textDocument/") ? find(params) : nullptr; doc != nullptr && compiled(doc->text))
+        {
+            out.push_back(respond(id, nullptr));
+        }
+        else if (method == "initialize")
         {
             out.push_back(respond(id, initialize(params)));
 
@@ -402,6 +407,12 @@ auto server::analyze(document& doc) -> void
 
     if (lang_ == nullptr)
         return;
+
+    if (compiled(doc.text))
+    {
+        doc.info.reports.push_back({ gsc::diagnostic::level::warning, {}, {}, "this is a compiled script, not source: 'gsc-tool -m decomp' turns it back into one", "compiled-script" });
+        return;
+    }
 
     auto world = unit{ cfg_, *lang_, doc, docs_ };
     auto diag = gsc::diagnostics{};

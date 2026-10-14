@@ -876,6 +876,20 @@ TEST_CASE("lsp: a report has a code, and a comment mutes it", "[lsp]")
     }
 }
 
+TEST_CASE("lsp: a compiled script is said to be one, and nothing more", "[lsp]")
+{
+    auto ed = editor{ "t7" };
+    auto const text = std::string{ "\x80GSC\r\n\0\x1c"
+                                   "SCOB main()",
+                                   16 };
+    auto const out = ed.open("struct.gsc", text);
+
+    REQUIRE(out["diagnostics"].items().size() == 1);
+    REQUIRE(out["diagnostics"][0]["code"].str() == "compiled-script");
+    REQUIRE(ed.whole("textDocument/semanticTokens/full", "struct.gsc").is_null());
+    REQUIRE(ed.at("textDocument/completion", "struct.gsc", 0, 3).is_null());
+}
+
 TEST_CASE("lsp: the game decides the language", "[lsp][feature]")
 {
     auto const text = std::string_view{ "#namespace demo;\n\nfunction main( a )\n{\n    b = a;\n}\n" };
