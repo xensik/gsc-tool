@@ -95,6 +95,33 @@ struct editor
         return request(method, json::object{ { "textDocument", json::object{ { "uri", std::format("file:///ws/{}", name) } } } })["result"];
     }
 
+    // 'file line:begin-end' of each place, files from the workspace, sorted
+    static auto places(json const& list) -> std::vector<std::string>
+    {
+        auto out = std::vector<std::string>{};
+
+        for (auto const& item : list.items())
+        {
+            auto const& r = item["range"];
+            auto uri = item["uri"].str();
+
+            if (uri.starts_with("file:///ws/"))
+                uri.erase(0, std::string_view{ "file:///ws/" }.size());
+
+            out.push_back(std::format("{} {}:{}-{}", uri, r["start"]["line"].num(), r["start"]["character"].num(), r["end"]["character"].num()));
+        }
+
+        std::ranges::sort(out);
+        return out;
+    }
+
+    auto refs(std::string_view name, i64 line, i64 character, bool declaration = true) -> std::vector<std::string>
+    {
+        auto const reply = request("textDocument/references", json::object{ { "textDocument", json::object{ { "uri", std::format("file:///ws/{}", name) } } }, { "position", json::object{ { "line", line }, { "character", character } } }, { "context", json::object{ { "includeDeclaration", declaration } } } });
+
+        return places(reply["result"]);
+    }
+
     // what the editor shows for the name at a place, empty for nothing
     auto hover(std::string_view name, i64 line, i64 character) -> std::string
     {
@@ -227,7 +254,7 @@ TEST_CASE("lsp: the server says what it can do", "[lsp]")
 
     SECTION("a request it does not know gets an error, a notification nothing")
     {
-        REQUIRE(ed.request("textDocument/references", json::object{})["error"]["code"].num() == -32601);
+        REQUIRE(ed.request("textDocument/formatting", json::object{})["error"]["code"].num() == -32601);
         REQUIRE(ed.notify("$/setTrace", json::object{}).empty());
     }
 
@@ -709,6 +736,110 @@ TEST_CASE("lsp: a document has an outline and folds", "[lsp]")
 
         REQUIRE(out == std::vector<std::string>{ "0-1 imports", "12-15 ", "17-19 comment", "2-3 comment", "20-21 region", "4-16 ", "6-8 region", "9-11 " });
     }
+}
+
+TEST_CASE("lsp: a function is found wherever the workspace calls it", "[lsp]")
+{
+    auto ed = editor{};
+
+    ed.open("maps/util.gsc", "helper( a, b )\n{\n}\n\nother()\n{\n    helper( 1, 2 );\n}\n");
+    ed.open("side.gsc", "helper()\n{\n}\n\ngo()\n{\n    helper();\n}\n");
+    ed.open("extra.gsc", "missing()\n{\n}\n");
+
+    auto const main = ed.open("main.gsc", "#include maps\\util;\n#define LIMIT 5\n\nmain( who )\n{\n    helper( who, LIMIT );\n    maps\\util::helper( 1, 2 );\n    f = ::helper;\n    helper = 1;\n    who.helper = 2;\n    x = LIMIT;\n    thread missing();\n}\n");
+
+    SECTION("references follow what a call binds to, not its spelling")
+    {
+        auto const all = std::vector<std::string>{ "main.gsc 5:4-10", "main.gsc 6:15-21", "main.gsc 7:10-16", "maps/util.gsc 0:0-6", "maps/util.gsc 6:4-10" };
+
+        REQUIRE(ed.refs("main.gsc", 5, 6) == all);
+        REQUIRE(ed.refs("maps/util.gsc", 0, 2) == all);
+        REQUIRE(ed.refs("main.gsc", 5, 6, false).size() == 4);
+        REQUIRE(ed.refs("side.gsc", 6, 5) == std::vector<std::string>{ "side.gsc 0:0-6", "side.gsc 6:4-10" });
+    }
+
+    SECTION("a local in its function, a macro in its document")
+    {
+        REQUIRE(ed.refs("main.gsc", 5, 13) == std::vector<std::string>{ "main.gsc 3:6-9", "main.gsc 5:12-15", "main.gsc 9:4-7" });
+        REQUIRE(ed.refs("main.gsc", 10, 9) == std::vector<std::string>{ "main.gsc 10:8-13", "main.gsc 1:8-13", "main.gsc 5:17-22" });
+    }
+
+    SECTION("highlights stay in the document")
+    {
+        auto const list = ed.at("textDocument/documentHighlight", "main.gsc", 6, 16);
+
+        REQUIRE(list.items().size() == 3);
+        REQUIRE(list[0]["kind"].num() == 2);
+    }
+
+    SECTION("an edit is seen by the next question")
+    {
+        ed.change("maps/util.gsc", "helper( a, b )\n{\n}\n");
+
+        REQUIRE(ed.refs("main.gsc", 5, 6).size() == 4);
+    }
+
+    SECTION("rename writes every place, and refuses what it cannot")
+    {
+        auto const prepared = ed.at("textDocument/prepareRename", "main.gsc", 5, 6);
+
+        REQUIRE(prepared["defaultBehavior"].flag());
+        REQUIRE(ed.at("textDocument/prepareRename", "main.gsc", 11, 5).is_null());
+
+        auto const reply = ed.request("textDocument/rename", json::object{ { "textDocument", json::object{ { "uri", "file:///ws/main.gsc" } } }, { "position", json::object{ { "line", 5 }, { "character", 6 } } }, { "newName", "assist" } });
+        auto const& changes = reply["result"]["changes"];
+
+        REQUIRE(changes["file:///ws/main.gsc"].items().size() == 3);
+        REQUIRE(changes["file:///ws/maps/util.gsc"].items().size() == 2);
+        REQUIRE(changes["file:///ws/main.gsc"][0]["newText"].str() == "assist");
+        REQUIRE(changes["file:///ws/side.gsc"].is_null());
+
+        auto const bad = ed.request("textDocument/rename", json::object{ { "textDocument", json::object{ { "uri", "file:///ws/main.gsc" } } }, { "position", json::object{ { "line", 5 }, { "character", 6 } } }, { "newName", "wait" } });
+
+        REQUIRE(bad["error"]["message"].str() == "'wait' is not a name a script can declare");
+    }
+
+    SECTION("workspace symbols hold the query's letters in order")
+    {
+        auto const list = ed.request("workspace/symbol", json::object{ { "query", "HLP" } })["result"];
+        auto names = std::vector<std::string>{};
+
+        for (auto const& item : list.items())
+            names.push_back(std::format("{} {}", item["name"].str(), item["containerName"].str()));
+
+        std::ranges::sort(names);
+
+        REQUIRE(names == std::vector<std::string>{ "helper maps/util.gsc", "helper side.gsc" });
+        REQUIRE(ed.request("workspace/symbol", json::object{ { "query", "" } })["result"].items().size() == 6);
+    }
+
+    SECTION("a function nothing declares gets the include of the script that does")
+    {
+        auto const& diags = main["diagnostics"];
+
+        REQUIRE(diags[0]["message"].str() == "unknown function 'missing'");
+
+        auto const reply = ed.request("textDocument/codeAction", json::object{ { "textDocument", json::object{ { "uri", "file:///ws/main.gsc" } } }, { "range", diags[0]["range"] }, { "context", json::object{ { "diagnostics", diags } } } });
+        auto const& action = reply["result"][0];
+        auto const& edit = action["edit"]["changes"]["file:///ws/main.gsc"][0];
+
+        REQUIRE(action["title"].str() == "Add #include extra");
+        REQUIRE(action["isPreferred"].flag());
+        REQUIRE(edit["newText"].str() == "#include extra;\n");
+        REQUIRE(edit["range"]["start"]["line"].num() == 1);
+    }
+}
+
+TEST_CASE("lsp: the game's own scripts are read, never written", "[lsp]")
+{
+    auto ed = editor{};
+
+    ed.notify("workspace/didChangeConfiguration", json::object{ { "settings", json::object{ { "gsc", json::object{ { "dumps", json::array{ "/dump" } } } } } } });
+    ed.notify("textDocument/didOpen", json::object{ { "textDocument", json::object{ { "uri", "file:///dump/maps/hud.gsc" }, { "version", 1 }, { "text", "hud()\n{\n}\n" } } } });
+    ed.open("main.gsc", "#include maps\\hud;\n\nmain()\n{\n    hud();\n}\n");
+
+    REQUIRE(ed.refs("main.gsc", 4, 5) == std::vector<std::string>{ "file:///dump/maps/hud.gsc 0:0-3", "main.gsc 4:4-7" });
+    REQUIRE(ed.at("textDocument/prepareRename", "main.gsc", 4, 5).is_null());
 }
 
 TEST_CASE("lsp: the game decides the language", "[lsp][feature]")

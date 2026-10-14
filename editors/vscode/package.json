@@ -1,7 +1,7 @@
 {
   "name": "gsc-lsp",
   "displayName": "GSC Language Support",
-  "description": "Call of Duty game scripts (GSC/CSC) through gsc-lsp: diagnostics, semantic highlighting, completion, hover, go to definition, signature help, outline and folding.",
+  "description": "Call of Duty game scripts (GSC/CSC) through gsc-lsp: diagnostics, semantic highlighting, completion, hover, go to definition, signature help, references, rename, workspace symbols, outline and folding.",
   "version": "0.1.0",
   "publisher": "xensik",
   "license": "GPL-3.0-only",

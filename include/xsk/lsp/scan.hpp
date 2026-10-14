@@ -18,6 +18,10 @@ namespace xsk::lsp
 // in here, and nowhere else is it where the editor sees it.
 auto scan(document const& doc, gsc::syntax flags) -> std::vector<gsc::token>;
 
+// The name or path a place is in, or right behind, the size of the list when there
+// is none. The place is a line from 0 and a byte into it.
+auto name_at(std::vector<gsc::token> const& toks, usize line, usize column) -> usize;
+
 // the token before or after one that is not a line break nor a comment, null at either end
 auto near(std::vector<gsc::token> const& toks, usize at, int step) -> gsc::token const*;
 

@@ -89,7 +89,17 @@ auto index::script(std::string const& path) -> script_symbols const&
 
 auto index::add(std::string const& path, program const& prog, usize errors) -> script_symbols const&
 {
-    return scripts_.insert_or_assign(path, script_symbols{ .functions = list(prog), .found = true, .errors = errors }).first->second;
+    auto includes = std::vector<std::string>{};
+
+    for (auto const& inc : prog.includes)
+        includes.push_back(inc->path->value);
+
+    return scripts_.insert_or_assign(path, script_symbols{ .functions = list(prog), .includes = std::move(includes), .found = true, .errors = errors }).first->second;
+}
+
+auto index::forget(std::string const& path) -> void
+{
+    scripts_.erase(path);
 }
 
 } // namespace xsk::gsc

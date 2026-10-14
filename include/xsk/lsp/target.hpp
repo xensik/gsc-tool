@@ -26,6 +26,7 @@ struct target
     };
 
     kind type;
+    std::string name;                // as declared
     std::string detail;              // how it is declared: 'name( a, b )', '#define NAME 1'
     std::vector<std::string> params; // of a function a script declares, in the order 'detail' lists them
     std::string about;               // the comment written right above the declaration

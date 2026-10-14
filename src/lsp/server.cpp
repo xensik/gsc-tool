@@ -6,6 +6,7 @@
 #include "xsk/stdinc.hpp"
 #include "xsk/gsc/catalog/builtins.hpp"
 #include "xsk/gsc/lang/checker.hpp"
+#include "xsk/gsc/lang/keywords.hpp"
 #include "xsk/gsc/lang/parser.hpp"
 #include "xsk/lsp/complete.hpp"
 #include "xsk/lsp/highlight.hpp"
@@ -16,6 +17,7 @@
 #include "xsk/lsp/server.hpp"
 #include "xsk/lsp/text.hpp"
 #include "xsk/lsp/unit.hpp"
+#include "xsk/lsp/uses.hpp"
 #include "xsk/lsp/uri.hpp"
 #include "xsk/version.hpp"
 
@@ -57,6 +59,37 @@ auto resolve_system(std::string_view game, std::string_view system) -> std::stri
         return (game == "iw5" || game == "t6") ? "pc32" : "pc64";
 
     return std::string{ system };
+}
+
+// a line from 0 and a byte into it, from the line and UTF-16 column a request gives
+auto where(document const& doc, json const& params) -> std::pair<usize, usize>
+{
+    auto const line = static_cast<usize>(params["position"]["line"].num());
+
+    return { line, utf8_offset(doc.line(line), static_cast<u32>(params["position"]["character"].num())) };
+}
+
+// a name a script can declare: not a keyword, and spelled the way the lexer reads a name
+auto valid_name(gsc::syntax flags, std::string_view name) -> bool
+{
+    auto const head = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'; };
+    auto const tail = [&head](char c) { return head(c) || (c >= '0' && c <= '9'); };
+
+    return !name.empty() && head(name.front()) && std::ranges::all_of(name, tail) && gsc::keyword_of(flags, gsc::make_token(name)) == gsc::token::NAME;
+}
+
+// true when a query's characters appear in a name in order, whatever their case
+auto matches(std::string_view query, std::string_view name) -> bool
+{
+    auto at = usize{ 0 };
+
+    for (auto const c : name)
+    {
+        if (at < query.size() && gsc::make_token(std::string_view{ &c, 1 })[0] == query[at])
+            at++;
+    }
+
+    return at == query.size();
 }
 
 } // namespace
@@ -103,7 +136,20 @@ auto server::handle(json const& msg) -> std::vector<json>
         {
             close(params, out);
         }
-        else if (method == "textDocument/didSave" || method == "workspace/didChangeWatchedFiles")
+        else if (method == "workspace/didChangeWatchedFiles")
+        {
+            // a script that appeared or went away changes the list, the rest only themselves
+            for (auto const& change : params["changes"].items())
+            {
+                if (change["type"].num() == 2)
+                    forget(uri_to_path(change["uri"].str()));
+                else
+                    ws_.reset();
+            }
+
+            refresh(out);
+        }
+        else if (method == "textDocument/didSave")
         {
             // a script that includes the one just saved, or changed behind the editor, reads differently now
             refresh(out);
@@ -128,6 +174,30 @@ auto server::handle(json const& msg) -> std::vector<json>
         else if (method == "textDocument/definition")
         {
             out.push_back(respond(id, definition(params)));
+        }
+        else if (method == "textDocument/references")
+        {
+            out.push_back(respond(id, references(params)));
+        }
+        else if (method == "textDocument/documentHighlight")
+        {
+            out.push_back(respond(id, highlights(params)));
+        }
+        else if (method == "textDocument/prepareRename")
+        {
+            out.push_back(respond(id, prepare_rename(params)));
+        }
+        else if (method == "textDocument/rename")
+        {
+            out.push_back(respond(id, rename(params)));
+        }
+        else if (method == "workspace/symbol")
+        {
+            out.push_back(respond(id, workspace_symbols(params)));
+        }
+        else if (method == "textDocument/codeAction")
+        {
+            out.push_back(respond(id, code_actions(params)));
         }
         else if (method == "textDocument/signatureHelp")
         {
@@ -191,6 +261,11 @@ auto server::initialize(json const& params) -> json
                               { "signatureHelpProvider", json::object{ { "triggerCharacters", json::array{ "(", "," } } } },
                               { "documentSymbolProvider", true },
                               { "foldingRangeProvider", true },
+                              { "referencesProvider", true },
+                              { "documentHighlightProvider", true },
+                              { "renameProvider", json::object{ { "prepareProvider", true } } },
+                              { "workspaceSymbolProvider", true },
+                              { "codeActionProvider", json::object{ { "codeActionKinds", json::array{ "quickfix" } } } },
                               { "semanticTokensProvider", json::object{ { "legend", json::object{ { "tokenTypes", std::move(types) }, { "tokenModifiers", std::move(modifiers) } } }, { "full", true } } },
                           } },
         { "serverInfo", json::object{ { "name", "gsc-lsp" }, { "version", XSK_VERSION_STR } } },
@@ -226,6 +301,7 @@ auto server::configure(json const& options) -> void
         }
     }
 
+    ws_.reset();
     lang_ = gsc::dialect::find(cfg_.game);
     natives_ = lang_ != nullptr ? gsc::catalog::builtins_of(lang_->game, resolve_system(cfg_.game, cfg_.system)) : std::nullopt;
 }
@@ -241,6 +317,8 @@ auto server::open(json const& params, std::vector<json>& out) -> void
     doc.text = item["text"].str();
     doc.version = item["version"].num();
 
+    // what the editor shows wins over what is saved
+    forget(doc.path);
     analyze(doc);
     out.push_back(report(doc));
 }
@@ -258,6 +336,7 @@ auto server::change(json const& params, std::vector<json>& out) -> void
 
     doc->version = params["textDocument"]["version"].num(doc->version);
 
+    forget(doc->path);
     analyze(*doc);
     out.push_back(report(*doc));
 }
@@ -265,6 +344,10 @@ auto server::change(json const& params, std::vector<json>& out) -> void
 auto server::close(json const& params, std::vector<json>& out) -> void
 {
     auto const uri = params["textDocument"]["uri"].str();
+
+    // what is saved is what counts again
+    if (auto const* doc = find(params); doc != nullptr)
+        forget(doc->path);
 
     if (docs_.erase(uri) != 0)
         out.push_back(notify("textDocument/publishDiagnostics", json::object{ { "uri", uri }, { "diagnostics", json::array{} } }));
@@ -454,8 +537,7 @@ auto server::lookup(json const& params) -> std::optional<target>
     if (doc == nullptr || lang_ == nullptr)
         return std::nullopt;
 
-    auto const line = static_cast<usize>(params["position"]["line"].num());
-    auto const column = utf8_offset(doc->line(line), static_cast<u32>(params["position"]["character"].num()));
+    auto const [line, column] = where(*doc, params);
     auto world = unit{ cfg_, *lang_, *doc, docs_ };
 
     return resolve(*doc, world, natives_.has_value() ? &*natives_ : nullptr, line, column);
@@ -468,11 +550,231 @@ auto server::signature_help(json const& params) -> json
     if (doc == nullptr || lang_ == nullptr)
         return nullptr;
 
-    auto const line = static_cast<usize>(params["position"]["line"].num());
-    auto const column = utf8_offset(doc->line(line), static_cast<u32>(params["position"]["character"].num()));
+    auto const [line, column] = where(*doc, params);
     auto world = unit{ cfg_, *lang_, *doc, docs_ };
 
     return signature(*doc, world, natives_.has_value() ? &*natives_ : nullptr, line, column);
+}
+
+auto server::ws() -> workspace&
+{
+    if (ws_ == nullptr)
+        ws_ = std::make_unique<workspace>(cfg_, *lang_, natives_.has_value() ? &*natives_ : nullptr, &docs_);
+
+    return *ws_;
+}
+
+auto server::forget(std::string const& path) -> void
+{
+    if (ws_ != nullptr)
+        ws_->forget(ws_->name_of(path));
+}
+
+// Where the name at a place is written: a function across the workspace, or in
+// this document alone when 'here'; a local across its function; a macro in the
+// document. Nothing for the rest.
+auto server::uses(document const& doc, target const& found, json const& params, bool here) -> std::vector<occurrence>
+{
+    auto const [line, column] = where(doc, params);
+
+    switch (found.type)
+    {
+        case target::kind::function:
+            return ws().calls(found.path, found.name, here ? ws().name_of(doc.path) : std::string{});
+        case target::kind::parameter:
+        case target::kind::local:
+            return local_uses(doc, lang_->syntax, line, column);
+        case target::kind::macro:
+            return macro_uses(doc, lang_->syntax, found.name);
+        default:
+            return {};
+    }
+}
+
+auto server::references(json const& params) -> json
+{
+    auto const* doc = find(params);
+    auto const found = lookup(params);
+    auto out = json::array{};
+
+    if (doc == nullptr || !found.has_value())
+        return out;
+
+    auto const declaration = params["context"]["includeDeclaration"].flag(true);
+
+    for (auto const& use : uses(*doc, *found, params, false))
+    {
+        if (declaration || !use.declaration)
+            out.push_back(json::object{ { "uri", path_to_uri(use.path) }, { "range", use.range } });
+    }
+
+    return out;
+}
+
+auto server::highlights(json const& params) -> json
+{
+    auto const* doc = find(params);
+    auto const found = lookup(params);
+    auto out = json::array{};
+
+    if (doc == nullptr || !found.has_value())
+        return out;
+
+    for (auto const& use : uses(*doc, *found, params, true))
+    {
+        // 3 is where it is written to, 2 where it is read: a declaration is the one and a use the other
+        if (use.path == doc->path)
+            out.push_back(json::object{ { "range", use.range }, { "kind", use.declaration ? 3 : 2 } });
+    }
+
+    return out;
+}
+
+// what can be renamed: a function of a script that is not the game's own, a local,
+// and a macro the document defines itself
+auto server::prepare_rename(json const& params) -> json
+{
+    auto const* doc = find(params);
+    auto const found = lookup(params);
+
+    if (doc == nullptr || !found.has_value())
+        return nullptr;
+
+    auto const ok = (found->type == target::kind::function && ws().editable(found->path)) || found->type == target::kind::parameter || found->type == target::kind::local || (found->type == target::kind::macro && found->path == doc->path);
+
+    return ok ? json{ json::object{ { "defaultBehavior", true } } } : json{ nullptr };
+}
+
+auto server::rename(json const& params) -> json
+{
+    auto const* doc = find(params);
+    auto const found = lookup(params);
+    auto const name = params["newName"].str();
+
+    if (doc == nullptr || !found.has_value() || prepare_rename(params).is_null())
+        throw std::runtime_error{ "this can't be renamed" };
+
+    if (!valid_name(lang_->syntax, name))
+        throw std::runtime_error{ std::format("'{}' is not a name a script can declare", name) };
+
+    auto const list = uses(*doc, *found, params, false);
+    auto changes = json::object{};
+
+    for (auto const& use : list)
+    {
+        // a call from the game's own scripts would be left calling what is no longer there
+        if (!ws().editable(use.path))
+            throw std::runtime_error{ std::format("'{}' is called from {}, which is the game's own", found->name, use.path) };
+
+        auto const uri = path_to_uri(use.path);
+        auto itr = std::ranges::find(changes, uri, &json::member::first);
+
+        if (itr == changes.end())
+            itr = changes.emplace(changes.end(), uri, json::array{});
+
+        std::get<json::array>(itr->second.value).push_back(json::object{ { "range", use.range }, { "newText", name } });
+    }
+
+    return json::object{ { "changes", std::move(changes) } };
+}
+
+// Every function of every script whose name holds the query's letters in order.
+// The first one reads every script there is; the ones after only what changed.
+auto server::workspace_symbols(json const& params) -> json
+{
+    auto out = json::array{};
+
+    if (lang_ == nullptr)
+        return out;
+
+    auto const query = gsc::make_token(params["query"].str());
+
+    // ponytail: no ranking, the editor sorts what it gets; cap it so a one-letter query stays cheap
+    constexpr auto max_results = usize{ 1000 };
+
+    for (auto const& script : ws().scripts())
+    {
+        for (auto const& func : ws().symbols(script).functions)
+        {
+            if (out.size() == max_results)
+                return out;
+
+            if (!matches(query, func.name))
+                continue;
+
+            // ponytail: the column counts bytes; a declaration with non-ASCII before its name on the line lands a little off
+            auto const at = json::object{ { "line", std::max(func.loc.begin.line, 1) - 1 }, { "character", std::max(func.loc.begin.column, 1) - 1 } };
+            auto const to = json::object{ { "line", std::max(func.loc.end.line, 1) - 1 }, { "character", std::max(func.loc.end.column, 1) - 1 } };
+
+            out.push_back(json::object{ { "name", func.name }, { "kind", 12 }, { "containerName", script }, { "location", json::object{ { "uri", path_to_uri(ws().path_of(script)) }, { "range", json::object{ { "start", at }, { "end", to } } } } } });
+        }
+    }
+
+    return out;
+}
+
+// For a function nothing declares, an include of each script that does, written
+// after the includes the document has.
+auto server::code_actions(json const& params) -> json
+{
+    auto const* doc = find(params);
+    auto out = json::array{};
+
+    if (doc == nullptr || lang_ == nullptr)
+        return out;
+
+    // the line after the last include, the first line when there is none
+    auto line = usize{ 0 };
+
+    for (auto i = usize{ 0 }; i < doc->lines.size(); i++)
+    {
+        auto const text = doc->line(i);
+
+        if (text.substr(std::min(text.find_first_not_of(" \t"), text.size())).starts_with("#include"))
+            line = i + 1;
+    }
+
+    auto const self = ws().name_of(doc->path);
+    auto const extension = std::filesystem::path{ doc->path }.extension().string();
+
+    for (auto const& diag : params["context"]["diagnostics"].items())
+    {
+        // ponytail: told apart by its message, until diagnostics carry a code
+        auto const message = diag["message"].str();
+        constexpr auto prefix = std::string_view{ "unknown function '" };
+
+        if (!message.starts_with(prefix) || !message.ends_with('\''))
+            continue;
+
+        auto const name = message.substr(prefix.size(), message.size() - prefix.size() - 1);
+        auto found = std::vector<std::string>{};
+
+        for (auto const& script : ws().scripts())
+        {
+            if (script != self && script.ends_with(extension) && ws().symbols(script).find(name) != nullptr)
+                found.push_back(script.substr(0, script.size() - extension.size()));
+        }
+
+        std::ranges::sort(found);
+
+        for (auto path : found)
+        {
+            std::ranges::replace(path, '/', '\\');
+
+            auto const at = json::object{ { "line", line }, { "character", 0 } };
+            auto const edit = json::object{ { "range", json::object{ { "start", at }, { "end", at } } }, { "newText", std::format("#include {};\n", path) } };
+
+            out.push_back(json::object{
+                { "title", std::format("Add #include {}", path) },
+                { "kind", "quickfix" },
+                { "diagnostics", json::array{ diag } },
+                { "isPreferred", found.size() == 1 },
+                { "edit", json::object{ { "changes", json::object{ { doc->uri, json::array{ edit } } } } } },
+            });
+        }
+    }
+
+    return out;
 }
 
 auto server::find(json const& params) -> document*

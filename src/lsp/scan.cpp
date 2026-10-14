@@ -29,6 +29,28 @@ auto scan(document const& doc, gsc::syntax flags) -> std::vector<token>
     return out;
 }
 
+auto name_at(std::vector<token> const& toks, usize line, usize column) -> usize
+{
+    auto const cursor = gsc::position{ static_cast<i32>(line + 1), static_cast<i32>(column + 1) };
+    auto const before = [](gsc::position const& a, gsc::position const& b) { return a.line < b.line || (a.line == b.line && a.column < b.column); };
+
+    for (auto i = usize{ 0 }; i < toks.size(); i++)
+    {
+        auto const& tok = toks[i];
+
+        if (tok.type != token::NAME && tok.type != token::PATH)
+            continue;
+
+        if (before(cursor, tok.pos.begin))
+            break;
+
+        if (!before(tok.pos.end, cursor))
+            return i;
+    }
+
+    return toks.size();
+}
+
 auto near(std::vector<token> const& toks, usize at, int step) -> token const*
 {
     for (auto i = static_cast<i64>(at) + step; i >= 0 && i < static_cast<i64>(toks.size()); i += step)

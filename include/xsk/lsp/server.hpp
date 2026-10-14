@@ -10,8 +10,10 @@
 #include "xsk/gsc/lang/builtins.hpp"
 #include "xsk/gsc/lang/dialect.hpp"
 #include "xsk/lsp/document.hpp"
+#include "xsk/lsp/occurrence.hpp"
 #include "xsk/lsp/settings.hpp"
 #include "xsk/lsp/target.hpp"
+#include "xsk/lsp/workspace.hpp"
 
 namespace xsk::lsp
 {
@@ -26,6 +28,9 @@ namespace xsk::lsp
 // - hover and definition: what a name stands for and where it is declared
 // - signature help: the parameters of the call being written
 // - document symbols and folding ranges: the shape of a document
+// - references, highlights and rename: where a name is written, across the
+//   workspace for a function and inside its function for a local
+// - workspace symbols, and an include to add for a function nothing declares
 struct server
 {
 private:
@@ -34,6 +39,7 @@ private:
     gsc::dialect const* lang_{ nullptr };
     std::optional<gsc::builtins> natives_;
     std::unordered_map<std::string, document> docs_; // by uri
+    std::unique_ptr<workspace> ws_;                  // built when first asked about, and again when it changes shape
     bool repaint_{ false };                          // the editor asks for its tokens again when told to
     bool snippets_{ false };                         // and can fill in the parameters of a call
     bool shutdown_{ false };
@@ -66,6 +72,15 @@ private:
     auto definition(json const& params) -> json;
     auto lookup(json const& params) -> std::optional<target>;
     auto signature_help(json const& params) -> json;
+    auto references(json const& params) -> json;
+    auto highlights(json const& params) -> json;
+    auto prepare_rename(json const& params) -> json;
+    auto rename(json const& params) -> json;
+    auto workspace_symbols(json const& params) -> json;
+    auto code_actions(json const& params) -> json;
+    auto uses(document const& doc, target const& found, json const& params, bool here) -> std::vector<occurrence>;
+    auto ws() -> workspace&;
+    auto forget(std::string const& path) -> void;
     auto find(json const& params) -> document*;
 };
 

@@ -18,6 +18,15 @@ What you get in `.gsc`, `.csc` and `.gsh` files:
   behind `self ` or `ent ` the engine's methods come first.
 - **Signature help.** The parameters of the script function being called, with
   the one being written marked.
+- **References, highlights and rename.** A function's calls across every script
+  under `gsc.workdir` and `gsc.dumps`, each one bound the way the checker binds
+  it: a script's own `helper()` is not the one in `maps\_utility`. A local
+  across its function, a macro across its document. Rename writes them all, and
+  refuses a function the game's own scripts declare or call.
+- **Workspace symbols.** Every function of every script, by the letters of its
+  name in order.
+- **Add an include.** On an unknown function, a quick fix includes each script
+  that declares it.
 - **Outline and folding.** Functions, t7 classes and their methods, and macros
   in the outline and breadcrumbs. Blocks, comment runs, dev blocks, includes and
   what a `#if` left out fold.
@@ -80,5 +89,10 @@ script that includes it.
 - The grammar the editor colors with before the server answers knows the
   language's shape, not its names: a builtin and a script function look the same
   until the semantic tokens arrive.
+- References and rename look includes up in `gsc.workdir` and `gsc.dumps` only,
+  not in the folders above a script, so they need one of those to point at the
+  root of the scripts.
+- The first search over the workspace reads every script, a fraction of a
+  second for a game's worth; the ones after only read what changed.
 - A dump outside the workspace is not watched: a change there shows after the
   next edit or save.

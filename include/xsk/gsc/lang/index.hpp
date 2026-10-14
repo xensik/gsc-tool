@@ -32,6 +32,9 @@ public:
     // lists a program that is already parsed, replacing what was known of that script
     auto add(std::string const& path, program const& prog, usize errors = 0) -> script_symbols const&;
 
+    // drops what is known of a script whose text changed, so the next ask reads it again
+    auto forget(std::string const& path) -> void;
+
 private:
     source_env const* env_;
     std::string extension_;

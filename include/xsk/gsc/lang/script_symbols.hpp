@@ -15,8 +15,9 @@ namespace xsk::gsc
 struct script_symbols
 {
     std::vector<symbol> functions;
-    bool found{ false }; // false when there is no such script
-    usize errors{ 0 };   // what parsing it reported, the functions that could be read are still listed
+    std::vector<std::string> includes; // the scripts it includes, by path, in the order it does
+    bool found{ false };               // false when there is no such script
+    usize errors{ 0 };                 // what parsing it reported, the functions that could be read are still listed
 
     auto find(std::string_view name) const -> symbol const*
     {

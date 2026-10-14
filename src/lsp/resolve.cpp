@@ -19,12 +19,6 @@ namespace
 using gsc::token;
 using namespace std::string_view_literals;
 
-// true when 'a' comes before 'b' in the text
-auto before(gsc::position const& a, gsc::position const& b) -> bool
-{
-    return a.line < b.line || (a.line == b.line && a.column < b.column);
-}
-
 auto trim(std::string_view text) -> std::string_view
 {
     auto const begin = text.find_first_not_of(" \t");
@@ -155,9 +149,9 @@ struct resolver
     bool arc;
 
     // something declared in one of the files of the unit
-    auto make(target::kind type, u32 file, gsc::location const& loc, std::string detail) -> target
+    auto make(target::kind type, std::string name, u32 file, gsc::location const& loc, std::string detail) -> target
     {
-        auto out = target{ .type = type, .detail = std::move(detail), .params = {}, .about = {}, .script = {}, .path = doc.path };
+        auto out = target{ .type = type, .name = std::move(name), .detail = std::move(detail), .params = {}, .about = {}, .script = {}, .path = doc.path };
         auto text = std::string_view{ doc.text };
 
         if (file != world.file)
@@ -197,23 +191,23 @@ struct resolver
         if (world.files.load(name) == 0)
             return std::nullopt;
 
-        return target{ .type = target::kind::script, .detail = name, .params = {}, .about = {}, .script = name, .path = world.located[name] };
+        return target{ .type = target::kind::script, .name = name, .detail = name, .params = {}, .about = {}, .script = name, .path = world.located[name] };
     }
 
     auto builtin(std::string const& name) const -> std::optional<target>
     {
         if (natives != nullptr && natives->is_function(name))
-            return target{ .type = target::kind::builtin_function, .detail = name, .params = {}, .about = {}, .script = {}, .path = {} };
+            return target{ .type = target::kind::builtin_function, .name = name, .detail = name, .params = {}, .about = {}, .script = {}, .path = {} };
 
         if (natives != nullptr && natives->is_method(name))
-            return target{ .type = target::kind::builtin_method, .detail = name, .params = {}, .about = {}, .script = {}, .path = {} };
+            return target{ .type = target::kind::builtin_method, .name = name, .detail = name, .params = {}, .about = {}, .script = {}, .path = {} };
 
         return std::nullopt;
     }
 
     auto function(gsc::symbol const& func) -> target
     {
-        auto out = make(target::kind::function, func.loc.file, func.loc, signature(func));
+        auto out = make(target::kind::function, func.name, func.loc.file, func.loc, signature(func));
 
         out.params = func.params;
         return out;
@@ -256,26 +250,7 @@ auto resolve(document const& doc, unit& world, gsc::builtins const* natives, usi
 {
     auto const flags = world.env.syntax;
     auto const toks = scan(doc, flags);
-    auto const cursor = gsc::position{ static_cast<i32>(line + 1), static_cast<i32>(column + 1) };
-    auto at = toks.size();
-
-    // the name the cursor is in, or right behind
-    for (auto i = usize{ 0 }; i < toks.size(); i++)
-    {
-        auto const& tok = toks[i];
-
-        if (tok.type != token::NAME && tok.type != token::PATH)
-            continue;
-
-        if (before(cursor, tok.pos.begin))
-            break;
-
-        if (!before(tok.pos.end, cursor))
-        {
-            at = i;
-            break;
-        }
-    }
+    auto const at = name_at(toks, line, column);
 
     if (at == toks.size())
         return std::nullopt;
@@ -321,9 +296,9 @@ auto resolve(document const& doc, unit& world, gsc::builtins const* natives, usi
         if (auto const itr = macros.find(tok.data); itr != macros.end())
         {
             if (itr->second.pos.file == 0)
-                return target{ .type = target::kind::macro, .detail = tok.data, .params = {}, .about = {}, .script = {}, .path = {} };
+                return target{ .type = target::kind::macro, .name = tok.data, .detail = tok.data, .params = {}, .about = {}, .script = {}, .path = {} };
 
-            return look.make(target::kind::macro, itr->second.pos.file, itr->second.pos, {});
+            return look.make(target::kind::macro, tok.data, itr->second.pos.file, itr->second.pos, {});
         }
     }
 
@@ -352,7 +327,7 @@ auto resolve(document const& doc, unit& world, gsc::builtins const* natives, usi
             body = i;
 
         if (is_variable(toks, i, flags) && gsc::make_token(toks[i].data) == word)
-            return look.make(i < body ? target::kind::parameter : target::kind::local, world.file, toks[i].pos, word);
+            return look.make(i < body ? target::kind::parameter : target::kind::local, word, world.file, toks[i].pos, word);
     }
 
     return std::nullopt;
