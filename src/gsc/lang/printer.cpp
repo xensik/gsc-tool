@@ -863,32 +863,32 @@ auto printer::print_stmt_clear(stmt_clear const& stm) -> void
 
 auto printer::print_stmt_jmp(stmt_jmp const& stm) -> void
 {
-    std::format_to(std::back_inserter(buf_), "__asm_jmp( {} )", stm.value);
+    std::format_to(std::back_inserter(buf_), "__asm_jmp( loc_{:X} )", stm.value);
 }
 
 auto printer::print_stmt_jmp_back(stmt_jmp_back const& stm) -> void
 {
-    std::format_to(std::back_inserter(buf_), "__asm_jmp_back( {} )", stm.value);
+    std::format_to(std::back_inserter(buf_), "__asm_jmp_back( loc_{:X} )", stm.value);
 }
 
 auto printer::print_stmt_jmp_cond(stmt_jmp_cond const& stm) -> void
 {
-    std::format_to(std::back_inserter(buf_), "__asm_jmp_cond( {} )", stm.value);
+    std::format_to(std::back_inserter(buf_), "__asm_jmp_cond( loc_{:X} )", stm.value);
 }
 
 auto printer::print_stmt_jmp_true(stmt_jmp_true const& stm) -> void
 {
-    std::format_to(std::back_inserter(buf_), "__asm_jmp_expr_true( {} )", stm.value);
+    std::format_to(std::back_inserter(buf_), "__asm_jmp_expr_true( loc_{:X} )", stm.value);
 }
 
 auto printer::print_stmt_jmp_false(stmt_jmp_false const& stm) -> void
 {
-    std::format_to(std::back_inserter(buf_), "__asm_jmp_expr_false( {} )", stm.value);
+    std::format_to(std::back_inserter(buf_), "__asm_jmp_expr_false( loc_{:X} )", stm.value);
 }
 
 auto printer::print_stmt_jmp_switch(stmt_jmp_switch const& stm) -> void
 {
-    std::format_to(std::back_inserter(buf_), "__asm_switch( {} )", stm.value);
+    std::format_to(std::back_inserter(buf_), "__asm_switch( loc_{:X} )", stm.value);
 }
 
 auto printer::print_stmt_jmp_endswitch(stmt_jmp_endswitch const& /*unused*/) -> void
@@ -898,7 +898,7 @@ auto printer::print_stmt_jmp_endswitch(stmt_jmp_endswitch const& /*unused*/) -> 
 
 auto printer::print_stmt_jmp_dev(stmt_jmp_dev const& stm) -> void
 {
-    std::format_to(std::back_inserter(buf_), "__asm_jmp_dev( {} )", stm.value);
+    std::format_to(std::back_inserter(buf_), "__asm_jmp_dev( loc_{:X} )", stm.value);
 }
 
 auto printer::print_expr(expr const& exp) -> void

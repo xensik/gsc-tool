@@ -15,7 +15,7 @@ namespace xsk::gsc
 
 auto gscbin::read(std::span<u8 const> data) -> iw::image
 {
-    auto in = utils::reader{ data.data(), data.size() };
+    auto in = utils::reader{ data };
 
     auto const name = in.read_cstr();
     auto const compressed = in.read<u32>();
@@ -37,7 +37,7 @@ auto gscbin::read(std::span<u8 const> data) -> iw::image
 auto gscbin::write(iw::image const& img) -> std::vector<u8>
 {
     auto const packed = utils::zlib::compress(img.stack);
-    auto out = utils::writer{ 16 + packed.size() + img.script.size() };
+    auto out = utils::writer{};
 
     out.write_cstr("GSC");
     out.write<u32>(static_cast<u32>(packed.size()));

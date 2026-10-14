@@ -114,7 +114,7 @@ TEST_CASE("writer: write and verify via reader", "[utils][writer]")
     auto data = w.data();
     auto size = w.pos();
 
-    reader r(data, size, false);
+    reader r({ data, size });
     REQUIRE(r.read<u32>() == 0xDEADBEEF);
     REQUIRE(r.read<u16>() == 0xCAFE);
     REQUIRE(r.read<u8>() == 0x42);
@@ -125,7 +125,7 @@ TEST_CASE("writer: byte swap (big-endian)", "[utils][writer]")
     writer w(true);
     w.write<u32>(0x01020304);
 
-    reader r(w.data(), w.pos(), false);
+    reader r({ w.data(), w.pos() });
     REQUIRE(r.read<u8>() == 0x01);
     REQUIRE(r.read<u8>() == 0x02);
     REQUIRE(r.read<u8>() == 0x03);
@@ -137,7 +137,7 @@ TEST_CASE("writer: c-string", "[utils][writer]")
     writer w;
     w.write_cstr("test");
 
-    reader r(w.data(), w.pos(), false);
+    reader r({ w.data(), w.pos() });
     REQUIRE(r.read_cstr() == "test");
 }
 
@@ -216,6 +216,98 @@ TEST_CASE("string: assembly operands round trip", "[utils][string]")
     REQUIRE_THROWS_AS(utils::string::parse_operands("OP_GetString \"open"), utils::string::error);
 }
 
+TEST_CASE("writer: the buffer grows to what is written or moved over", "[utils][writer]")
+{
+    writer w;
+
+    // far past anything a fixed buffer would have held
+    w.pos(0x200000);
+    w.write<u8>(0x7F);
+
+    REQUIRE(w.pos() == 0x200001);
+    REQUIRE(w.size() == 0x200001);
+    REQUIRE(w.data()[0x200000] == 0x7F);
+
+    SECTION("what is moved over without being written reads as zero")
+    {
+        w.seek(3);
+        w.write<u8>(1);
+
+        REQUIRE(w.data()[0x200001] == 0);
+        REQUIRE(w.data()[0x200003] == 0);
+        REQUIRE(w.data()[0x200004] == 1);
+    }
+
+    SECTION("and so does what was written before a clear")
+    {
+        w.clear();
+        w.seek(4);
+
+        REQUIRE(w.size() == 4);
+        REQUIRE(w.data()[0] == 0);
+    }
+}
+
+TEST_CASE("writer and reader: every number both ways, in both byte orders", "[utils][writer][reader]")
+{
+    auto const big = GENERATE(false, true);
+
+    writer w(big);
+    w.write<i8>(-2);
+    w.write<i16>(-3);
+    w.write<u32>(0xDEADBEEF);
+    w.write<i64>(-0x123456789ABC);
+    w.write<u64>(0xFEDCBA9876543210);
+    w.write<f32>(-1.5f);
+    w.write<f64>(0.25);
+
+    reader r({ w.data(), w.pos() }, big);
+
+    REQUIRE(r.read<i8>() == -2);
+    REQUIRE(r.read<i16>() == -3);
+    REQUIRE(r.read<u32>() == 0xDEADBEEF);
+    REQUIRE(r.read<i64>() == -0x123456789ABC);
+    REQUIRE(r.read<u64>() == 0xFEDCBA9876543210);
+    REQUIRE(r.read<f32>() == -1.5f);
+    REQUIRE(r.read<f64>() == 0.25);
+    REQUIRE_FALSE(r.is_avail());
+
+    SECTION("the order is the data's, not the host's")
+    {
+        writer one(big);
+        one.write<u16>(0x0102);
+
+        REQUIRE(one.data()[0] == (big ? 0x01 : 0x02));
+    }
+}
+
+TEST_CASE("reader: nothing is read past the end", "[utils][reader]")
+{
+    auto const data = std::vector<u8>{ 'a', 'b', 0, 'c', 'd' };
+    reader r(data);
+
+    REQUIRE(r.read_cstr() == "ab");
+
+    SECTION("a string with no end is refused, not read past the buffer")
+    {
+        REQUIRE_THROWS_AS(r.read_cstr(), reader::error);
+    }
+
+    SECTION("a number that does not fit is refused")
+    {
+        REQUIRE_THROWS_AS(r.read<u32>(), reader::error);
+        REQUIRE(r.read<u16>() == 0x6463);
+    }
+
+    SECTION("moving past the end is allowed, reading there is not")
+    {
+        r.seek(10);
+        REQUIRE_FALSE(r.is_avail());
+        REQUIRE_THROWS_AS(r.read<u8>(), reader::error);
+        REQUIRE_THROWS_AS(r.read_cstr(), reader::error);
+    }
+}
+
 TEST_CASE("writer and reader: a 24 bit value is three bytes", "[utils][writer][reader]")
 {
     auto const swap = GENERATE(false, true);
@@ -224,7 +316,7 @@ TEST_CASE("writer and reader: a 24 bit value is three bytes", "[utils][writer][r
     // 32 bit store used to zero the opcode that followed.
     SECTION("writing leaves the byte after it alone")
     {
-        writer w(8, swap);
+        writer w(swap);
         w.write<u32>(0xAAAAAAAA);
         w.write<u8>(0xBB);
 
@@ -235,7 +327,7 @@ TEST_CASE("writer and reader: a 24 bit value is three bytes", "[utils][writer][r
         REQUIRE(w.data()[4] == 0xBB);
         REQUIRE(w.data()[0] == 0xAA);
 
-        reader r(w.data(), 5, swap);
+        reader r({ w.data(), 5 }, swap);
         r.seek(1);
         REQUIRE(r.read_i24() == 0x123456);
         REQUIRE(r.read<u8>() == 0xBB);
@@ -243,10 +335,10 @@ TEST_CASE("writer and reader: a 24 bit value is three bytes", "[utils][writer][r
 
     SECTION("a value that ends the buffer can be written and read")
     {
-        writer w(3, swap);
+        writer w(swap);
         w.write_i24(0x0A0B0C);
 
-        reader r(w.data(), 3, swap);
+        reader r({ w.data(), 3 }, swap);
         REQUIRE(r.read_i24() == 0x0A0B0C);
         REQUIRE_FALSE(r.is_avail());
     }

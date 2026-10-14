@@ -66,8 +66,11 @@ auto index::script(std::string const& path) -> script_symbols const&
         // one being checked; here only the count is kept
         auto diag = diagnostics{};
         auto const prog = parser{ env_, &diag, file }.parse();
+        auto const& out = add(path, *prog, diag.errors);
 
-        return add(path, *prog, diag.errors);
+        // its functions are all that is wanted of it from here on
+        env_->files->drop(file);
+        return out;
     }
 
     auto entry = script_symbols{};

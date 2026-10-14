@@ -258,6 +258,20 @@ auto print_diagnostics(gsc::sources const& files, gsc::diagnostics const& diag) 
     }
 }
 
+// Drops a script's text from the table once the script is done with, however that
+// goes: a run over a directory would keep every text to the end otherwise.
+struct release
+{
+    gsc::sources& files;
+    u32 file;
+
+    release(gsc::sources& files, u32 file) : files{ files }, file{ file } {}
+    ~release() { files.drop(file); }
+
+    release(release const&) = delete;
+    auto operator=(release const&) -> release& = delete;
+};
+
 // Reads a source file into the table. 0 for a file that is compiled already, which
 // a Treyarch directory mixes in under the same extension.
 auto read_source(frontend& fe, fs::path const& file) -> u32
@@ -281,6 +295,8 @@ auto parse_file(options const& opts, frontend& fe, fs::path const& file, fs::pat
 
     if (id == 0)
         return result::success;
+
+    auto const done = release{ fe.files, id };
 
     auto diag = gsc::diagnostics{};
     auto const prog = gsc::parser{ &fe.env, &diag, id }.parse();
@@ -306,6 +322,8 @@ auto check_file(options const& opts, frontend& fe, fs::path const& file, fs::pat
 
     if (id == 0)
         return result::success;
+
+    auto const done = release{ fe.files, id };
 
     auto diag = gsc::diagnostics{};
     auto const prog = gsc::parser{ &fe.env, &diag, id }.parse();
@@ -557,6 +575,8 @@ auto compile_file(options const& opts, frontend& fe, backend& be, fs::path const
 
     if (id == 0)
         return result::success;
+
+    auto const done = release{ fe.files, id };
 
     auto diag = gsc::diagnostics{};
     auto const prog = gsc::parser{ &fe.env, &diag, id }.parse();

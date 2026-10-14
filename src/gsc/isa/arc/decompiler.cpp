@@ -249,7 +249,7 @@ auto decompiler::decompile_function(function const& func) -> void
         auto const at = func.labels[id];
         auto const offset = at < func.instructions.size() ? func.instructions[at].index : func.index + func.size;
 
-        labels_.try_emplace(offset, std::format("loc_{:X}", offset));
+        labels_.insert(offset);
     }
     in_waittill_ = false;
     retbool_ = true;
@@ -296,7 +296,7 @@ auto decompiler::decompile_function(function const& func) -> void
     }
 
     auto& list = func_->body->block->list;
-    locs_.end = std::format("loc_{:X}", list.back()->loc().begin.line + 1);
+    locs_.end = static_cast<u32>(list.back()->loc().begin.line + 1);
 
     // A devblock cannot hold another inside a function, apart from the one an assert brings
     // along. So a function that is one devblock from start to end and still has devblocks
@@ -1729,30 +1729,28 @@ auto decompiler::real(instruction const& inst, usize at, bool whole) const -> st
     return utils::string::float_string(std::get<f32>(operand_at(inst, at)), whole);
 }
 
-auto decompiler::target(instruction const& inst, usize at) const -> std::string
+auto decompiler::target(instruction const& inst, usize at) const -> u32
 {
-    return label_name(std::get<label>(operand_at(inst, at)));
+    return offset_of(std::get<label>(operand_at(inst, at)));
 }
 
-// The nodes a jump becomes know their target by name: 'loc_' and the offset of the
-// instruction the label stands before, or of the end of the function.
-auto decompiler::label_name(label target) const -> std::string
+// what a jump becomes knows its target by offset: the instruction the label stands
+// before, or the end of the function
+auto decompiler::offset_of(label target) const -> u32
 {
     auto const at = target.id < code_->labels.size() ? code_->labels[target.id] : u32{ 0 };
 
-    return std::format("loc_{:X}", at < code_->instructions.size() ? code_->instructions[at].index : code_->index + code_->size);
+    return at < code_->instructions.size() ? code_->instructions[at].index : code_->index + code_->size;
 }
 
 auto decompiler::decompile_expressions(instruction const& inst) -> void
 {
-    auto const itr = labels_.find(inst.index);
-
-    if (itr == labels_.end())
+    if (!labels_.contains(inst.index))
         return;
 
     for (auto const& exp : expr_labels_)
     {
-        if (exp == itr->second)
+        if (exp == inst.index)
         {
             auto rvalue = pop_stack_expr();
             auto jump = pop_stack_node();
@@ -1777,7 +1775,7 @@ auto decompiler::decompile_expressions(instruction const& inst) -> void
 
     for (auto const& tern : tern_labels_)
     {
-        if (tern == itr->second)
+        if (tern == inst.index)
         {
             auto rvalue = pop_stack_expr();
             auto lvalue = pop_stack_expr();
@@ -1818,7 +1816,7 @@ auto decompiler::decompile_infinites(stmt_list& stm) -> void
     {
         if (stm.list.at(i)->is<stmt_jmp>())
         {
-            if (stm.list.at(i)->loc().begin.line < std::stol(stm.list.at(i)->as<stmt_jmp>().value.substr(4), nullptr, 16))
+            if (stm.list.at(i)->loc().begin.line < static_cast<i64>(stm.list.at(i)->as<stmt_jmp>().value))
                 continue;
 
             if (stm.list.at(i)->as<stmt_jmp>().value == locs_.cnt)
@@ -1871,10 +1869,10 @@ auto decompiler::decompile_loops(stmt_list& stm) -> void
 
             if (stm.list.at(j)->is<stmt_jmp>())
             {
-                if (stm.list.at(j)->loc().begin.line < std::stol(stm.list.at(j)->as<stmt_jmp>().value.substr(4), nullptr, 16))
+                if (stm.list.at(j)->loc().begin.line < static_cast<i64>(stm.list.at(j)->as<stmt_jmp>().value))
                     continue;
 
-                if (stm.list.at(i)->loc().label() == stm.list.at(j)->as<stmt_jmp>().value)
+                if (stm.list.at(i)->label() == stm.list.at(j)->as<stmt_jmp>().value)
                 {
                     decompile_loop(stm, i, j);
                     i = 0;
@@ -1912,7 +1910,7 @@ auto decompiler::decompile_ifelses(stmt_list& stm) -> void
                 if (stm.list.at(j)->as<stmt_jmp>().value == locs_.cnt)
                 {
                     // if its a while, continue jumps back
-                    if (stm.list.at(j)->loc().begin.line > std::stol(stm.list.at(j)->as<stmt_jmp>().value.substr(4), nullptr, 16))
+                    if (stm.list.at(j)->loc().begin.line > static_cast<i64>(stm.list.at(j)->as<stmt_jmp>().value))
                     {
                         decompile_if(stm, i, j);
                     }
@@ -1966,11 +1964,11 @@ auto decompiler::decompile_ifelses(stmt_list& stm) -> void
                 else
                 {
                     // fix treyarch compiler bug: breaks outside loops or switches
-                    auto out_of_scope = stm.list.at(stm.list.size() - 1)->loc().begin.line < std::stol(stm.list.at(j)->as<stmt_jmp>().value.substr(4), nullptr, 16);
+                    auto out_of_scope = stm.list.at(stm.list.size() - 1)->loc().begin.line < static_cast<i64>(stm.list.at(j)->as<stmt_jmp>().value);
 
                     // an else is entered by its own test alone: when a nested test skips
                     // to the same place, the jump that ends the block is a stray break
-                    if ((locs_.brk.empty() && out_of_scope) || find_location_reference(stm, i + 1, j, entry->as<stmt_jmp_cond>().value))
+                    if (((locs_.brk == 0) && out_of_scope) || find_location_reference(stm, i + 1, j, entry->as<stmt_jmp_cond>().value))
                         decompile_if(stm, i, j);
                     else
                         decompile_ifelse(stm, i, j);
@@ -2008,7 +2006,7 @@ auto decompiler::decompile_aborts(stmt_list& stm) -> void
             else
             {
                 // fix treyarch compiler bug: breaks outside loops or switches
-                if (locs_.brk.empty())
+                if (locs_.brk == 0)
                 {
                     stm.list.erase(stm.list.begin() + i);
                     stm.list.insert(stm.list.begin() + i, stmt_break::make(loc));
@@ -2035,7 +2033,7 @@ auto decompiler::decompile_aborts(stmt_list& stm) -> void
                     continue;
                 }
 
-                std::cout << "WARNING: unresolved jump to '" + jmp + "', maybe incomplete for loop\n";
+                std::cout << std::format("WARNING: unresolved jump to 'loc_{:X}', maybe incomplete for loop\n", jmp);
             }
         }
     }
@@ -2434,7 +2432,7 @@ auto decompiler::decompile_switch(stmt_list& stm, usize begin, usize end) -> voi
     for (auto i = usize{ 0 }; i < count; i++)
     {
         auto const& value = table[i * 2];
-        auto pos = find_location_index(stm, label_name(std::get<label>(table[i * 2 + 1])));
+        auto pos = find_location_index(stm, offset_of(std::get<label>(table[i * 2 + 1])));
         auto loc = stm.list[pos]->loc();
 
         while (stm.list[pos]->is<stmt_case>())
@@ -2518,7 +2516,7 @@ auto decompiler::decompile_switch(stmt_list& stm, usize begin, usize end) -> voi
     stm.list.insert(stm.list.begin() + begin, stmt_switch::make(loc, std::move(test), stmt_comp::make(loc, std::move(body))));
 }
 
-auto decompiler::find_location_reference(stmt_list const& stm, usize begin, usize end, std::string const& loc) -> bool
+auto decompiler::find_location_reference(stmt_list const& stm, usize begin, usize end, u32 loc) -> bool
 {
     for (auto i = begin; i < end; i++)
     {
@@ -2541,7 +2539,7 @@ auto decompiler::find_location_reference(stmt_list const& stm, usize begin, usiz
     return false;
 }
 
-auto decompiler::find_location_index(stmt_list const& stm, std::string const& loc) const -> usize
+auto decompiler::find_location_index(stmt_list const& stm, u32 loc) const -> usize
 {
     auto index = 0u;
 
@@ -2602,17 +2600,12 @@ auto decompiler::lvalues_match(stmt_expr const& stm1, stmt_expr const& stm2) -> 
     return lvalue1 && lvalue2 && *lvalue1 == *lvalue2;
 }
 
-auto decompiler::resolve_label(std::string const& name) const -> usize
+auto decompiler::resolve_label(u32 offset) const -> usize
 {
-    for (auto const& entry : labels_)
-    {
-        if (entry.second == name)
-        {
-            return entry.first;
-        }
-    }
+    if (!labels_.contains(offset))
+        throw error(std::format("couldn't resolve label address of 'loc_{:X}'", offset));
 
-    throw error(std::format("couldn't resolve label address of '{}'", name));
+    return offset;
 }
 
 auto decompiler::process_function(decl_function& func) -> void

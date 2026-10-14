@@ -38,13 +38,6 @@ struct location
             end.line = std::max(1, end.line + count);
         }
     }
-
-    // the name of a jump target, for nodes the decompiler builds: there the line is
-    // the offset of an instruction
-    auto label() const -> std::string
-    {
-        return std::format("loc_{:X}", begin.line);
-    }
 };
 
 } // namespace xsk::gsc

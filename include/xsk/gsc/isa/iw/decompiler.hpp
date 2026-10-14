@@ -21,10 +21,10 @@ private:
     // the labels a jump can mean something by, where the decompiler stands
     struct locjmp
     {
-        std::string end;
-        std::string cnt;
-        std::string brk;
-        std::string itr;
+        u32 end{};
+        u32 cnt{};
+        u32 brk{};
+        u32 itr{};
         bool last{};
     };
 
@@ -34,10 +34,10 @@ private:
     function const* code_{ nullptr };                    // the function being read
     std::unordered_map<u32, instruction const*> tables_; // by offset, the switch tables of that function
     decl_function::ptr func_;
-    std::unordered_map<usize, std::string> labels_;
-    std::unordered_set<std::string> iters_;
-    std::vector<std::string> expr_labels_;
-    std::vector<std::string> tern_labels_;
+    std::unordered_set<u32> labels_; // the offsets a label stands at
+    std::unordered_set<u32> iters_;
+    std::vector<u32> expr_labels_;
+    std::vector<u32> tern_labels_;
     std::stack<node::ptr> stack_;
     bool in_waittill_{};
     locjmp locs_;
@@ -53,8 +53,8 @@ private:
     auto num(instruction const& inst, usize at = 0) const -> i64;
     auto str(instruction const& inst, usize at = 0) const -> std::string const&;
     auto real(instruction const& inst, usize at = 0, bool whole = false) const -> std::string;
-    auto target(instruction const& inst, usize at = 0) const -> std::string;
-    auto label_name(label target) const -> std::string;
+    auto target(instruction const& inst, usize at = 0) const -> u32;
+    auto offset_of(label target) const -> u32;
     auto slot(instruction const& inst, usize at = 0) const -> std::string;
     auto decompile_expressions(instruction const& inst) -> void;
     auto decompile_statements(stmt_list& stm) -> void;
@@ -74,8 +74,8 @@ private:
     auto decompile_for(stmt_list& stm, usize begin, usize end) -> void;
     auto decompile_foreach(stmt_list& stm, usize begin, usize end) -> void;
     auto decompile_switch(stmt_list& stm, usize begin, usize end) -> void;
-    auto find_location_reference(stmt_list const& stm, usize begin, usize end, std::string const& loc) -> bool;
-    auto find_location_index(stmt_list const& stm, std::string const& loc) const -> usize;
+    auto find_location_reference(stmt_list const& stm, usize begin, usize end, u32 loc) -> bool;
+    auto find_location_index(stmt_list const& stm, u32 loc) const -> usize;
     auto last_location_index(stmt_list const& stm, usize index) -> bool;
     auto process_function(decl_function& func) -> void;
     auto process_stmt(stmt& stm, scope& scp) -> void;

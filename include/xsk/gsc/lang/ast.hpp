@@ -157,7 +157,9 @@ struct node
     XSK_POOLED
     auto kind() const -> type { return kind_; }
     auto loc() const -> location const& { return loc_; }
-    auto label() const -> std::string { return loc_.label(); }
+    // for the nodes the decompiler builds: the offset of the instruction they come from,
+    // which is what a jump to them names
+    auto label() const -> u32 { return static_cast<u32>(loc_.begin.line); }
     // The statements a printer sets apart with a blank line. The dialects disagree on
     // one of them, so the caller says whether a do-while counts.
     auto is_special_stmt(bool dowhile) -> bool;
@@ -1405,9 +1407,9 @@ struct stmt_jmp final : public stmt
 {
     using ptr = std::unique_ptr<stmt_jmp>;
 
-    std::string value;
+    u32 value; // the offset of the instruction it jumps to
 
-    stmt_jmp(location const& loc, std::string const& value);
+    stmt_jmp(location const& loc, u32 value);
     XSK_AST_MAKE(stmt_jmp)
 };
 
@@ -1415,9 +1417,9 @@ struct stmt_jmp_back final : public stmt
 {
     using ptr = std::unique_ptr<stmt_jmp_back>;
 
-    std::string value;
+    u32 value; // the offset of the instruction it jumps to
 
-    stmt_jmp_back(location const& loc, std::string const& value);
+    stmt_jmp_back(location const& loc, u32 value);
     XSK_AST_MAKE(stmt_jmp_back)
 };
 
@@ -1426,9 +1428,9 @@ struct stmt_jmp_cond final : public stmt
     using ptr = std::unique_ptr<stmt_jmp_cond>;
 
     expr::ptr test;
-    std::string value;
+    u32 value; // the offset of the instruction it jumps to
 
-    stmt_jmp_cond(location const& loc, expr::ptr test, std::string const& value);
+    stmt_jmp_cond(location const& loc, expr::ptr test, u32 value);
     XSK_AST_MAKE(stmt_jmp_cond)
 };
 
@@ -1437,9 +1439,9 @@ struct stmt_jmp_true final : public stmt
     using ptr = std::unique_ptr<stmt_jmp_true>;
 
     expr::ptr test;
-    std::string value;
+    u32 value; // the offset of the instruction it jumps to
 
-    stmt_jmp_true(location const& loc, expr::ptr test, std::string const& value);
+    stmt_jmp_true(location const& loc, expr::ptr test, u32 value);
     XSK_AST_MAKE(stmt_jmp_true)
 };
 
@@ -1448,9 +1450,9 @@ struct stmt_jmp_false final : public stmt
     using ptr = std::unique_ptr<stmt_jmp_false>;
 
     expr::ptr test;
-    std::string value;
+    u32 value; // the offset of the instruction it jumps to
 
-    stmt_jmp_false(location const& loc, expr::ptr test, std::string const& value);
+    stmt_jmp_false(location const& loc, expr::ptr test, u32 value);
     XSK_AST_MAKE(stmt_jmp_false)
 };
 
@@ -1459,9 +1461,9 @@ struct stmt_jmp_switch final : public stmt
     using ptr = std::unique_ptr<stmt_jmp_switch>;
 
     expr::ptr test;
-    std::string value;
+    u32 value; // the offset of the instruction it jumps to
 
-    stmt_jmp_switch(location const& loc, expr::ptr test, std::string const& value);
+    stmt_jmp_switch(location const& loc, expr::ptr test, u32 value);
     XSK_AST_MAKE(stmt_jmp_switch)
 };
 
@@ -1477,9 +1479,9 @@ struct stmt_jmp_dev final : public stmt
 {
     using ptr = std::unique_ptr<stmt_jmp_dev>;
 
-    std::string value;
+    u32 value; // the offset of the instruction it jumps to
 
-    stmt_jmp_dev(location const& loc, std::string const& value);
+    stmt_jmp_dev(location const& loc, u32 value);
     XSK_AST_MAKE(stmt_jmp_dev)
 };
 

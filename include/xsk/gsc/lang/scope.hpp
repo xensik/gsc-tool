@@ -34,9 +34,9 @@ struct scope
     };
 
     abort_type abort{ scope::abort_none };
-    std::string loc_end;
-    std::string loc_cont;
-    std::string loc_break;
+    u32 loc_end{ 0 }; // the compiler's labels, 0 for none
+    u32 loc_cont{ 0 };
+    u32 loc_break{ 0 };
     u32 create_count{ 0 };
     u32 public_count{ 0 };
     std::vector<var> vars;

@@ -27,8 +27,8 @@ private:
     bool dev_;
     assembly assembly_;
     function function_;
-    std::unordered_map<std::string, u32> label_ids_; // by the name the compiler gave the label
-    std::unordered_map<usize, std::string> placed_;  // by the instruction a label stands before
+    std::vector<u32> ids_;                  // by the compiler's number for a label, its id in the function
+    std::unordered_map<usize, u32> placed_; // by the instruction a label stands before, the compiler's number
     std::vector<std::string> stackframe_;
     std::unordered_map<std::string, expr const*> constants_;
     std::unordered_map<node*, scope::ptr> scopes_;
@@ -36,7 +36,7 @@ private:
     std::vector<scope*> continue_blks_;
     std::string animname_;
     sourcepos debug_pos_{};
-    usize label_idx_{};
+    u32 label_idx_{};
     bool can_break_{};
     bool can_continue_{};
     bool developer_thread_{};
@@ -137,9 +137,9 @@ private:
     auto emit_opcode(opcode op, operand data) -> void;
     auto emit_opcode(opcode op, std::initializer_list<operand> data) -> void;
     auto emit_opcode(opcode op, std::vector<operand> const& data) -> void;
-    auto emit_jump(opcode op, std::string const& name) -> void;
+    auto emit_jump(opcode op, u32 handle) -> void;
     auto close_function() -> void;
-    auto label_of(std::string const& name) -> label;
+    auto label_of(u32 handle) -> label;
     auto slot(std::string const& name, i64 index) const -> operand;
     auto process_function(decl_function const& func) -> void;
     auto process_stmt(stmt const& stm, scope& scp) -> void;
@@ -169,9 +169,9 @@ private:
     auto resolve_function_type(expr_function const& exp, std::string& path) -> call::type;
     auto resolve_reference_type(expr_reference const& exp, std::string& path, bool& method) -> call::type;
     auto is_constant_condition(expr const& exp) -> bool;
-    auto insert_label(std::string const& name) -> void;
-    auto create_label() -> std::string;
-    auto insert_label() -> std::string;
+    auto insert_label(u32 handle) -> void;
+    auto create_label() -> u32;
+    auto insert_label() -> u32;
 };
 
 } // namespace xsk::gsc::iw

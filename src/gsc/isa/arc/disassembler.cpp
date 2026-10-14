@@ -17,7 +17,7 @@ disassembler::disassembler(engine const* eng) : eng_{ eng }
 
 auto disassembler::disassemble(std::span<u8 const> data) -> assembly
 {
-    script_ = utils::reader{ data.data(), data.size(), eng_->big_endian };
+    script_ = utils::reader{ data, eng_->big_endian };
     out_ = assembly{};
     strings_.clear();
     imports_.clear();

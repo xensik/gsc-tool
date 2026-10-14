@@ -57,7 +57,7 @@ auto decompiler::decompile_function(function const& func) -> void
         auto const at = func.labels[id];
         auto const offset = at < func.instructions.size() ? func.instructions[at].index : func.index + func.size;
 
-        labels_.try_emplace(offset, std::format("loc_{:X}", offset));
+        labels_.insert(offset);
     }
     locs_ = {};
     stack_ = {};
@@ -1566,18 +1566,18 @@ auto decompiler::real(instruction const& inst, usize at, bool whole) const -> st
     return utils::string::float_string(std::get<f32>(operand_at(inst, at)), whole);
 }
 
-auto decompiler::target(instruction const& inst, usize at) const -> std::string
+auto decompiler::target(instruction const& inst, usize at) const -> u32
 {
-    return label_name(std::get<label>(operand_at(inst, at)));
+    return offset_of(std::get<label>(operand_at(inst, at)));
 }
 
-// The nodes a jump becomes know their target by name: 'loc_' and the offset of the
-// instruction the label stands before, or of the end of the function.
-auto decompiler::label_name(label target) const -> std::string
+// what a jump becomes knows its target by offset: the instruction the label stands
+// before, or the end of the function
+auto decompiler::offset_of(label target) const -> u32
 {
     auto const at = target.id < code_->labels.size() ? code_->labels[target.id] : u32{ 0 };
 
-    return std::format("loc_{:X}", at < code_->instructions.size() ? code_->instructions[at].index : code_->index + code_->size);
+    return at < code_->instructions.size() ? code_->instructions[at].index : code_->index + code_->size;
 }
 
 // a local is its slot, or its name on the engine that hashes them
@@ -1593,14 +1593,12 @@ auto decompiler::slot(instruction const& inst, usize at) const -> std::string
 
 auto decompiler::decompile_expressions(instruction const& inst) -> void
 {
-    auto const itr = labels_.find(inst.index);
-
-    if (itr == labels_.end())
+    if (!labels_.contains(inst.index))
         return;
 
     for (auto const& exp : expr_labels_)
     {
-        if (exp == itr->second)
+        if (exp == inst.index)
         {
             auto rvalue = pop_stack_expr();
             auto jump = pop_stack_node();
@@ -1625,7 +1623,7 @@ auto decompiler::decompile_expressions(instruction const& inst) -> void
 
     for (auto const& tern : tern_labels_)
     {
-        if (tern == itr->second)
+        if (tern == inst.index)
         {
             auto rvalue = pop_stack_expr();
             auto lvalue = pop_stack_expr();
@@ -1828,7 +1826,7 @@ auto decompiler::decompile_ifelses(stmt_list& stm) -> void
                     }
                 }
 
-                if (!locs_.brk.empty() || !locs_.cnt.empty())
+                if (locs_.brk != 0 || locs_.cnt != 0)
                 {
                     decompile_if(stm, i, j); // inside a loop cant be last
                 }
@@ -1893,7 +1891,7 @@ auto decompiler::decompile_aborts(stmt_list& stm) -> void
                 stm.list.erase(stm.list.begin() + i);
                 stm.list.insert(stm.list.begin() + i, stmt_continue::make(loc));
             }
-            else if (!locs_.itr.empty() && jmp == locs_.itr)
+            else if (locs_.itr != 0 && jmp == locs_.itr)
             {
                 // a continue of 'for ( ;; iter )', decompile_inf moves the clause out
                 stm.list.erase(stm.list.begin() + i);
@@ -2127,7 +2125,7 @@ auto decompiler::decompile_inf(stmt_list& stm, usize begin, usize end) -> void
     locs_.brk = last_location_index(stm, end) ? locs_.end : stm.list[end + 1]->label();
     locs_.end = stm.list[end]->label();
     locs_.cnt = stm.list[end]->label();
-    locs_.itr.clear();
+    locs_.itr = 0;
 
     // 'for ( ;; wait 0.05 )' has no test to tell it from an endless loop that ends on the
     // wait. Only a continue does: it lands on that last statement and not on the jump back.
@@ -2155,7 +2153,7 @@ auto decompiler::decompile_inf(stmt_list& stm, usize begin, usize end) -> void
 
     auto iter = stmt::ptr{ stmt_empty::make(loc) };
 
-    if (!locs_.itr.empty() && iters_.erase(locs_.itr) != 0)
+    if (locs_.itr != 0 && iters_.erase(locs_.itr) != 0)
     {
         if (body->list.empty() || body->list.back()->label() != locs_.itr)
             throw error(std::format("continue to '{}', which is not the last statement of its loop", locs_.itr));
@@ -2239,7 +2237,7 @@ auto decompiler::decompile_while(stmt_list& stm, usize begin, usize end) -> void
     locs_.last = false;
     locs_.end = stm.list[end]->label();
     locs_.cnt = stm.list[end]->label();
-    locs_.itr.clear();
+    locs_.itr = 0;
     locs_.brk = stm.list[begin]->as<stmt_jmp_cond>().value;
 
     auto loc = stm.list[begin]->loc();
@@ -2268,7 +2266,7 @@ auto decompiler::decompile_dowhile(stmt_list& stm, usize begin, usize end) -> vo
     locs_.last = false;
     locs_.end = stm.list[begin]->label();
     locs_.cnt = stm.list[begin]->label();
-    locs_.itr.clear();
+    locs_.itr = 0;
     locs_.brk = stm.list[begin]->as<stmt_jmp_cond>().value;
 
     auto test = std::move(stm.list[begin]->as<stmt_jmp_cond>().test);
@@ -2298,7 +2296,7 @@ auto decompiler::decompile_for(stmt_list& stm, usize begin, usize end) -> void
     locs_.last = false;
     locs_.end = stm.list[end - 1]->label();
     locs_.cnt = stm.list[end - 1]->label();
-    locs_.itr.clear();
+    locs_.itr = 0;
     locs_.brk = stm.list[begin]->as<stmt_jmp_cond>().value;
 
     for (begin -= 1; stm.list[begin]->is<stmt_create>(); begin--)
@@ -2342,7 +2340,7 @@ auto decompiler::decompile_foreach(stmt_list& stm, usize begin, usize end) -> vo
     locs_.last = false;
     locs_.end = stm.list[end - 1]->label();
     locs_.cnt = stm.list[end - 1]->label();
-    locs_.itr.clear();
+    locs_.itr = 0;
     locs_.brk = stm.list[begin]->as<stmt_jmp_cond>().value;
 
     for (begin -= 1; stm.list[begin]->is<stmt_create>(); begin--)
@@ -2432,7 +2430,7 @@ auto decompiler::decompile_switch(stmt_list& stm, usize begin, usize end) -> voi
     for (auto i = usize{ 0 }; i < count; i++)
     {
         auto const& value = table[i * 2];
-        auto pos = find_location_index(stm, label_name(std::get<label>(table[i * 2 + 1])));
+        auto pos = find_location_index(stm, offset_of(std::get<label>(table[i * 2 + 1])));
         auto loc = stm.list[pos]->loc();
 
         while (stm.list[pos]->is<stmt_case>())
@@ -2457,7 +2455,7 @@ auto decompiler::decompile_switch(stmt_list& stm, usize begin, usize end) -> voi
     auto save = locs_;
     locs_.last = false;
     locs_.brk = last_location_index(stm, end) ? locs_.end : stm.list[end + 1]->label();
-    locs_.end = (last == end) ? stm.list[begin]->as<stmt_jmp_switch>().value : std::format("loc_{:X}", stm.list[end]->as<stmt_jmp_endswitch>().loc().begin.line + 1);
+    locs_.end = (last == end) ? stm.list[begin]->as<stmt_jmp_switch>().value : static_cast<u32>(stm.list[end]->as<stmt_jmp_endswitch>().loc().begin.line + 1);
 
     auto loc = stm.list[begin]->loc();
     auto test = std::move(stm.list[begin]->as<stmt_jmp_switch>().test);
@@ -2519,7 +2517,7 @@ auto decompiler::decompile_switch(stmt_list& stm, usize begin, usize end) -> voi
     stm.list.insert(stm.list.begin() + begin, stmt_switch::make(loc, std::move(test), stmt_comp::make(loc, std::move(body))));
 }
 
-auto decompiler::find_location_reference(stmt_list const& stm, usize begin, usize end, std::string const& loc) -> bool
+auto decompiler::find_location_reference(stmt_list const& stm, usize begin, usize end, u32 loc) -> bool
 {
     for (auto i = begin; i < end; i++)
     {
@@ -2538,7 +2536,7 @@ auto decompiler::find_location_reference(stmt_list const& stm, usize begin, usiz
     return false;
 }
 
-auto decompiler::find_location_index(stmt_list const& stm, std::string const& loc) const -> usize
+auto decompiler::find_location_index(stmt_list const& stm, u32 loc) const -> usize
 {
     auto index = 0u;
 

@@ -7,12 +7,14 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <ctime>
 
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <concepts>
 #include <deque>
 #include <filesystem>
 #include <format>
@@ -29,6 +31,7 @@
 #include <stack>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>

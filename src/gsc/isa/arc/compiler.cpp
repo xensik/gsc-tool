@@ -201,7 +201,7 @@ auto compiler::emit_decl_class(decl_class const& cls) -> void
 auto compiler::emit_decl_class_vtable(std::string const& name) -> void
 {
     function_ = function{};
-    label_ids_.clear();
+    ids_.clear();
     placed_.clear();
     function_.name = name;
     function_.space = namespace_;
@@ -271,7 +271,7 @@ auto compiler::emit_decl_function(decl_function const& func) -> void
     stackframe_.clear();
 
     function_ = function{};
-    label_ids_.clear();
+    ids_.clear();
     placed_.clear();
     function_.name = func.name->value;
     function_.space = namespace_;
@@ -287,9 +287,9 @@ auto compiler::emit_decl_function(decl_function const& func) -> void
 
     // a function declared inside '/# #/' runs as one devblock, default parameters included
     auto const dev = developer_thread_ && (eng_->features & feature::devstr);
-    end_label_ = dev ? create_label() : std::string{};
+    end_label_ = dev ? create_label() : 0;
 
-    emit_expr_parameters(*func.params, dev ? end_label_ : std::string{});
+    emit_expr_parameters(*func.params, dev ? end_label_ : 0);
 
     // A derived class runs the base constructor before its own. The destructor call is put
     // last: every derived destructor in the stock scripts is empty, so its place is a guess.
@@ -310,7 +310,7 @@ auto compiler::emit_decl_function(decl_function const& func) -> void
         base_call();
 
     // the target of a devblock, or of a break outside of a loop
-    if (!end_label_.empty())
+    if (end_label_ != 0)
         insert_label(end_label_);
 
     // t6 leaves the end out once the body has returned, t7 only when a return is its last statement
@@ -550,7 +550,7 @@ auto compiler::emit_stmt_waittillframeend(stmt_waittillframeend const& /*unused*
 
 // Jumps to 'loc' when the test fails. A negated test jumps on true instead of
 // evaluating the '!'; stock t7 does that through parentheses too.
-auto compiler::emit_expr_test(expr const& exp, std::string const& loc) -> void
+auto compiler::emit_expr_test(expr const& exp, u32 loc) -> void
 {
     auto const* test = &exp;
 
@@ -796,12 +796,12 @@ auto compiler::emit_stmt_switch(stmt_switch const& stm) -> void
     struct entry_t
     {
         operand value;
-        std::string label;
+        u32 label;
     };
 
     auto cases = std::vector<entry_t>{};
 
-    auto loc_default = std::string{};
+    auto loc_default = u32{ 0 };
     auto has_default = false;
 
     for (const auto& entry : stm.body->block->list)
@@ -887,13 +887,13 @@ auto compiler::emit_stmt_default(stmt_default const& stm) -> void
 
 auto compiler::emit_stmt_break(stmt_break const& stm) -> void
 {
-    if (!can_break_ /*|| scopes_.back().abort != scope::abort_none*/ || scopes_.back().brk.empty())
+    if (!can_break_ /*|| scopes_.back().abort != scope::abort_none*/ || scopes_.back().brk == 0)
     {
         if (!(eng_->features & feature::size64))
             fail(stm.loc(), "illegal break statement");
 
         // stock t7 accepts a break outside of a loop and jumps to the end of the function
-        if (end_label_.empty())
+        if (end_label_ == 0)
             end_label_ = create_label();
 
         return emit_jump(opcode::jump, end_label_);
@@ -907,7 +907,7 @@ auto compiler::emit_stmt_break(stmt_break const& stm) -> void
 
 auto compiler::emit_stmt_continue(stmt_continue const& stm) -> void
 {
-    if (!can_continue_ /*|| scopes_.back().abort != scope::abort_none*/ || scopes_.back().cnt.empty())
+    if (!can_continue_ /*|| scopes_.back().abort != scope::abort_none*/ || scopes_.back().cnt == 0)
         fail(stm.loc(), "illegal continue statement");
 
     if (scopes_.back().abort == scope::abort_none)
@@ -1535,7 +1535,7 @@ auto compiler::emit_expr_call_function(expr_function const& exp, bool is_stmt) -
 {
     bool as_dev = false;
     auto const was_dev = developer_thread_;
-    std::string end;
+    auto end = u32{ 0 };
 
     // an assert gets a devblock of its own, also when it already sits inside one
     if (is_stmt && (exp.name->value == "assert" || exp.name->value == "assertmsg"))
@@ -1628,7 +1628,7 @@ auto compiler::emit_expr_method_function(expr_function const& exp, expr const& o
         emit_opcode(opcode::dec_top);
 }
 
-auto compiler::emit_expr_parameters(expr_parameters const& exp, std::string const& devblock) -> void
+auto compiler::emit_expr_parameters(expr_parameters const& exp, u32 devblock) -> void
 {
     if (stackframe_.empty())
     {
@@ -1658,7 +1658,7 @@ auto compiler::emit_expr_parameters(expr_parameters const& exp, std::string cons
         emit_opcode(opcode::safe_create_local_variables, std::vector<operand>{ stackframe_.begin(), stackframe_.end() });
     }
 
-    if (!devblock.empty())
+    if (devblock != 0)
         emit_jump(opcode::devblock_begin, devblock);
 
     for (auto const& entry : exp.list)
@@ -2308,18 +2308,18 @@ auto compiler::emit_opcode(opcode op, std::vector<operand> const& data) -> void
     emit(op, data);
 }
 
-auto compiler::emit_jump(opcode op, std::string const& name) -> void
+auto compiler::emit_jump(opcode op, u32 handle) -> void
 {
-    emit_opcode(op, operand{ label_of(name) });
+    emit_opcode(op, operand{ label_of(handle) });
 }
 
 // every jump of a function has to have somewhere to go before the function is kept
 auto compiler::close_function() -> void
 {
-    for (auto const& [name, id] : label_ids_)
+    for (auto handle = usize{ 0 }; handle < ids_.size(); handle++)
     {
-        if (function_.labels[id] == unplaced)
-            throw error(std::format("couldn't resolve label address of {}", name));
+        if (ids_[handle] != unplaced && function_.labels[ids_[handle]] == unplaced)
+            throw error(std::format("couldn't resolve label address of loc_{}", handle));
     }
 
     assembly_.functions.push_back(std::move(function_));
@@ -2734,42 +2734,46 @@ auto compiler::is_constant_condition(expr const& exp) -> bool
     return false;
 }
 
-// The compiler knows a label by a name of its own making. What the function keeps is
-// the id that name stands for, and the instruction the label ends up before.
-auto compiler::label_of(std::string const& name) -> label
+// A label is a number of the compiler's own making, 0 for none. What the function
+// keeps is the id that number stands for there, given out the first time the
+// label is jumped to or placed, and the instruction the label ends up before.
+auto compiler::label_of(u32 handle) -> label
 {
-    auto const itr = label_ids_.try_emplace(name, static_cast<u32>(function_.labels.size())).first;
+    if (handle >= ids_.size())
+        ids_.resize(handle + usize{ 1 }, unplaced);
 
-    if (itr->second == function_.labels.size())
+    if (ids_[handle] == unplaced)
+    {
+        ids_[handle] = static_cast<u32>(function_.labels.size());
         function_.labels.push_back(unplaced);
+    }
 
-    return label{ itr->second };
+    return label{ ids_[handle] };
 }
 
-auto compiler::insert_label(std::string const& name) -> void
+auto compiler::insert_label(u32 handle) -> void
 {
     auto const at = function_.instructions.size();
 
-    function_.labels[label_of(name).id] = static_cast<u32>(at);
-    placed_.try_emplace(at, name);
+    function_.labels[label_of(handle).id] = static_cast<u32>(at);
+    placed_.try_emplace(at, handle);
 }
 
 // the label that stands here already, or a new one
-auto compiler::insert_label() -> std::string
+auto compiler::insert_label() -> u32
 {
     if (auto const itr = placed_.find(function_.instructions.size()); itr != placed_.end())
         return itr->second;
 
-    auto name = create_label();
+    auto const handle = create_label();
 
-    insert_label(name);
-    return name;
+    insert_label(handle);
+    return handle;
 }
 
-auto compiler::create_label() -> std::string
+auto compiler::create_label() -> u32
 {
-    label_idx_++;
-    return std::format("loc_{}", label_idx_);
+    return ++label_idx_;
 }
 
 } // namespace xsk::gsc::arc

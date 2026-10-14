@@ -123,7 +123,7 @@ auto compiler::emit_decl_function(decl_function const& func) -> void
     continue_blks_.clear();
 
     function_ = function{};
-    label_ids_.clear();
+    ids_.clear();
     placed_.clear();
     function_.name = func.name->value;
 
@@ -745,12 +745,12 @@ auto compiler::emit_stmt_switch(stmt_switch const& stm, scope& scp) -> void
     struct entry_t
     {
         operand value;
-        std::string label;
+        u32 label;
     };
 
     auto cases = std::vector<entry_t>{};
 
-    auto loc_default = std::string{};
+    auto loc_default = u32{ 0 };
     auto has_default = false;
     scope* default_ctx = nullptr;
 
@@ -854,7 +854,7 @@ auto compiler::emit_stmt_default(stmt_default const& stm, scope& /*unused*/) -> 
 
 auto compiler::emit_stmt_break(stmt_break const& stm, scope& scp) -> void
 {
-    if (!can_break_ /*|| scp.abort != scope::abort_none*/ || scp.loc_break.empty())
+    if (!can_break_ /*|| scp.abort != scope::abort_none*/ || scp.loc_break == 0)
         fail(stm.loc(), "illegal break statement");
 
     if (scp.abort == scope::abort_none)
@@ -869,7 +869,7 @@ auto compiler::emit_stmt_break(stmt_break const& stm, scope& scp) -> void
 
 auto compiler::emit_stmt_continue(stmt_continue const& stm, scope& scp) -> void
 {
-    if (!can_continue_ /*|| scp.abort != scope::abort_none*/ || scp.loc_cont.empty())
+    if (!can_continue_ /*|| scp.abort != scope::abort_none*/ || scp.loc_cont == 0)
         fail(stm.loc(), "illegal continue statement");
 
     if (scp.abort == scope::abort_none)
@@ -2322,18 +2322,18 @@ auto compiler::emit_opcode(opcode op, std::vector<operand> const& data) -> void
     emit(op, data);
 }
 
-auto compiler::emit_jump(opcode op, std::string const& name) -> void
+auto compiler::emit_jump(opcode op, u32 handle) -> void
 {
-    emit_opcode(op, operand{ label_of(name) });
+    emit_opcode(op, operand{ label_of(handle) });
 }
 
 // every jump of a function has to have somewhere to go before the function is kept
 auto compiler::close_function() -> void
 {
-    for (auto const& [name, id] : label_ids_)
+    for (auto handle = usize{ 0 }; handle < ids_.size(); handle++)
     {
-        if (function_.labels[id] == unplaced)
-            throw error(std::format("couldn't resolve label address of {}", name));
+        if (ids_[handle] != unplaced && function_.labels[ids_[handle]] == unplaced)
+            throw error(std::format("couldn't resolve label address of loc_{}", handle));
     }
 
     assembly_.functions.push_back(std::move(function_));
@@ -2985,42 +2985,46 @@ auto compiler::is_constant_condition(expr const& exp) -> bool
     return false;
 }
 
-// The compiler knows a label by a name of its own making. What the function keeps is
-// the id that name stands for, and the instruction the label ends up before.
-auto compiler::label_of(std::string const& name) -> label
+// A label is a number of the compiler's own making, 0 for none. What the function
+// keeps is the id that number stands for there, given out the first time the
+// label is jumped to or placed, and the instruction the label ends up before.
+auto compiler::label_of(u32 handle) -> label
 {
-    auto const itr = label_ids_.try_emplace(name, static_cast<u32>(function_.labels.size())).first;
+    if (handle >= ids_.size())
+        ids_.resize(handle + usize{ 1 }, unplaced);
 
-    if (itr->second == function_.labels.size())
+    if (ids_[handle] == unplaced)
+    {
+        ids_[handle] = static_cast<u32>(function_.labels.size());
         function_.labels.push_back(unplaced);
+    }
 
-    return label{ itr->second };
+    return label{ ids_[handle] };
 }
 
-auto compiler::insert_label(std::string const& name) -> void
+auto compiler::insert_label(u32 handle) -> void
 {
     auto const at = function_.instructions.size();
 
-    function_.labels[label_of(name).id] = static_cast<u32>(at);
-    placed_.try_emplace(at, name);
+    function_.labels[label_of(handle).id] = static_cast<u32>(at);
+    placed_.try_emplace(at, handle);
 }
 
 // the label that stands here already, or a new one
-auto compiler::insert_label() -> std::string
+auto compiler::insert_label() -> u32
 {
     if (auto const itr = placed_.find(function_.instructions.size()); itr != placed_.end())
         return itr->second;
 
-    auto name = create_label();
+    auto const handle = create_label();
 
-    insert_label(name);
-    return name;
+    insert_label(handle);
+    return handle;
 }
 
-auto compiler::create_label() -> std::string
+auto compiler::create_label() -> u32
 {
-    label_idx_++;
-    return std::format("loc_{}", label_idx_);
+    return ++label_idx_;
 }
 
 } // namespace xsk::gsc::iw

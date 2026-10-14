@@ -896,27 +896,27 @@ stmt_clear::stmt_clear(location const& loc, std::string const& index) : stmt{ ty
 {
 }
 
-stmt_jmp::stmt_jmp(location const& loc, std::string const& value) : stmt{ type::stmt_jmp, loc }, value{ value }
+stmt_jmp::stmt_jmp(location const& loc, u32 value) : stmt{ type::stmt_jmp, loc }, value{ value }
 {
 }
 
-stmt_jmp_back::stmt_jmp_back(location const& loc, std::string const& value) : stmt{ type::stmt_jmp_back, loc }, value{ value }
+stmt_jmp_back::stmt_jmp_back(location const& loc, u32 value) : stmt{ type::stmt_jmp_back, loc }, value{ value }
 {
 }
 
-stmt_jmp_cond::stmt_jmp_cond(location const& loc, expr::ptr test, std::string const& value) : stmt{ type::stmt_jmp_cond, loc }, test{ std::move(test) }, value{ value }
+stmt_jmp_cond::stmt_jmp_cond(location const& loc, expr::ptr test, u32 value) : stmt{ type::stmt_jmp_cond, loc }, test{ std::move(test) }, value{ value }
 {
 }
 
-stmt_jmp_true::stmt_jmp_true(location const& loc, expr::ptr test, std::string const& value) : stmt{ type::stmt_jmp_true, loc }, test{ std::move(test) }, value{ value }
+stmt_jmp_true::stmt_jmp_true(location const& loc, expr::ptr test, u32 value) : stmt{ type::stmt_jmp_true, loc }, test{ std::move(test) }, value{ value }
 {
 }
 
-stmt_jmp_false::stmt_jmp_false(location const& loc, expr::ptr test, std::string const& value) : stmt{ type::stmt_jmp_false, loc }, test{ std::move(test) }, value{ value }
+stmt_jmp_false::stmt_jmp_false(location const& loc, expr::ptr test, u32 value) : stmt{ type::stmt_jmp_false, loc }, test{ std::move(test) }, value{ value }
 {
 }
 
-stmt_jmp_switch::stmt_jmp_switch(location const& loc, expr::ptr test, std::string const& value) : stmt{ type::stmt_jmp_switch, loc }, test{ std::move(test) }, value{ value }
+stmt_jmp_switch::stmt_jmp_switch(location const& loc, expr::ptr test, u32 value) : stmt{ type::stmt_jmp_switch, loc }, test{ std::move(test) }, value{ value }
 {
 }
 
@@ -924,7 +924,7 @@ stmt_jmp_endswitch::stmt_jmp_endswitch(location const& loc) : stmt{ type::stmt_j
 {
 }
 
-stmt_jmp_dev::stmt_jmp_dev(location const& loc, std::string const& value) : stmt{ type::stmt_jmp_dev, loc }, value{ value }
+stmt_jmp_dev::stmt_jmp_dev(location const& loc, u32 value) : stmt{ type::stmt_jmp_dev, loc }, value{ value }
 {
 }
 

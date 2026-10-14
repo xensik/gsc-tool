@@ -17,8 +17,8 @@ disassembler::disassembler(engine const* eng) : eng_{ eng }
 
 auto disassembler::disassemble(std::span<u8 const> script, std::span<u8 const> stack) -> assembly
 {
-    script_ = utils::reader{ script.data(), script.size(), eng_->big_endian };
-    stack_ = utils::reader{ stack.data(), stack.size(), eng_->big_endian };
+    script_ = utils::reader{ script, eng_->big_endian };
+    stack_ = utils::reader{ stack, eng_->big_endian };
     out_ = assembly{};
     pending_.clear();
 

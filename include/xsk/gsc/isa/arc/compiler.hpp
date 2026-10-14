@@ -30,14 +30,14 @@ private:
             abort_return = 3,
         };
 
-        std::string end;
-        std::string cnt;
-        std::string brk;
+        u32 end{};
+        u32 cnt{};
+        u32 brk{};
         abort_type abort{ abort_none };
         bool is_dev{ false };
 
         scope() = default;
-        scope(std::string const& brk, std::string const& cnt) : cnt{ cnt }, brk{ brk } {}
+        scope(u32 brk, u32 cnt) : cnt{ cnt }, brk{ brk } {}
     };
 
     struct class_info
@@ -52,8 +52,8 @@ private:
     diagnostics* diag_;
     assembly assembly_;
     function function_;
-    std::unordered_map<std::string, u32> label_ids_; // by the name the compiler gave the label
-    std::unordered_map<usize, std::string> placed_;  // by the instruction a label stands before
+    std::vector<u32> ids_;                  // by the compiler's number for a label, its id in the function
+    std::unordered_map<usize, u32> placed_; // by the instruction a label stands before, the compiler's number
     std::vector<std::string> localfuncs_;
     std::vector<std::string> stackframe_;
     std::vector<scope> scopes_;
@@ -62,10 +62,10 @@ private:
     std::string animtree_;
     std::string namespace_;
     std::string extension_;
-    std::string end_label_;
+    u32 end_label_{};
     class_info const* class_{};
     sourcepos debug_pos_{};
-    usize label_idx_{};
+    u32 label_idx_{};
     bool can_break_{};
     bool can_continue_{};
     bool developer_thread_{};
@@ -97,7 +97,7 @@ private:
     auto emit_stmt_waittill(stmt_waittill const& stm) -> void;
     auto emit_stmt_waittillmatch(stmt_waittillmatch const& stm) -> void;
     auto emit_stmt_waittillframeend(stmt_waittillframeend const& stm) -> void;
-    auto emit_expr_test(expr const& exp, std::string const& loc) -> void;
+    auto emit_expr_test(expr const& exp, u32 loc) -> void;
     auto emit_stmt_if(stmt_if const& stm) -> void;
     auto emit_stmt_ifelse(stmt_ifelse const& stm) -> void;
     auto emit_stmt_while(stmt_while const& stm) -> void;
@@ -133,7 +133,7 @@ private:
     auto emit_expr_method(expr_method const& exp, bool is_stmt) -> void;
     auto emit_expr_method_pointer(expr_pointer const& exp, expr const& obj, bool is_stmt) -> void;
     auto emit_expr_method_function(expr_function const& exp, expr const& obj, bool is_stmt) -> void;
-    auto emit_expr_parameters(expr_parameters const& exp, std::string const& devblock) -> void;
+    auto emit_expr_parameters(expr_parameters const& exp, u32 devblock) -> void;
     auto emit_expr_arguments(expr_arguments const& exp) -> void;
     auto emit_expr_isdefined(expr_isdefined const& exp) -> void;
     auto emit_expr_vectorscale(expr_vectorscale const& exp) -> void;
@@ -182,9 +182,9 @@ private:
     auto emit_opcode(opcode op, operand data) -> void;
     auto emit_opcode(opcode op, std::initializer_list<operand> data) -> void;
     auto emit_opcode(opcode op, std::vector<operand> const& data) -> void;
-    auto emit_jump(opcode op, std::string const& name) -> void;
+    auto emit_jump(opcode op, u32 handle) -> void;
     auto close_function() -> void;
-    auto label_of(std::string const& name) -> label;
+    auto label_of(u32 handle) -> label;
     auto process_function(decl_function const& func) -> void;
     auto process_stmt(stmt const& stm) -> void;
     auto process_stmt_list(stmt_list const& stm) -> void;
@@ -208,9 +208,9 @@ private:
     auto variable_register(expr_identifier const& exp, bool param = false) -> void;
     auto variable_access(expr_identifier const& exp) -> u8;
     auto is_constant_condition(expr const& exp) -> bool;
-    auto insert_label(std::string const& name) -> void;
-    auto insert_label() -> std::string;
-    auto create_label() -> std::string;
+    auto insert_label(u32 handle) -> void;
+    auto insert_label() -> u32;
+    auto create_label() -> u32;
 };
 
 } // namespace xsk::gsc::arc
