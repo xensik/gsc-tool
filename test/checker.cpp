@@ -366,6 +366,7 @@ TEST_CASE("checker: a Call of Duty script's functions come before the engine's",
         auto const text = "print(){}\nmain(){ print(); thread print(); }\n";
 
         REQUIRE(check(text, dialect::iw1, {}, iw5()).messages() == messages{});
+        REQUIRE(check(text, dialect::iw2, {}, iw5()).messages() == messages{});
         REQUIRE(check(text, dialect::iw3, {}, iw5()).messages() == messages{});
         REQUIRE(check(text, dialect::iw4, {}, iw5()).diag.errors > 0);
         REQUIRE(check(text, dialect::iw5, {}, iw5()).diag.errors > 0);

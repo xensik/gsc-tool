@@ -256,11 +256,32 @@ TEST_CASE("parser: Call of Duty is the baseline, what came after needs its flag"
     }
 }
 
+TEST_CASE("parser: Call of Duty 2 speaks Call of Duty 4's language", "[parser][feature]")
+{
+    SECTION("its own: #include, waittillframeend, prof_begin as a statement, a /# #/ branch body")
+    {
+        auto const res = parse("#include maps\\_utility;\nmain(){ waittillframeend; prof_begin( \"x\" ); prof_end( \"x\" ); a = []; if ( a ) /# b = 1; #/ }\n", dialect::iw2);
+        REQUIRE(res.diag.list.empty());
+    }
+
+    SECTION("what it does not have")
+    {
+        auto const text = GENERATE(as<std::string>{},
+                                   "main(){ do { wait 1; } while( 1 ); }\n",
+                                   "main(){ a = (int) b; }\n",
+                                   "main(){ self f( , a ); }\n",
+                                   "main(){ foreach ( p in level.players ) p f(); }\n");
+
+        CAPTURE(text);
+        REQUIRE(parse(text, dialect::iw2).diag.errors > 0);
+    }
+}
+
 TEST_CASE("parser: Call of Duty 4 drops what Call of Duty had and keeps the baseline otherwise", "[parser][feature]")
 {
-    SECTION("its own: #include, waittillframeend, prof_begin as a statement")
+    SECTION("its own: #include, waittillframeend, prof_begin as a statement, a /# #/ branch body")
     {
-        auto const res = parse("#include maps\\_utility;\nmain(){ waittillframeend; prof_begin( \"x\" ); prof_end( \"x\" ); a = []; }\n", dialect::iw3);
+        auto const res = parse("#include maps\\_utility;\nmain(){ waittillframeend; prof_begin( \"x\" ); prof_end( \"x\" ); a = []; if ( a ) /# b = 1; #/ }\n", dialect::iw3);
         REQUIRE(res.diag.list.empty());
     }
 
@@ -279,7 +300,7 @@ TEST_CASE("parser: Call of Duty 4 drops what Call of Duty had and keeps the base
 
 TEST_CASE("parser: Modern Warfare 2 adds to Call of Duty 4 what its compiler builds", "[parser][feature]")
 {
-    SECTION("its own: foreach, childthread, thisthread, file constants, a /# #/ branch body")
+    SECTION("its own: foreach, childthread, thisthread, file constants")
     {
         auto const res = parse("#include maps\\_utility;\nlimit = 3;\nmain(){ foreach ( p in level.players ) p childthread f(); foreach ( k, v in level.players ) v = thisthread; if ( 1 ) /# b = 1; #/ waittillframeend; c = []; }\nf(){}\n", dialect::iw4);
         REQUIRE(res.diag.errors == 0);

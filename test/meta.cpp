@@ -30,7 +30,7 @@ TEST_CASE("meta: a generated table is found by engine, and a builtin in it by na
         auto const* spawn = lib->find("spawn", false);
 
         REQUIRE(spawn != nullptr);
-        REQUIRE(spawn->params.size() == 3);
+        REQUIRE(spawn->params.size() == 5);
         REQUIRE(spawn->required == 2);
         REQUIRE(spawn->checked);
         REQUIRE(spawn->params[1].type == value_type::vector);
@@ -39,18 +39,19 @@ TEST_CASE("meta: a generated table is found by engine, and a builtin in it by na
         auto const* shader = lib->find("setshader", true);
 
         REQUIRE(shader->on == "hudelem");
-        REQUIRE(shader->params[1].name == "optional_width");
+        REQUIRE(shader->params[1].name == "width");
+        REQUIRE(shader->bounded);
         REQUIRE(lib->find("iprintln", false)->variadic);
         REQUIRE(lib->find("print", false)->dev);
     }
 
-    SECTION("a builtin the source has no code for says nothing it could be checked by")
+    SECTION("a builtin the server leaves empty reads nothing, and is no error to pass more")
     {
-        auto const* stub = lib->find("print3d", false);
+        auto const* stub = lib->find("setplayerteamrank", false);
 
         REQUIRE(stub != nullptr);
         REQUIRE(stub->params.empty());
-        REQUIRE_FALSE(stub->checked);
+        REQUIRE_FALSE(stub->bounded);
     }
 }
 

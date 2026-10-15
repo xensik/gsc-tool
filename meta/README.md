@@ -247,7 +247,7 @@ parameter is (`if ( !I_stricmp( String, "weapon" ) )`), optional.
 |---|---|---|---|
 | `iw1` | curated from the single player `gamex86.dll` and the multiplayer `main/game_mp_x86.dll`, read builtin by builtin in IDA | curated | 414, 54 multiplayer only |
 | `uo` | curated from the single player `uo_gamex86.dll` and the multiplayer `uo/uo_game_mp_x86.dll`, the same way | curated | 450, 73 multiplayer only |
-| `iw2` | [voron00/CoD2rev_Server](https://github.com/voron00/CoD2rev_Server) @ `19e9c64`, the dedicated server | native | 293, 15 with no code |
+| `iw2` | curated from [voron00/CoD2rev_Server](https://github.com/voron00/CoD2rev_Server) @ `19e9c64`, the dedicated server, read builtin by builtin | curated | 293, multiplayer only |
 | `iw3` | curated from KisakCOD @ `b3199b90`, its single and multiplayer builds read builtin by builtin | curated | 813, 105 multiplayer only |
 | `iw4` | curated from mw2-decomp @ `0c8c60a42`, a reconstruction of `iw4mp.exe`, read builtin by builtin | curated | 725, multiplayer only |
 | `iw6` | curated from the IDA database of `iw6_ds.exe`, the Ghosts dedicated server, read builtin by builtin | curated | 1163, 54 the server leaves empty |
@@ -257,6 +257,14 @@ Checked against what shipped: the 807 Call of Duty scripts of its `.pk3`s pass
 Ghosts below); the 315 United Offensive scripts pass 31,802, of which 4 do
 (`getent` again, and a `getnodearray` without its key). Calls with more arguments
 than listed go to builtins that ignore them.
+
+Call of Duty 2's 622 scripts, from the `.iwd`s of the game, pass 23,265 calls,
+of which 2 pass too few (`getent` again). The source is the multiplayer server
+alone: the 65 multiplayer scripts call nothing it lacks, and the single player
+ones call 232 names it has not (actors, animation, vehicles, nodes, `getdebugcvar`,
+`setsavedcvar`, `objective_string`). Where single player reads more, the scripts
+pass it and the entry does not list it: `playsound` with a notify, `objective_add`
+with a text.
 
 Call of Duty 4's 823 scripts, the curated `raw` and `raw_sp` of a fastfile dump,
 pass 39,655 calls, of which 2 pass too few (`getent` again).

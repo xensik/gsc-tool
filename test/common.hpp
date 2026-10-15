@@ -21,6 +21,7 @@ enum class dialect
 {
     iw1,
     uo,
+    iw2,
     iw3,
     iw4,
     iw5,
@@ -35,6 +36,7 @@ inline auto dialect_of(dialect d) -> gsc::dialect const&
     {
         case dialect::iw1: return *gsc::dialect::find("iw1");
         case dialect::uo: return *gsc::dialect::find("uo");
+        case dialect::iw2: return *gsc::dialect::find("iw2");
         case dialect::iw3: return *gsc::dialect::find("iw3");
         case dialect::iw4: return *gsc::dialect::find("iw4");
         case dialect::t6: return *gsc::dialect::find("t6");
