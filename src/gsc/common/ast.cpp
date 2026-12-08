@@ -590,7 +590,7 @@ stmt_comp::stmt_comp(location const& loc, stmt_list::ptr block) : stmt{ type::st
 {
 }
 
-stmt_dev::stmt_dev(location const& loc, stmt_list::ptr block) : stmt{ type::stmt_dev, loc }, block{ std::move(block) }
+stmt_dev::stmt_dev(location const& loc, stmt_list::ptr block, u8 level) : stmt{ type::stmt_dev, loc }, block{ std::move(block) }, level{ level }
 {
 }
 
@@ -762,11 +762,11 @@ decl_usingtree::decl_usingtree(location const& loc, expr_string::ptr name) : dec
 {
 }
 
-decl_dev_begin::decl_dev_begin(location const& loc) : decl{ type::decl_dev_begin, loc }
+decl_dev_begin::decl_dev_begin(location const& loc, u8 level) : decl{ type::decl_dev_begin, loc }, level{ level }
 {
 }
 
-decl_dev_end::decl_dev_end(location const& loc) : decl{ type::decl_dev_end, loc }
+decl_dev_end::decl_dev_end(location const& loc, u8 level) : decl{ type::decl_dev_end, loc }, level{ level }
 {
 }
 

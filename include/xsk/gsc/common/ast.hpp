@@ -746,8 +746,9 @@ struct stmt_dev final : public stmt
     using ptr = std::unique_ptr<stmt_dev>;
 
     stmt_list::ptr block;
+    u8 level; // developer_script value that runs it: 1 for '/# #/', 2 for '/$ $/'
 
-    stmt_dev(location const& loc, stmt_list::ptr block);
+    stmt_dev(location const& loc, stmt_list::ptr block, u8 level);
     XSK_GSC_AST_MAKE(stmt_dev)
 };
 
@@ -1176,7 +1177,9 @@ struct decl_dev_begin final : public decl
 {
     using ptr = std::unique_ptr<decl_dev_begin>;
 
-    explicit decl_dev_begin(location const& loc);
+    u8 level; // as in stmt_dev
+
+    decl_dev_begin(location const& loc, u8 level);
     XSK_GSC_AST_MAKE(decl_dev_begin)
 };
 
@@ -1184,7 +1187,9 @@ struct decl_dev_end final : public decl
 {
     using ptr = std::unique_ptr<decl_dev_end>;
 
-    explicit decl_dev_end(location const& loc);
+    u8 level; // as in stmt_dev
+
+    decl_dev_end(location const& loc, u8 level);
     XSK_GSC_AST_MAKE(decl_dev_end)
 };
 

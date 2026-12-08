@@ -45,7 +45,7 @@ A utility to compile & decompile IW engine game scripts.
 
     ``-y, --dry`` Dry run (do not write files).
 
-    ``-d, --dev`` Enable developer mode (dev blocks & generate bytecode map).
+    ``-d, --dev[=<level>]`` Enable developer mode (dev blocks & generate bytecode map). The level matches the game's `developer_script` dvar: `-d` is 1 and keeps `/# #/` blocks, `--dev=2` also keeps the `/$ $/` blocks of s1, s2, h1 and h2.
 
     ``-z, --zonetool`` Enable zonetool mode (use .cgsc files).
 

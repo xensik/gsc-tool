@@ -70,6 +70,8 @@ struct token
 
         DEVBEGIN,
         DEVEND,
+        DEVBEGIN2,
+        DEVEND2,
         INLINE,
         INCLUDE,
         USINGTREE,
