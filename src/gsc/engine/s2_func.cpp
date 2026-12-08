@@ -731,7 +731,7 @@ extern std::array<std::pair<u16, char const*>, func_count> const func_list
     { 0x2CF, "_func_2CF" },
     { 0x2D0, "_func_2D0" },
     { 0x2D1, "_func_2D1" },
-    { 0x2D2, "isdefined" },
+    { 0x2D2, "_func_2D2" },
     { 0x2D3, "_func_2D3" },
     { 0x2D4, "_func_2D4" },
     { 0x2D5, "_func_2D5" },
