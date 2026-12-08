@@ -36,11 +36,13 @@ public:
     auto disassembler() -> disassembler& { return disassembler_; }
     auto compiler() -> compiler& { return compiler_; }
     auto decompiler() -> decompiler& { return decompiler_; }
+    auto defines() const -> std::string const& { return defines_; }
+    auto defines_name() const -> std::string const& { return defines_name_; }
 
     auto fixup(const bool value) -> void { fixup_ = value; }
     auto fixup() const -> bool { return fixup_; }
 
-    auto init(arc::build build, fs_callback callback) -> void;
+    auto init(arc::build build, fs_callback callback, std::vector<std::string> const& defines = {}) -> void;
     auto cleanup() -> void;
     auto engine_name() const -> std::string_view;
 
@@ -62,6 +64,11 @@ protected:
     arc::system system_;
     arc::instance instance_;
     u64 magic_;
+    // Command line macros as '#define' lines, and the file name their tokens point
+    // at. Declared before the stages because the parser builds a preprocessor, which
+    // reads them, while the context is still being constructed.
+    std::string defines_;
+    std::string defines_name_{ "<command line>" };
     arc::printer printer_;
     arc::parser parser_;
     arc::assembler assembler_;

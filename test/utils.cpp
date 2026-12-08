@@ -216,4 +216,29 @@ TEST_CASE("string: assembly operands round trip", "[utils][string]")
     REQUIRE_THROWS_AS(utils::string::parse_operands("OP_GetString \"open"), utils::string::error);
 }
 
+TEST_CASE("string: make_defines", "[utils][string]")
+{
+    using strings = std::vector<std::string>;
+
+    SECTION("NAME alone is 1, as clang takes -D")
+    {
+        REQUIRE(string::make_defines(strings{ "FOO" }) == "#define FOO 1\n");
+    }
+
+    SECTION("everything after the first '=' is the value")
+    {
+        REQUIRE(string::make_defines(strings{ "X=" }) == "#define X \n");
+        REQUIRE(string::make_defines(strings{ "X=a=b" }) == "#define X a=b\n");
+        REQUIRE(string::make_defines(strings{ "S=\"WORLD\"" }) == "#define S \"WORLD\"\n");
+        REQUIRE(string::make_defines(strings{ "F(a,b)=a+b" }) == "#define F(a,b) a+b\n");
+        REQUIRE(string::make_defines(strings{ "A", "B=2" }) == "#define A 1\n#define B 2\n");
+    }
+
+    SECTION("a bad name or a line break is rejected")
+    {
+        for (auto const* arg : { "", "=1", "1X", "A B", "A-B=1", "X=1\n#define Y", "X=1\r" })
+            REQUIRE_THROWS_AS(string::make_defines(strings{ arg }), string::error);
+    }
+}
+
 } // namespace xsk::test

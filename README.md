@@ -51,6 +51,8 @@ A utility to compile & decompile IW engine game scripts.
 
     ``--t6fixup`` Decompile t6 files from broken compilers.
 
+    ``-D, --define <NAME[=VALUE]>`` Define a preprocessor macro, as if the script started with `#define NAME VALUE`. Repeatable. `NAME` alone defines it as `1`, and `NAME(args)=...` makes a function-like macro. The shell strips quotes, so a string value needs them escaped: `-D 'NAME="text"'`.
+
     ``-h, --help`` Display help.
 
     ``-v, --version`` Display version.

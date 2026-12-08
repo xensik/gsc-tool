@@ -348,4 +348,34 @@ auto string::float_string(float value, bool toint) -> std::string
     }
 }
 
+// Turns command line macros, NAME or NAME=VALUE as clang takes them, into the
+// '#define' lines the preprocessor reads before the script. A bare NAME means 1.
+// The name may carry a parameter list, F(x)=x; the preprocessor checks that part.
+auto string::make_defines(std::vector<std::string> const& args) -> std::string
+{
+    auto out = std::string{};
+
+    for (auto const& arg : args)
+    {
+        auto const eq = arg.find('=');
+        auto const name = std::string_view{ arg }.substr(0, eq);
+        auto const value = eq == std::string::npos ? std::string_view{ "1" } : std::string_view{ arg }.substr(eq + 1);
+
+        auto const is_head = [](char c) { return c == '_' || std::isalpha(static_cast<unsigned char>(c)); };
+        auto const is_body = [](char c) { return c == '_' || std::isalnum(static_cast<unsigned char>(c)); };
+        auto const end = std::ranges::find_if_not(name.begin() + (name.empty() ? 0 : 1), name.end(), is_body);
+
+        if (name.empty() || !is_head(name.front()) || (end != name.end() && *end != '('))
+            throw error(std::format("invalid macro name in define '{}'", arg));
+
+        // a line break would end the directive and start another one
+        if (arg.find_first_of("\r\n") != std::string::npos)
+            throw error(std::format("line break in define '{}'", name));
+
+        out.append(std::format("#define {} {}\n", name, value));
+    }
+
+    return out;
+}
+
 } // namespace xsk::utils

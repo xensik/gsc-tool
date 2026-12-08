@@ -418,7 +418,82 @@ TEMPLATE_TEST_CASE("ppr: unsupported and unknown directives", "[ppr]", BOTH)
     }
 }
 
-// --- especificos ---
+// A context built per case: the defines are fixed at init, and the shared ctx<C>()
+// has none.
+template <typename Ctx>
+auto ctx_defs(std::vector<std::string> const& defines) -> std::unique_ptr<Ctx>
+{
+    auto c = std::make_unique<Ctx>(fam<Ctx>::instance::server);
+    c->init(fam<Ctx>::build::prod, nullptr, defines);
+    return c;
+}
+
+TEMPLATE_TEST_CASE("ppr: command line defines", "[ppr]", BOTH)
+{
+    using ppr_error = typename fam<TestType>::ppr_error;
+
+    SECTION("NAME alone is 1, in code and in #if")
+    {
+        auto const c = ctx_defs<TestType>({ "FOO" });
+        REQUIRE(ppr_text<TestType>("FOO\n#if FOO\ny\n#endif\n", c.get()) == "1 y");
+    }
+
+    SECTION("values: empty, string, function-like, with a comma")
+    {
+        auto const c = ctx_defs<TestType>({ "E=", "S=\"WORLD\"", "F(a,b)=a+b", "X=1,2" });
+        REQUIRE(ppr_text<TestType>("E;\n#ifdef E\ny\n#endif\n", c.get()) == "; y");
+        auto const str = ppr_all<TestType>("S\n", c.get());
+        REQUIRE(str.size() == 1);
+        REQUIRE(str[0].type == fam<TestType>::token::STRING);
+        REQUIRE(str[0].data == "WORLD");
+        REQUIRE(ppr_text<TestType>("F(1, 2)\n", c.get()) == "1 + 2");
+        REQUIRE(ppr_text<TestType>("X\n", c.get()) == "1 , 2");
+    }
+
+    SECTION("they can use each other, in any order")
+    {
+        auto const c = ctx_defs<TestType>({ "A=B", "B=2" });
+        REQUIRE(ppr_text<TestType>("A\n", c.get()) == "2");
+    }
+
+    SECTION("a script default guarded by #ifndef gives way")
+    {
+        auto const c = ctx_defs<TestType>({ "X=5" });
+        REQUIRE(ppr_text<TestType>("#ifndef X\n#define X 0\n#endif\nX\n", c.get()) == "5");
+        REQUIRE(ppr_text<TestType>("#undef X\nX\n", c.get()) == "X");
+    }
+
+    SECTION("the script's own lines and file name are untouched")
+    {
+        auto const c = ctx_defs<TestType>({ "A", "B" });
+        auto const toks = ppr_all<TestType>("\n__LINE__ __FILE__\n", c.get());
+        REQUIRE(toks.size() == 2);
+        REQUIRE(toks[0].data == "2");
+        REQUIRE(toks[1].data == test_file());
+    }
+
+    SECTION("redefinition is an error, as for any macro")
+    {
+        REQUIRE_THROWS_AS(ppr_all<TestType>("#define X 0\n", ctx_defs<TestType>({ "X" }).get()), ppr_error);
+        REQUIRE_THROWS_AS(ppr_all<TestType>("ok\n", ctx_defs<TestType>({ "X=1", "X=2" }).get()), ppr_error);
+        REQUIRE_THROWS_AS(ppr_all<TestType>("ok\n", ctx_defs<TestType>({ "__FILE__" }).get()), ppr_error);
+    }
+
+    SECTION("errors point at the command line")
+    {
+        try
+        {
+            ppr_all<TestType>("ok\n", ctx_defs<TestType>({ "A", "F(a,a)=a" }).get());
+            FAIL("expected a ppr_error");
+        }
+        catch (ppr_error const& e)
+        {
+            REQUIRE_THAT(e.what(), Catch::Matchers::ContainsSubstring("<command line>:2"));
+        }
+    }
+}
+
+// --- engine specific ---
 
 TEST_CASE("ppr gsc: the engine name is predefined", "[ppr][gsc][feature]")
 {
@@ -427,6 +502,19 @@ TEST_CASE("ppr gsc: the engine name is predefined", "[ppr][gsc][feature]")
     REQUIRE(ppr_text<gsc_ctx>("#ifdef IW5\ny\n#endif\n") == "y");
     REQUIRE(ppr_text<gsc_ctx>("#ifdef iw5\ny\n#endif\n").empty());
     REQUIRE(ppr_text<gsc_ctx>("#ifdef T6\ny\n#endif\n").empty());
+}
+
+TEST_CASE("ppr gsc: command line defines reach #inline headers", "[ppr][gsc]")
+{
+    auto c = std::make_unique<gsc_ctx>(gsc::instance::server);
+    auto const header = std::string{ "f()\n{\n    return VALUE;\n}\n" };
+    auto const read = [&header](gsc::context const*, std::string const&) {
+        return std::pair{ gsc::buffer{}, std::vector<u8>{ header.begin(), header.end() } };
+    };
+
+    c->init(gsc::build::prod, read, { "VALUE=42" });
+
+    REQUIRE(print_src<gsc_ctx>("#inline foo;\n", c.get()).find("return 42;") != std::string::npos);
 }
 
 TEST_CASE("ppr arc: the engine name is predefined", "[ppr][arc][feature]")
