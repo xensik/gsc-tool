@@ -110,6 +110,85 @@ main( x )
     REQUIRE(std::count(code.begin(), code.end(), "OP_vector") == 0);
 }
 
+// '/#' blocks belong to developer_script 1 and '/$' blocks to developer_script 2, which
+// runs both. Each build level keeps what that value of the dvar would run.
+
+TEST_CASE("compiler: gsc dev block levels", "[compiler][gsc][feature]")
+{
+    using h1_ctx = gsc::h1::context;
+
+    auto const src = std::string_view{ R"(
+main()
+{
+    a = 11;
+/#
+    b = 12;
+#/
+/$
+    c = 13;
+$/
+}
+
+/$
+dev2()
+{
+}
+$/
+)" };
+
+    auto const build = [&](gsc::build level) {
+        auto c = std::make_unique<h1_ctx>(gsc::instance::server);
+        c->init(level, nullptr);
+        auto data = std::vector<u8>{ src.begin(), src.end() };
+        auto const out = c->compiler().compile("maps/demo", data);
+        auto code = lines{};
+
+        for (auto const& func : out->functions)
+        {
+            code.push_back(func->name);
+
+            for (auto const& inst : func->instructions)
+            {
+                auto line = c->opcode_name(inst->opcode);
+
+                for (auto const& entry : inst->data)
+                    line += " " + entry;
+
+                code.push_back(std::move(line));
+            }
+        }
+
+        return code;
+    };
+
+    auto const has = [](lines const& code, std::string_view line) { return std::find(code.begin(), code.end(), line) != code.end(); };
+
+    SECTION("prod drops both")
+    {
+        auto const code = build(gsc::build::prod);
+        REQUIRE(has(code, "OP_GetByte 11"));
+        REQUIRE_FALSE(has(code, "OP_GetByte 12"));
+        REQUIRE_FALSE(has(code, "OP_GetByte 13"));
+        REQUIRE_FALSE(has(code, "dev2"));
+    }
+
+    SECTION("level 1 keeps '/#' only")
+    {
+        auto const code = build(gsc::build::dev);
+        REQUIRE(has(code, "OP_GetByte 12"));
+        REQUIRE_FALSE(has(code, "OP_GetByte 13"));
+        REQUIRE_FALSE(has(code, "dev2"));
+    }
+
+    SECTION("level 2 keeps both")
+    {
+        auto const code = build(gsc::build::dev2);
+        REQUIRE(has(code, "OP_GetByte 12"));
+        REQUIRE(has(code, "OP_GetByte 13"));
+        REQUIRE(has(code, "dev2"));
+    }
+}
+
 // T6 has an opcode for each of these where later engines make an ordinary call, so each
 // one takes exactly one expression and leaves its own opcode behind it.
 

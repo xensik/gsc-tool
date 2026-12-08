@@ -29,10 +29,12 @@ enum class instance : u8
 
 enum class build : u8
 {
-    prod       = 0,
-    dev_blocks = 1 << 0,
-    dev_maps   = 1 << 1,
-    dev        = dev_blocks | dev_maps,
+    prod        = 0,
+    dev_blocks  = 1 << 0, // '/# #/' blocks, developer_script 1
+    dev_maps    = 1 << 1,
+    dev_blocks2 = 1 << 2, // '/$ $/' blocks, developer_script 2
+    dev         = dev_blocks | dev_maps,
+    dev2        = dev | dev_blocks2,
 };
 
 inline auto operator&(build lhs, build rhs) -> build
@@ -86,6 +88,7 @@ struct feature
         farcall    = 1 << 10, // iw9 new call system
         foreach    = 1 << 11, // iw9 foreach
         anim8      = 1 << 12, // animation ref size 8
+        dev2       = 1 << 13, // /$ $/ dev blocks (developer_script 2)
     };
 
     feature(const values value) : value_(value) {}

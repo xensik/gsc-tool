@@ -33,7 +33,7 @@ auto compiler::emit_program(program const& prog) -> void
     includes_.clear();
     localfuncs_.clear();
     constants_.clear();
-    developer_thread_ = false;
+    developer_thread_ = 0;
     animload_ = false;
     animname_ = {};
     index_ = 1;
@@ -57,13 +57,13 @@ auto compiler::emit_program(program const& prog) -> void
     {
         if (dec->is<decl_dev_begin>())
         {
-            developer_thread_ = true;
+            developer_thread_ = dec->as<decl_dev_begin>().level;
             continue;
         }
 
         if (dec->is<decl_dev_end>())
         {
-            developer_thread_ = false;
+            developer_thread_ = 0;
             continue;
         }
 
@@ -89,7 +89,7 @@ auto compiler::emit_program(program const& prog) -> void
         }
     }
 
-    developer_thread_ = false;
+    developer_thread_ = 0;
 
     for (auto const& dec : prog.declarations)
     {
@@ -97,24 +97,31 @@ auto compiler::emit_program(program const& prog) -> void
     }
 }
 
-// A '/# #/' block is developer-only code. It is lexed and parsed in both builds so that
-// its syntax is checked either way, and a prod build drops it here instead.
+// A '/# #/' block is developer-only code. It is lexed and parsed in every build so that
+// its syntax is checked either way, and a build without it drops it here instead.
 auto compiler::drop_dev() const -> bool
 {
-    return developer_thread_ && (ctx_->build() & build::dev_blocks) == build::prod;
+    return developer_thread_ != 0 && !keep_dev(developer_thread_);
+}
+
+// Level 1 is '/# #/', kept from developer_script 1. Level 2 is '/$ $/', kept only
+// from developer_script 2.
+auto compiler::keep_dev(u8 level) const -> bool
+{
+    return (ctx_->build() & (level == 2 ? build::dev_blocks2 : build::dev_blocks)) != build::prod;
 }
 
 auto compiler::emit_decl(decl const& dec) -> void
 {
     if (dec.is<decl_dev_begin>())
     {
-        developer_thread_ = true;
+        developer_thread_ = dec.as<decl_dev_begin>().level;
         return;
     }
 
     if (dec.is<decl_dev_end>())
     {
-        developer_thread_ = false;
+        developer_thread_ = 0;
         return;
     }
 
@@ -290,7 +297,7 @@ auto compiler::emit_stmt_list(stmt_list const& stm, scope& scp, bool last) -> vo
 
     for (auto const& entry : stm.list)
     {
-        if (!(entry->is<stmt_dev>() && (ctx_->build() & build::dev_blocks) == build::prod))
+        if (!(entry->is<stmt_dev>() && !keep_dev(entry->as<stmt_dev>().level)))
             tail = entry.get();
     }
 
@@ -307,7 +314,7 @@ auto compiler::emit_stmt_comp(stmt_comp const& stm, scope& scp, bool last) -> vo
 
 auto compiler::emit_stmt_dev(stmt_dev const& stm, scope& scp, bool last) -> void
 {
-    if ((ctx_->build() & build::dev_blocks) == build::prod)
+    if (!keep_dev(stm.level))
         return;
 
     emit_stmt_list(*stm.block, scp, last);
@@ -2482,7 +2489,7 @@ auto compiler::process_stmt_dev(stmt_dev const& stm, scope& scp) -> void
 {
     // Dropped code declares no locals, so a prod build must not walk it: the variables in
     // there would take stack slots and shift every index after them.
-    if ((ctx_->build() & build::dev_blocks) == build::prod)
+    if (!keep_dev(stm.level))
         return;
 
     process_stmt_list(*stm.block, scp);

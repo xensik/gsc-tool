@@ -72,6 +72,8 @@ auto token::name(const kind k) -> std::string_view
         case token::FLT: return "float";
         case token::DEVBEGIN: return "/#";
         case token::DEVEND: return "#/";
+        case token::DEVBEGIN2: return "/$";
+        case token::DEVEND2: return "$/";
         case token::INLINE: return "#inline";
         case token::INCLUDE: return "#include";
         case token::USINGTREE: return "#using_animtree";

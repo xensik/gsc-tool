@@ -169,14 +169,14 @@ auto printer::print_decl(decl const& dec) -> void
     }
 }
 
-auto printer::print_decl_dev_begin(decl_dev_begin const& /*unused*/) -> void
+auto printer::print_decl_dev_begin(decl_dev_begin const& dec) -> void
 {
-    std::format_to(std::back_inserter(buf_), "/#");
+    std::format_to(std::back_inserter(buf_), "{}", dec.level == 2 ? "/$" : "/#");
 }
 
-auto printer::print_decl_dev_end(decl_dev_end const& /*unused*/) -> void
+auto printer::print_decl_dev_end(decl_dev_end const& dec) -> void
 {
-    std::format_to(std::back_inserter(buf_), "#/");
+    std::format_to(std::back_inserter(buf_), "{}", dec.level == 2 ? "$/" : "#/");
 }
 
 auto printer::print_decl_usingtree(decl_usingtree const& dec) -> void
@@ -374,9 +374,9 @@ auto printer::print_stmt_comp(stmt_comp const& stm) -> void
 auto printer::print_stmt_dev(stmt_dev const& stm) -> void
 {
     indent_ -= 4;
-    std::format_to(std::back_inserter(buf_), "/#\n");
+    std::format_to(std::back_inserter(buf_), "{}\n", stm.level == 2 ? "/$" : "/#");
     print_stmt_list(*stm.block);
-    std::format_to(std::back_inserter(buf_), "\n#/");
+    std::format_to(std::back_inserter(buf_), "\n{}", stm.level == 2 ? "$/" : "#/");
     indent_ += 4;
 }
 
