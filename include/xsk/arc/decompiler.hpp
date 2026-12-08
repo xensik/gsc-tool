@@ -50,7 +50,7 @@ private:
     auto find_classes(assembly const& data) -> void;
     auto decompile_class(class_info& info) -> void;
     auto decompile_constants(function const& func) -> void;
-    auto find_declaration(stmt_list& list, std::string const& name) -> std::pair<stmt_list*, usize>;
+    auto find_declaration(stmt_list& list, std::string const& name) -> std::vector<std::pair<stmt_list*, usize>>;
     auto decompile_function(function const& func) -> void;
     auto decompile_instruction(instruction const& inst, bool last) -> void;
     auto decompile_expressions(instruction const& inst) -> void;

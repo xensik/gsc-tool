@@ -110,6 +110,85 @@ main( x )
     REQUIRE(std::count(code.begin(), code.end(), "OP_vector") == 0);
 }
 
+// '/#' blocks belong to developer_script 1 and '/$' blocks to developer_script 2, which
+// runs both. Each build level keeps what that value of the dvar would run.
+
+TEST_CASE("compiler: gsc dev block levels", "[compiler][gsc][feature]")
+{
+    using h1_ctx = gsc::h1::context;
+
+    auto const src = std::string_view{ R"(
+main()
+{
+    a = 11;
+/#
+    b = 12;
+#/
+/$
+    c = 13;
+$/
+}
+
+/$
+dev2()
+{
+}
+$/
+)" };
+
+    auto const build = [&](gsc::build level) {
+        auto c = std::make_unique<h1_ctx>(gsc::instance::server);
+        c->init(level, nullptr);
+        auto data = std::vector<u8>{ src.begin(), src.end() };
+        auto const out = c->compiler().compile("maps/demo", data);
+        auto code = lines{};
+
+        for (auto const& func : out->functions)
+        {
+            code.push_back(func->name);
+
+            for (auto const& inst : func->instructions)
+            {
+                auto line = c->opcode_name(inst->opcode);
+
+                for (auto const& entry : inst->data)
+                    line += " " + entry;
+
+                code.push_back(std::move(line));
+            }
+        }
+
+        return code;
+    };
+
+    auto const has = [](lines const& code, std::string_view line) { return std::find(code.begin(), code.end(), line) != code.end(); };
+
+    SECTION("prod drops both")
+    {
+        auto const code = build(gsc::build::prod);
+        REQUIRE(has(code, "OP_GetByte 11"));
+        REQUIRE_FALSE(has(code, "OP_GetByte 12"));
+        REQUIRE_FALSE(has(code, "OP_GetByte 13"));
+        REQUIRE_FALSE(has(code, "dev2"));
+    }
+
+    SECTION("level 1 keeps '/#' only")
+    {
+        auto const code = build(gsc::build::dev);
+        REQUIRE(has(code, "OP_GetByte 12"));
+        REQUIRE_FALSE(has(code, "OP_GetByte 13"));
+        REQUIRE_FALSE(has(code, "dev2"));
+    }
+
+    SECTION("level 2 keeps both")
+    {
+        auto const code = build(gsc::build::dev2);
+        REQUIRE(has(code, "OP_GetByte 12"));
+        REQUIRE(has(code, "OP_GetByte 13"));
+        REQUIRE(has(code, "dev2"));
+    }
+}
+
 // T6 has an opcode for each of these where later engines make an ordinary call, so each
 // one takes exactly one expression and leaves its own opcode behind it.
 
@@ -550,6 +629,89 @@ function debug( a )
     SECTION("the constant gets its declaration back")
     {
         REQUIRE(text.find("    const limit = undefined;\n") != std::string_view::npos);
+    }
+
+    SECTION("and it all compiles to the same bytes")
+    {
+        REQUIRE(build(text) == first);
+    }
+}
+
+// A constant only leaves its slot in the frame, which says it came after one local and
+// before the next. Source puts it ahead of the block that uses it, so that is where it
+// goes back: in front of the switch or loop the next local sits in, not inside (#306).
+// It never leaves a dev block though, a prod build would drop the slot with the block.
+
+TEST_CASE("decompiler: t7 constants go back in front of the block", "[decompiler][compiler][arc]")
+{
+    auto* c = ctx_dev<arc::t7::context>();
+    auto const name = std::string{ "scripts/shared/demo.gsc" };
+
+    auto const build = [&](std::string_view src) {
+        auto const out = compile(src, c);
+        auto const bin = c->assembler().assemble(*out, name).first;
+        return std::vector<u8>{ bin.data, bin.data + bin.size };
+    };
+
+    auto const first = build(R"(
+function pick( n )
+{
+    a = n;
+    const lo = 40;
+    const hi = 100;
+
+    switch ( n )
+    {
+        case 4:
+            dist = 600;
+            break;
+        default:
+            dist = 1200;
+            break;
+    }
+
+    return randomintrange( lo, hi ) + dist;
+}
+
+function spin()
+{
+    const step = 5;
+
+    while ( true )
+    {
+        speed = step;
+        wait speed;
+    }
+}
+
+function debug()
+{
+    /#
+    level endon( "stop" );
+    const limit = 3;
+    timer = limit;
+    #/
+}
+)");
+
+    auto const source = c->printer().print(*c->decompiler().decompile(*c->disassembler().disassemble(first)));
+    auto const text = std::string_view{ reinterpret_cast<char const*>(source.data()), source.size() };
+
+    INFO(text);
+
+    SECTION("before the switch, not in its first case")
+    {
+        REQUIRE(text.find("    const lo = undefined;\n    const hi = undefined;\n\n    switch ( n )\n") != std::string_view::npos);
+    }
+
+    SECTION("before the loop, not in its body")
+    {
+        REQUIRE(text.find("    const step = undefined;\n\n    while ( true )\n") != std::string_view::npos);
+    }
+
+    SECTION("inside the dev block it was in")
+    {
+        REQUIRE(text.find("/#\n    level endon( #\"stop\" );\n    const limit = undefined;\n") != std::string_view::npos);
     }
 
     SECTION("and it all compiles to the same bytes")

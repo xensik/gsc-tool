@@ -29,7 +29,7 @@ private:
     usize label_idx_{};
     bool can_break_{};
     bool can_continue_{};
-    bool developer_thread_{};
+    u8 developer_thread_{}; // level of the open top level dev block, 0 if none
     bool animload_{};
 
 public:
@@ -40,6 +40,7 @@ public:
 private:
     auto emit_program(program const& prog) -> void;
     auto drop_dev() const -> bool;
+    auto keep_dev(u8 level) const -> bool;
     auto emit_decl(decl const& dec) -> void;
     auto emit_decl_usingtree(decl_usingtree const& animtree) -> void;
     auto emit_decl_constant(decl_constant const& constant) -> void;

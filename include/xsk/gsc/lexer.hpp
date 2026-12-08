@@ -18,7 +18,7 @@ private:
     location loc_;
     usize buflen_{ 0 };
     spacing spacing_{ spacing::null };
-    bool indev_{ false };
+    char indev_{ 0 }; // sigil of the open devblock, 0 if none
     std::array<char, 0x1000> buffer_{};
 
 public:

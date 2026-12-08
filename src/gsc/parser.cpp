@@ -272,16 +272,18 @@ auto parser::parse_declaration() -> decl::ptr
 {
     auto loc = tok_.pos;
 
-    if (check(token::DEVBEGIN))
+    if (check(token::DEVBEGIN) || check(token::DEVBEGIN2))
     {
+        auto const level = check(token::DEVBEGIN2) ? u8{ 2 } : u8{ 1 };
         advance();
-        return decl_dev_begin::make(loc);
+        return decl_dev_begin::make(loc, level);
     }
 
-    if (check(token::DEVEND))
+    if (check(token::DEVEND) || check(token::DEVEND2))
     {
+        auto const level = check(token::DEVEND2) ? u8{ 2 } : u8{ 1 };
         advance();
-        return decl_dev_end::make(loc);
+        return decl_dev_end::make(loc, level);
     }
 
     if (check(token::USINGTREE))
@@ -389,7 +391,7 @@ auto parser::parse_stmt() -> stmt::ptr
 
 auto parser::parse_stmt_or_dev() -> stmt::ptr
 {
-    if (check(token::DEVBEGIN))
+    if (check(token::DEVBEGIN) || check(token::DEVBEGIN2))
         return parse_stmt_dev();
 
     return parse_stmt();
@@ -419,7 +421,7 @@ auto parser::parse_stmt_list() -> stmt_list::ptr
     auto loc = tok_.pos;
     auto list = stmt_list::make(loc);
 
-    while (!check(token::DEVEND) && !check(token::EOS))
+    while (!check(token::DEVEND) && !check(token::DEVEND2) && !check(token::EOS))
     {
         if (check(token::SEMICOLON))
         {
@@ -452,17 +454,20 @@ auto parser::parse_stmt_comp() -> stmt_comp::ptr
 auto parser::parse_stmt_dev() -> stmt::ptr
 {
     auto loc = tok_.pos;
-    expect(token::DEVBEGIN);
+    // the lexer pairs '/#' with '#/' and '/$' with '$/', so the start decides the level
+    auto const level = check(token::DEVBEGIN2) ? u8{ 2 } : u8{ 1 };
+    auto const end = level == 2 ? token::DEVEND2 : token::DEVEND;
+    advance();
 
-    if (check(token::DEVEND))
+    if (check(end))
     {
         advance();
-        return stmt_dev::make(loc, stmt_list::make(loc));
+        return stmt_dev::make(loc, stmt_list::make(loc), level);
     }
 
     auto list = parse_stmt_list();
-    expect(token::DEVEND);
-    return stmt_dev::make(loc, std::move(list));
+    expect(end);
+    return stmt_dev::make(loc, std::move(list), level);
 }
 
 auto parser::parse_stmt_expr() -> stmt_expr::ptr

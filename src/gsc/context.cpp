@@ -5,6 +5,7 @@
 
 #include "xsk/stdinc.hpp"
 #include "xsk/gsc/context.hpp"
+#include "xsk/utils/string.hpp"
 
 namespace xsk::gsc
 {
@@ -25,10 +26,11 @@ context::context(gsc::feature features, gsc::engine engine, gsc::endian endian, 
     }
 }
 
-auto context::init(gsc::build build, fs_callback callback) -> void
+auto context::init(gsc::build build, fs_callback callback, std::vector<std::string> const& defines) -> void
 {
     build_ = build;
     fs_callback_ = std::move(callback);
+    defines_ = utils::string::make_defines(defines);
 }
 
 auto context::cleanup() -> void

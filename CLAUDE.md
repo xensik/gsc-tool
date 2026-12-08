@@ -51,7 +51,7 @@ Per-engine metadata lives in split files under `src/<fam>/engine/`:
 The base `context` reads these maps; it does not branch per engine. Behavior differences are driven by **feature flags**, not `if (engine == ...)`.
 
 Feature flags are bitfields and the two families have **different** sets:
-- `gsc::feature` (`include/xsk/gsc/common/types.hpp`): `str4 tok4 waitframe params boolfuncs boolnotand offs8 offs9 extension hash farcall foreach`.
+- `gsc::feature` (`include/xsk/gsc/common/types.hpp`): `str4 tok4 waitframe params boolfuncs boolnotand offs8 offs9 extension hash farcall foreach anim8 dev2`. `dev2` is the `/$ $/` dev block of s1, s2, h1 and h2, kept only by `build::dev2` (`--dev=2`, the game's `developer_script 2`).
 - `arc::feature` (`include/xsk/arc/common/types.hpp`): `v2 v3 header64 header72 headerxx size64 hashids devstr spaces globals refvarg foreach code16`. `size64` widens operands and `code16` the opcode in front of them; they are separate because t7 shipped both ways.
 
 When adding engine behavior, prefer a new feature flag checked in the shared stage over a per-engine branch.
@@ -72,7 +72,7 @@ Contexts are lazily constructed in `init_<game>()` (16 near-identical switch clo
 ```
 gsc-tool -m <mode> -g <game> -s <system> [opts] <path>
 ```
-Modes: `asm disasm comp decomp parse rename`. Flags: `-i instance(server|client)`, `-w workdir`, `-y dry`, `-d dev`, `-z zonetool`, `--t6fixup`, `-h`, `-v`. Output goes to `assembled/ disassembled/ compiled/ decompiled/ parsed/ renamed/`, each under a `<game>/` subdir. `-d/dev` enables dev blocks and emits a `.gscmap` bytecode map into `compiled/developer_maps/`. `--t6fixup` sets `arc::context::fixup()` for scripts from broken third-party compilers.
+Modes: `asm disasm comp decomp parse rename`. Flags: `-i instance(server|client)`, `-w workdir`, `-y dry`, `-d dev`, `-z zonetool`, `--t6fixup`, `-h`, `-v`. Output goes to `assembled/ disassembled/ compiled/ decompiled/ parsed/ renamed/`, each under a `<game>/` subdir. `-d/dev` (`--dev=2` for level 2) enables dev blocks and emits a `.gscmap` bytecode map into `compiled/developer_maps/`. `--t6fixup` sets `arc::context::fixup()` for scripts from broken third-party compilers.
 
 ## Build
 

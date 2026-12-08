@@ -289,6 +289,38 @@ main()
 )");
 }
 
+TEST_CASE("printer: gsc '/$' dev blocks keep their sigil", "[printer][gsc][feature]")
+{
+    using h1_ctx = gsc::h1::context;
+
+    SECTION("in a function")
+    {
+        auto const out = print_src<h1_ctx>("main(){ /# a = 1; #/ /$ b = 2; $/ }", ctx<h1_ctx>());
+
+        REQUIRE(out == R"(
+main()
+{
+/#
+    a = 1;
+#/
+/$
+    b = 2;
+$/
+}
+)");
+        REQUIRE(print_src<h1_ctx>(out, ctx<h1_ctx>()) == out);
+    }
+
+    SECTION("around functions")
+    {
+        auto const out = print_src<h1_ctx>("/$\nf(){}\n$/\n", ctx<h1_ctx>());
+
+        REQUIRE(out.find("/$") != std::string::npos);
+        REQUIRE(out.find("$/") != std::string::npos);
+        REQUIRE(out.find("#") == std::string::npos);
+    }
+}
+
 TEMPLATE_TEST_CASE("printer: chained #inline headers", "[printer]", BOTH)
 {
     // #288: the token after '#inline x;' must come from the header, not the outer file.

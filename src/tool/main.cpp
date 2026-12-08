@@ -32,6 +32,9 @@
 #include "xsk/arc/engine/t9.hpp"
 #include "xsk/arc/engine/jup.hpp"
 #include "xsk/version.hpp"
+// cxxopts splits vector options on commas by default, which would break a
+// define like -D 'F(a,b)=a+b'; NUL never shows up in an argument.
+#define CXXOPTS_VECTOR_DELIMITER '\0'
 #include "cxxopts.hpp"
 
 namespace fs = std::filesystem;
@@ -48,6 +51,7 @@ enum class inst { _, server, client };
 
 auto dry_run = false;
 auto workdir = fs::current_path();
+auto defines = std::vector<std::string>{};
 
 std::unordered_map<std::string_view, fenc> const gsc_exts =
 {
@@ -537,7 +541,19 @@ auto fs_read(context const* ctx, std::string const& name) -> std::pair<buffer, s
     throw std::runtime_error("file read error");
 }
 
-auto init_iw5(mach mach, inst inst, bool dev) -> void
+// -d/--dev takes the game's developer_script value: 1 keeps the '/# #/' blocks,
+// 2 also keeps the '/$ $/' ones of the games that have them.
+auto dev_build(u32 level) -> build
+{
+    switch (level)
+    {
+        case 0: return build::prod;
+        case 1: return build::dev;
+        default: return build::dev2;
+    }
+}
+
+auto init_iw5(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::iw5].contains(mach)) return;
 
@@ -547,19 +563,19 @@ auto init_iw5(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::iw5][mach] = std::make_unique<iw5_pc::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server, mach == mach::pc64 ? gsc::system::pc64 : gsc::system::pc32);
-            contexts[game::iw5][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::iw5][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         case mach::ps3:
         {
             contexts[game::iw5][mach] = std::make_unique<iw5_ps::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw5][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::iw5][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         case mach::xb2:
         {
             contexts[game::iw5][mach] = std::make_unique<iw5_xb::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw5][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::iw5][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         default:
@@ -567,7 +583,7 @@ auto init_iw5(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_iw6(mach mach, inst inst, bool dev) -> void
+auto init_iw6(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::iw6].contains(mach)) return;
 
@@ -576,19 +592,19 @@ auto init_iw6(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::iw6][mach] = std::make_unique<iw6_pc::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw6][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::iw6][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         case mach::ps3:
         {
             contexts[game::iw6][mach] = std::make_unique<iw6_ps::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw6][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::iw6][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         case mach::xb2:
         {
             contexts[game::iw6][mach] = std::make_unique<iw6_xb::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw6][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::iw6][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         default:
@@ -596,7 +612,7 @@ auto init_iw6(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_iw7(mach mach, inst inst, bool dev) -> void
+auto init_iw7(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::iw7].contains(mach)) return;
 
@@ -605,7 +621,7 @@ auto init_iw7(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::iw7][mach] = std::make_unique<iw7::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw7][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::iw7][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         default:
@@ -613,7 +629,7 @@ auto init_iw7(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_iw8(mach mach, inst inst, bool dev) -> void
+auto init_iw8(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::iw8].contains(mach)) return;
 
@@ -622,7 +638,7 @@ auto init_iw8(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::iw8][mach] = std::make_unique<iw8::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw8][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::iw8][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         default:
@@ -630,7 +646,7 @@ auto init_iw8(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_iw9(mach mach, inst inst, bool dev) -> void
+auto init_iw9(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::iw9].contains(mach)) return;
 
@@ -639,7 +655,7 @@ auto init_iw9(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::iw9][mach] = std::make_unique<iw9::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::iw9][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::iw9][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         default:
@@ -647,7 +663,7 @@ auto init_iw9(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_s1(mach mach, inst inst, bool dev) -> void
+auto init_s1(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::s1].contains(mach)) return;
 
@@ -656,19 +672,19 @@ auto init_s1(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::s1][mach] = std::make_unique<s1_pc::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::s1][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::s1][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         case mach::ps3:
         {
             contexts[game::s1][mach] = std::make_unique<s1_ps::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::s1][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::s1][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         case mach::xb2:
         {
             contexts[game::s1][mach] = std::make_unique<s1_xb::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::s1][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::s1][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         default:
@@ -676,7 +692,7 @@ auto init_s1(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_s2(mach mach, inst inst, bool dev) -> void
+auto init_s2(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::s2].contains(mach)) return;
 
@@ -685,7 +701,7 @@ auto init_s2(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::s2][mach] = std::make_unique<s2::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::s2][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::s2][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         default:
@@ -693,7 +709,7 @@ auto init_s2(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_s4(mach mach, inst inst, bool dev) -> void
+auto init_s4(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::s4].contains(mach)) return;
 
@@ -702,7 +718,7 @@ auto init_s4(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::s4][mach] = std::make_unique<s4::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::s4][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::s4][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         default:
@@ -710,7 +726,7 @@ auto init_s4(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_h1(mach mach, inst inst, bool dev) -> void
+auto init_h1(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::h1].contains(mach)) return;
 
@@ -719,7 +735,7 @@ auto init_h1(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::h1][mach] = std::make_unique<h1::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::h1][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::h1][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         default:
@@ -727,7 +743,7 @@ auto init_h1(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_h2(mach mach, inst inst, bool dev) -> void
+auto init_h2(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::h2].contains(mach)) return;
 
@@ -736,7 +752,7 @@ auto init_h2(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::h2][mach] = std::make_unique<h2::context>(inst == inst::client ? gsc::instance::client : gsc::instance::server);
-            contexts[game::h2][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::h2][mach]->init(dev_build(dev), fs_read, defines);
             break;
         }
         default:
@@ -744,7 +760,7 @@ auto init_h2(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init(game game, mach mach, inst inst, bool dev) -> void
+auto init(game game, mach mach, inst inst, u32 dev) -> void
 {
     funcs[mode::assemble] = assemble_file;
     funcs[mode::disassemble] = disassemble_file;
@@ -979,7 +995,7 @@ auto fs_read(std::string const& name) -> std::vector<u8>
     return utils::file::read(path);
 }
 
-auto init_t6(mach mach, inst inst, bool dev) -> void
+auto init_t6(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::t6].contains(mach)) return;
 
@@ -988,26 +1004,26 @@ auto init_t6(mach mach, inst inst, bool dev) -> void
         case mach::pc32:
         {
             contexts[game::t6][mach] = std::make_unique<t6::pc::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t6][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::t6][mach]->init(dev != 0 ? build::dev : build::prod, fs_read, defines);
             contexts[game::t6][mach]->fixup(t6fixup);
             break;
         }
         case mach::ps3:
         {
             contexts[game::t6][mach] = std::make_unique<t6::ps3::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t6][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::t6][mach]->init(dev != 0 ? build::dev : build::prod, fs_read, defines);
             break;
         }
         case mach::xb2:
         {
             contexts[game::t6][mach] = std::make_unique<t6::xb2::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t6][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::t6][mach]->init(dev != 0 ? build::dev : build::prod, fs_read, defines);
             break;
         }
         case mach::wiiu:
         {
             contexts[game::t6][mach] = std::make_unique<t6::wiiu::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t6][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::t6][mach]->init(dev != 0 ? build::dev : build::prod, fs_read, defines);
             break;
         }
         default:
@@ -1015,7 +1031,7 @@ auto init_t6(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_t7(mach mach, inst inst, bool dev) -> void
+auto init_t7(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::t7].contains(mach)) return;
 
@@ -1024,10 +1040,10 @@ auto init_t7(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::t7][mach] = std::make_unique<t7::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t7][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::t7][mach]->init(dev != 0 ? build::dev : build::prod, fs_read, defines);
             // ponytail: built up front, 0x1B file or not. Build it on first use if the second hash map costs too much.
             t7_v1b = std::make_unique<t7::context>(inst == inst::client ? arc::instance::client : arc::instance::server, t7::version::v1b);
-            t7_v1b->init(dev ? build::dev : build::prod, fs_read);
+            t7_v1b->init(dev != 0 ? build::dev : build::prod, fs_read, defines);
             break;
         }
         default:
@@ -1035,7 +1051,7 @@ auto init_t7(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_t8(mach mach, inst inst, bool dev) -> void
+auto init_t8(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::t8].contains(mach)) return;
 
@@ -1044,7 +1060,7 @@ auto init_t8(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::t8][mach] = std::make_unique<t8::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t8][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::t8][mach]->init(dev != 0 ? build::dev : build::prod, fs_read, defines);
             break;
         }
         default:
@@ -1052,7 +1068,7 @@ auto init_t8(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_t9(mach mach, inst inst, bool dev) -> void
+auto init_t9(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::t9].contains(mach)) return;
 
@@ -1061,7 +1077,7 @@ auto init_t9(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::t9][mach] = std::make_unique<t9::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::t9][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::t9][mach]->init(dev != 0 ? build::dev : build::prod, fs_read, defines);
             break;
         }
         default:
@@ -1069,7 +1085,7 @@ auto init_t9(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init_jup(mach mach, inst inst, bool dev) -> void
+auto init_jup(mach mach, inst inst, u32 dev) -> void
 {
     if (contexts[game::jup].contains(mach)) return;
 
@@ -1078,7 +1094,7 @@ auto init_jup(mach mach, inst inst, bool dev) -> void
         case mach::pc64:
         {
             contexts[game::jup][mach] = std::make_unique<jup::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
-            contexts[game::jup][mach]->init(dev ? build::dev : build::prod, fs_read);
+            contexts[game::jup][mach]->init(dev != 0 ? build::dev : build::prod, fs_read, defines);
             break;
         }
         default:
@@ -1086,7 +1102,7 @@ auto init_jup(mach mach, inst inst, bool dev) -> void
     }
 }
 
-auto init(game game, mach mach, inst inst, bool dev) -> void
+auto init(game game, mach mach, inst inst, u32 dev) -> void
 {
     funcs[mode::assemble] = assemble_file;
     funcs[mode::disassemble] = disassemble_file;
@@ -1134,7 +1150,7 @@ auto extension_match(fs::path const& ext, mode mode, game game) -> bool
     }
 }
 
-auto execute(mode mode, game game, mach mach, inst inst, fs::path const& path, bool dev) -> result
+auto execute(mode mode, game game, mach mach, inst inst, fs::path const& path, u32 dev) -> result
 {
     gsc::init(game, mach, inst, dev);
     arc::init(game, mach, inst, dev);
@@ -1266,9 +1282,10 @@ auto main(u32 argc, char** argv) -> result
         ("p,path", "File or directory to process.", cxxopts::value<std::string>())
         ("w,workdir", "Working directory for includes or headers.", cxxopts::value<std::string>()->default_value("."), "<path>")
         ("y,dry", "Dry run (do not write files).", cxxopts::value<bool>()->implicit_value("true"))
-        ("d,dev", "Enable developer mode (dev blocks & generate bytecode map).", cxxopts::value<bool>()->implicit_value("true"))
+        ("d,dev", "Enable developer mode (dev blocks & generate bytecode map). Level as developer_script: -d is 1 and keeps /# #/, --dev=2 also keeps /$ $/.", cxxopts::value<u32>()->default_value("0")->implicit_value("1"), "<level>")
         ("z,zonetool", "Enable zonetool mode (use .cgsc files).", cxxopts::value<bool>()->implicit_value("true"))
         ("t6fixup", "Decompile t6 files from broken compilers.", cxxopts::value<bool>()->implicit_value("true"))
+        ("D,define", "Define a preprocessor macro, repeatable. NAME alone is 1. Quote string values: -D 'NAME=\"text\"'.", cxxopts::value<std::vector<std::string>>(), "<NAME[=VALUE]>")
         ("h,help", "Display help.")
         ("v,version", "Display version.");
 
@@ -1325,10 +1342,13 @@ auto main(u32 argc, char** argv) -> result
         auto game = game::_;
         auto mach = mach::_;
         auto inst = inst::_;
-        auto dev = result["dev"].as<bool>();
+        auto dev = result["dev"].as<u32>();
         gsc::zonetool = result["zonetool"].as<bool>();
         arc::t6fixup = result["t6fixup"].as<bool>();
         dry_run = result["dry"].as<bool>();
+
+        if (result.count("define"))
+            defines = result["define"].as<std::vector<std::string>>();
 
         if (!parse_mode(mode_arg, mode))
         {
@@ -1351,6 +1371,12 @@ auto main(u32 argc, char** argv) -> result
         if (!parse_instance(inst_arg, inst))
         {
             std::cerr << "[ERROR] unknown instance '" << inst_arg << "'\n";
+            return result::failure;
+        }
+
+        if (dev > 2)
+        {
+            std::cerr << "[ERROR] unknown developer level '" << dev << "'\n";
             return result::failure;
         }
 

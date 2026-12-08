@@ -361,6 +361,33 @@ TEST_CASE("lexer gsc: dev blocks", "[lexer][gsc]")
     }
 }
 
+TEST_CASE("lexer gsc: '/$' dev blocks gated by feature::dev2", "[lexer][gsc][feature]")
+{
+    using h1_ctx = gsc::h1::context;
+
+    // developer_script 2 blocks, s1 and later; iw5 does not carry dev2
+    SECTION("h1 lexes them as dev blocks of their own kind")
+    {
+        REQUIRE(lex_names<h1_ctx>("/$ a $/", ctx<h1_ctx>()) == "/$ identifier $/");
+        REQUIRE(lex_names<h1_ctx>("a /$b$/", ctx<h1_ctx>()) == "identifier /$ identifier $/");
+        REQUIRE(lex_names<h1_ctx>("/# a #/ /$ b $/", ctx<h1_ctx>()) == "/# identifier #/ /$ identifier $/");
+    }
+
+    SECTION("h1 rejects mixed or nested sigils")
+    {
+        REQUIRE_THROWS_AS(lex_all<h1_ctx>("/# a $/", ctx<h1_ctx>()), gsc::comp_error);
+        REQUIRE_THROWS_AS(lex_all<h1_ctx>("/$ a #/", ctx<h1_ctx>()), gsc::comp_error);
+        REQUIRE_THROWS_AS(lex_all<h1_ctx>("/$ /# #/ $/", ctx<h1_ctx>()), gsc::comp_error);
+        REQUIRE_THROWS_AS(lex_all<h1_ctx>("/$ a", ctx<h1_ctx>()), gsc::comp_error);
+    }
+
+    SECTION("iw5 does not know them")
+    {
+        REQUIRE_THROWS_AS(lex_all<gsc_ctx>("/$ a $/"), gsc::comp_error);
+        REQUIRE_THROWS_AS(lex_all<gsc_ctx>("a $/"), gsc::comp_error);
+    }
+}
+
 TEST_CASE("lexer arc: operators gated by feature::size64", "[lexer][arc][feature]")
 {
     using token = arc::token;

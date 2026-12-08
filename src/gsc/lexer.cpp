@@ -30,7 +30,7 @@ auto lexer::lex() -> token
         if (reader_.ended())
         {
             if (indev_)
-                throw comp_error(loc_, "unmatched devblock start ('/#')");
+                throw comp_error(loc_, std::format("unmatched devblock start ('/{}')", indev_));
 
             if (curr == 0 && last != '\n')
             {
@@ -64,7 +64,7 @@ auto lexer::lex() -> token
             case '\\':
                 throw comp_error(loc_, "invalid token ('\\')");
             case '/':
-                if (curr != '=' && curr != '#' && curr != '@' && curr != '*' && curr != '/')
+                if (curr != '=' && curr != '#' && curr != '@' && curr != '*' && curr != '/' && !(curr == '$' && (ctx_->features() & feature::dev2)))
                     return token{ token::DIV, spacing_, loc_ };
 
                 advance();
@@ -72,17 +72,17 @@ auto lexer::lex() -> token
                 if (last == '=')
                     return token{ token::DIVEQ, spacing_, loc_ };
 
-                if (last == '#')
+                if (last == '#' || last == '$')
                 {
                     if (indev_)
-                        throw comp_error(loc_, "cannot recurse devblock ('/#')");
+                        throw comp_error(loc_, std::format("cannot recurse devblock ('/{}')", last));
 
                     // Always a token, in both builds. A prod build drops the block in the
                     // compiler instead of skipping the text here, so what is inside still
                     // goes through the lexer and a '#/' written inside a comment cannot
-                    // end the block early.
-                    indev_ = true;
-                    return token{ token::DEVBEGIN, spacing_, loc_ };
+                    // end the block early. '/$' is the developer_script 2 form.
+                    indev_ = last;
+                    return token{ last == '$' ? token::DEVBEGIN2 : token::DEVBEGIN, spacing_, loc_ };
                 }
                 else if (last == '@')
                 {
@@ -147,15 +147,20 @@ auto lexer::lex() -> token
                 }
                 continue;
             case '#':
-                if (curr == '/')
+            case '$':
+                if (curr == '/' && (last == '#' || (ctx_->features() & feature::dev2)))
                 {
-                    if (!indev_)
-                        throw comp_error(loc_, "unmatched devblock end ('#/')");
+                    if (indev_ != last)
+                        throw comp_error(loc_, std::format("unmatched devblock end ('{}/')", last));
 
+                    auto const kind = last == '$' ? token::DEVEND2 : token::DEVEND;
                     advance();
-                    indev_ = false;
-                    return token{ token::DEVEND, spacing_, loc_ };
+                    indev_ = 0;
+                    return token{ kind, spacing_, loc_ };
                 }
+
+                if (last == '$')
+                    throw comp_error(loc_, "bad token: '$'");
 
                 return token{ token::SHARP, spacing_, loc_ };
             case '*':
