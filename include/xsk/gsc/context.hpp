@@ -36,10 +36,12 @@ public:
     auto disassembler() -> disassembler& { return disassembler_; }
     auto compiler() -> compiler& { return compiler_; }
     auto decompiler() -> decompiler& { return decompiler_; }
+    auto defines() const -> std::string const& { return defines_; }
+    auto defines_name() const -> std::string const& { return defines_name_; }
     auto func_map() const -> std::unordered_map<std::string_view, u16> const& { return func_map_rev_; }
     auto meth_map() const -> std::unordered_map<std::string_view, u16> const& { return meth_map_rev_; }
 
-    auto init(gsc::build build, fs_callback callback) -> void;
+    auto init(gsc::build build, fs_callback callback, std::vector<std::string> const& defines = {}) -> void;
     auto cleanup() -> void;
     auto engine_name() const -> std::string_view;
 
@@ -80,6 +82,11 @@ protected:
     gsc::system system_;
     gsc::instance instance_;
     u32 string_count_;
+    // Command line macros as '#define' lines, and the file name their tokens point
+    // at. Declared before the stages because the parser builds a preprocessor, which
+    // reads them, while the context is still being constructed.
+    std::string defines_;
+    std::string defines_name_{ "<command line>" };
     gsc::printer printer_;
     gsc::parser parser_;
     gsc::assembler assembler_;

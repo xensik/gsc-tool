@@ -36,6 +36,7 @@ struct string
     static auto to_operand(std::string const& str) -> std::string;
     static auto parse_operands(std::string_view line) -> std::vector<operand>;
     static auto float_string(float value, bool toint = false) -> std::string;
+    static auto make_defines(std::vector<std::string> const& args) -> std::string;
 };
 
 } // namespace xsk::utils

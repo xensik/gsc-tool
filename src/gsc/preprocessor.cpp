@@ -43,6 +43,17 @@ preprocessor::preprocessor(context* ctx, std::string const& name, u8 const* data
     get_local_time(l_time);
     get_date_define(&l_time);
     get_time_define(&l_time);
+
+    // Command line macros go on the stack above the script, the way a header
+    // would, so they are read first and popped at their end of file. The text
+    // holds nothing but '#define' lines, so it is gone before the script's
+    // first token comes out.
+    if (auto const& defs = ctx_->defines(); !defs.empty())
+    {
+        includes_.push_back(ctx_->defines_name());
+        indents_.emplace();
+        lexer_.emplace(ctx_, ctx_->defines_name(), defs.data(), defs.size());
+    }
 }
 
 auto preprocessor::process() -> token

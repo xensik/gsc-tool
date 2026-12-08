@@ -5,6 +5,7 @@
 
 #include "xsk/stdinc.hpp"
 #include "xsk/arc/context.hpp"
+#include "xsk/utils/string.hpp"
 
 namespace xsk::arc
 {
@@ -25,10 +26,11 @@ context::context(arc::feature features, arc::engine engine, arc::endian endian, 
     }
 }
 
-auto context::init(arc::build build, fs_callback callback) -> void
+auto context::init(arc::build build, fs_callback callback, std::vector<std::string> const& defines) -> void
 {
     build_ = build;
     fs_callback_ = std::move(callback);
+    defines_ = utils::string::make_defines(defines);
 }
 
 auto context::cleanup() -> void
