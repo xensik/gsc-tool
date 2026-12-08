@@ -348,7 +348,7 @@ auto decompiler::decompile_function(function const& func) -> void
 }
 
 // Stock t7 gives a constant a slot in the frame and inlines every use of it, which leaves
-// a local that no instruction touches. It is declared again at the spot that keeps the
+// a local that no instruction touches. It is declared again at a spot that keeps the
 // frame in its order. Its value is gone with the name, 'undefined' stands in for it.
 auto decompiler::decompile_constants(function const& func) -> void
 {
@@ -374,48 +374,72 @@ auto decompiler::decompile_constants(function const& func) -> void
 
     // locals_ is newest first, so walking it backwards is the order the frame was laid out in
     auto const count = locals_.size() - func.params;
+    auto const frame = [&](usize i) -> std::string const& { return locals_[count - 1 - i]; };
 
     for (auto i = usize{ 0 }; i < count; i++)
     {
-        auto const& name = locals_[count - 1 - i];
-
-        if (used.contains(name))
+        if (used.contains(frame(i)))
             continue;
 
-        auto decl = stmt_expr::make(loc, expr_const::make(loc, expr_identifier::make(loc, name), expr_undefined::make(loc)));
-        auto placed = false;
+        auto decl = stmt_expr::make(loc, expr_const::make(loc, expr_identifier::make(loc, frame(i)), expr_undefined::make(loc)));
 
-        // right before the statement that brings in the next local of the frame
-        for (auto j = i + 1; j < count && !placed; j++)
+        // the closest local before it in the frame that the body declares, constants
+        // already put back included
+        auto prev = std::vector<std::pair<stmt_list*, usize>>{};
+
+        for (auto j = i; j > 0 && prev.empty(); j--)
+            prev = find_declaration(body, frame(j - 1));
+
+        // the next used local of the frame
+        auto next = std::vector<std::pair<stmt_list*, usize>>{};
+
+        for (auto j = i + 1; j < count && next.empty(); j++)
         {
-            if (!used.contains(locals_[count - 1 - j]))
-                continue;
-
-            if (auto const [list, index] = find_declaration(body, locals_[count - 1 - j]); list != nullptr)
-            {
-                list->list.insert(list->list.begin() + static_cast<std::ptrdiff_t>(index), std::move(decl));
-                placed = true;
-            }
+            if (used.contains(frame(j)))
+                next = find_declaration(body, frame(j));
         }
 
-        // or, when it is the last one, right after the statement that brought in the one before
-        for (auto j = i; j > 0 && !placed; j--)
+        if (!next.empty())
         {
-            if (auto const [list, index] = find_declaration(body, locals_[count - j]); list != nullptr)
-            {
-                list->list.insert(list->list.begin() + static_cast<std::ptrdiff_t>(index) + 1, std::move(decl));
-                placed = true;
-            }
-        }
+            // Anywhere after 'prev' and before 'next' gives the same frame. Source puts a
+            // constant ahead of the block that uses it, not inside: the outermost such
+            // spot is in front of the statement where the two paths part.
+            auto level = usize{ 0 };
 
-        if (!placed)
+            while (level < prev.size() && level < next.size() && prev[level] == next[level])
+                level++;
+
+            // nor out of a dev block: a prod build drops the block and the frame with it
+            for (auto l = level; l + 1 < next.size(); l++)
+            {
+                if (next[l].first->list[next[l].second]->is<stmt_dev>())
+                    level = l + 1;
+            }
+
+            // they part in the wrong order, or one statement declares both: stay next to it
+            if (level == next.size() || (level < prev.size() && prev[level].first == next[level].first && prev[level].second > next[level].second))
+                level = next.size() - 1;
+
+            auto const [list, index] = next[level];
+            list->list.insert(list->list.begin() + static_cast<std::ptrdiff_t>(index), std::move(decl));
+        }
+        else if (!prev.empty())
+        {
+            // the last one, right after the statement that brought in the one before
+            auto const [list, index] = prev.back();
+            list->list.insert(list->list.begin() + static_cast<std::ptrdiff_t>(index) + 1, std::move(decl));
+        }
+        else
+        {
             body.list.insert(body.list.begin(), std::move(decl));
+        }
     }
 }
 
-// The statement that makes 'name' a local, as the list holding it and its index there. The
-// compiler registers a local at the first statement that assigns it, walking in this order.
-auto decompiler::find_declaration(stmt_list& list, std::string const& name) -> std::pair<stmt_list*, usize>
+// The statement that makes 'name' a local, as the path to it: the list and index at each
+// level, outermost first. The compiler registers a local at the first statement that
+// assigns it, walking in this order.
+auto decompiler::find_declaration(stmt_list& list, std::string const& name) -> std::vector<std::pair<stmt_list*, usize>>
 {
     auto const names = [&](expr const& exp) {
         auto const* base = &exp;
@@ -457,15 +481,21 @@ auto decompiler::find_declaration(stmt_list& list, std::string const& name) -> s
     };
 
     // a body is either a block with a list of its own or one bare statement
-    auto const inside = [&](stmt& stm, usize index) -> std::pair<stmt_list*, usize> {
+    auto const inside = [&](stmt& stm, usize index) -> std::vector<std::pair<stmt_list*, usize>> {
+        auto path = std::vector<std::pair<stmt_list*, usize>>{};
+
         if (stm.is<stmt_comp>())
-            return find_declaration(*stm.as<stmt_comp>().block, name);
-
-        if (stm.is<stmt_list>())
-            return find_declaration(stm.as<stmt_list>(), name);
-
+            path = find_declaration(*stm.as<stmt_comp>().block, name);
+        else if (stm.is<stmt_list>())
+            path = find_declaration(stm.as<stmt_list>(), name);
         // a bare statement has no list, the statement it hangs off is the place then
-        return { declares(declares, stm) ? &list : nullptr, index };
+        else if (declares(declares, stm))
+            return { { &list, index } };
+
+        if (!path.empty())
+            path.insert(path.begin(), { &list, index });
+
+        return path;
     };
 
     for (auto i = usize{ 0 }; i < list.list.size(); i++)
@@ -473,7 +503,7 @@ auto decompiler::find_declaration(stmt_list& list, std::string const& name) -> s
         auto& entry = *list.list[i];
 
         if (declares(declares, entry))
-            return { &list, i };
+            return { { &list, i } };
 
         auto bodies = std::vector<stmt*>{};
 
@@ -519,12 +549,12 @@ auto decompiler::find_declaration(stmt_list& list, std::string const& name) -> s
 
         for (auto* body : bodies)
         {
-            if (auto const found = inside(*body, i); found.first != nullptr)
+            if (auto found = inside(*body, i); !found.empty())
                 return found;
         }
     }
 
-    return { nullptr, 0 };
+    return {};
 }
 
 auto decompiler::decompile_instruction(instruction const& inst, bool last) -> void

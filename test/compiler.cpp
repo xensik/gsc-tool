@@ -637,6 +637,89 @@ function debug( a )
     }
 }
 
+// A constant only leaves its slot in the frame, which says it came after one local and
+// before the next. Source puts it ahead of the block that uses it, so that is where it
+// goes back: in front of the switch or loop the next local sits in, not inside (#306).
+// It never leaves a dev block though, a prod build would drop the slot with the block.
+
+TEST_CASE("decompiler: t7 constants go back in front of the block", "[decompiler][compiler][arc]")
+{
+    auto* c = ctx_dev<arc::t7::context>();
+    auto const name = std::string{ "scripts/shared/demo.gsc" };
+
+    auto const build = [&](std::string_view src) {
+        auto const out = compile(src, c);
+        auto const bin = c->assembler().assemble(*out, name).first;
+        return std::vector<u8>{ bin.data, bin.data + bin.size };
+    };
+
+    auto const first = build(R"(
+function pick( n )
+{
+    a = n;
+    const lo = 40;
+    const hi = 100;
+
+    switch ( n )
+    {
+        case 4:
+            dist = 600;
+            break;
+        default:
+            dist = 1200;
+            break;
+    }
+
+    return randomintrange( lo, hi ) + dist;
+}
+
+function spin()
+{
+    const step = 5;
+
+    while ( true )
+    {
+        speed = step;
+        wait speed;
+    }
+}
+
+function debug()
+{
+    /#
+    level endon( "stop" );
+    const limit = 3;
+    timer = limit;
+    #/
+}
+)");
+
+    auto const source = c->printer().print(*c->decompiler().decompile(*c->disassembler().disassemble(first)));
+    auto const text = std::string_view{ reinterpret_cast<char const*>(source.data()), source.size() };
+
+    INFO(text);
+
+    SECTION("before the switch, not in its first case")
+    {
+        REQUIRE(text.find("    const lo = undefined;\n    const hi = undefined;\n\n    switch ( n )\n") != std::string_view::npos);
+    }
+
+    SECTION("before the loop, not in its body")
+    {
+        REQUIRE(text.find("    const step = undefined;\n\n    while ( true )\n") != std::string_view::npos);
+    }
+
+    SECTION("inside the dev block it was in")
+    {
+        REQUIRE(text.find("/#\n    level endon( #\"stop\" );\n    const limit = undefined;\n") != std::string_view::npos);
+    }
+
+    SECTION("and it all compiles to the same bytes")
+    {
+        REQUIRE(build(text) == first);
+    }
+}
+
 // Treyarch's compiler loses a break in two ways, and shipped scripts carry both (#259).
 // Outside a loop or switch a break is a jump to the function end. Inside one, it lands on
 // the end of a switch nested further down instead of the end of its own. Our compiler does
