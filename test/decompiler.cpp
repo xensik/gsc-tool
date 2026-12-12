@@ -3,81 +3,76 @@
 // Use of this source code is governed by a GNU GPLv3 license
 // that can be found in the LICENSE file.
 
-#include "xsk/stdinc.hpp"
-#include "xsk/arc/decompiler.hpp"
-#include "xsk/arc/engine/t6_pc.hpp"
-#include "xsk/gsc/decompiler.hpp"
+#include "common.hpp"
 #include <catch_amalgamated.hpp>
 
 namespace xsk::test
 {
 
-TEST_CASE("gsc decompiler: reject stack underflow", "[decompiler]")
+namespace
 {
-    auto data = gsc::assembly::make();
-    auto func = gsc::function::make();
+
+// A script with one function made of a single instruction, which is all it takes to
+// ask the decompiler for more than the stack holds.
+template <typename Ctx>
+auto one_instruction(typename fam<Ctx>::opcode opcode, std::vector<std::string> data)
+{
+    using fam_t = fam<Ctx>;
+
+    auto inst = fam_t::instruction::make();
+    inst->opcode = opcode;
+    inst->data = std::move(data);
+
+    auto func = fam_t::function::make();
     func->name = "test";
-
-    auto inst = gsc::instruction::make();
-    inst->opcode = gsc::opcode::OP_ScriptFarThreadCall;
-    inst->data = { "script", "function", "1" };
     func->instructions.push_back(std::move(inst));
-    data->functions.push_back(std::move(func));
 
-    auto decomp = gsc::decompiler{ nullptr };
-    REQUIRE_THROWS_AS(decomp.decompile(*data), gsc::decomp_error);
+    auto out = fam_t::assembly::make();
+    out->functions.push_back(std::move(func));
+    return out;
 }
 
-TEST_CASE("gsc decompiler: reject empty stack peek", "[decompiler]")
+} // anonymous namespace
+
+// Bytecode that pops or looks at more values than it pushed is malformed, and the
+// decompiler says so with an error of its own instead of reading past the stack.
+
+TEST_CASE("decompiler gsc: stack underflow is an error", "[decompiler][gsc]")
 {
-    auto data = gsc::assembly::make();
-    auto func = gsc::function::make();
-    func->name = "test";
+    using ctx_t = gsc::iw5_pc::context;
 
-    auto inst = gsc::instruction::make();
-    inst->opcode = gsc::opcode::OP_SafeSetWaittillVariableFieldCached;
-    inst->data = { "0" };
-    func->instructions.push_back(std::move(inst));
-    data->functions.push_back(std::move(func));
-
-    auto decomp = gsc::decompiler{ nullptr };
-    REQUIRE_THROWS_AS(decomp.decompile(*data), gsc::decomp_error);
-}
-
-TEST_CASE("arc decompiler: reject stack underflow", "[decompiler]")
-{
-    auto data = arc::assembly::make();
-    auto func = arc::function::make();
-    func->name = "test";
-
-    auto inst = arc::instruction::make();
-    inst->opcode = arc::opcode::OP_Return;
-    func->instructions.push_back(std::move(inst));
-    data->functions.push_back(std::move(func));
-
-    auto context = arc::t6::pc::context{ arc::instance::server };
-    context.init(arc::build::prod, nullptr);
-    REQUIRE_THROWS_AS(context.decompiler().decompile(*data), arc::decomp_error);
-}
-
-TEST_CASE("arc decompiler: reject empty stack peeks", "[decompiler]")
-{
-    for (auto opcode : { arc::opcode::OP_DecTop, arc::opcode::OP_ScriptFunctionCallClass, arc::opcode::OP_ScriptThreadCallClass })
+    SECTION("a call with more arguments than values")
     {
-        auto data = arc::assembly::make();
-        auto func = arc::function::make();
-        func->name = "test";
+        auto const data = one_instruction<ctx_t>(gsc::opcode::OP_ScriptFarThreadCall, { "script", "function", "1" });
+        REQUIRE_THROWS_AS(ctx<ctx_t>()->decompiler().decompile(*data), gsc::decomp_error);
+    }
 
-        auto inst = arc::instruction::make();
-        inst->opcode = opcode;
-        inst->data = { "function" };
-        func->instructions.push_back(std::move(inst));
-        data->functions.push_back(std::move(func));
+    SECTION("an instruction that looks at the top first")
+    {
+        auto const data = one_instruction<ctx_t>(gsc::opcode::OP_SafeSetWaittillVariableFieldCached, { "0" });
+        REQUIRE_THROWS_AS(ctx<ctx_t>()->decompiler().decompile(*data), gsc::decomp_error);
+    }
+}
 
-        auto context = arc::t6::pc::context{ arc::instance::server };
-        context.init(arc::build::prod, nullptr);
-        CAPTURE(static_cast<int>(opcode));
-        REQUIRE_THROWS_AS(context.decompiler().decompile(*data), arc::decomp_error);
+TEST_CASE("decompiler arc: stack underflow is an error", "[decompiler][arc]")
+{
+    using ctx_t = arc::t6::pc::context;
+
+    SECTION("a return with no value")
+    {
+        auto const data = one_instruction<ctx_t>(arc::opcode::OP_Return, {});
+        REQUIRE_THROWS_AS(ctx<ctx_t>()->decompiler().decompile(*data), arc::decomp_error);
+    }
+
+    SECTION("instructions that look at the top first")
+    {
+        for (auto const opcode : { arc::opcode::OP_DecTop, arc::opcode::OP_ScriptFunctionCallClass, arc::opcode::OP_ScriptThreadCallClass })
+        {
+            CAPTURE(ctx<ctx_t>()->opcode_name(opcode));
+
+            auto const data = one_instruction<ctx_t>(opcode, { "function" });
+            REQUIRE_THROWS_AS(ctx<ctx_t>()->decompiler().decompile(*data), arc::decomp_error);
+        }
     }
 }
 

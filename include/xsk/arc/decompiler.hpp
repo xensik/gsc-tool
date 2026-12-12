@@ -120,6 +120,7 @@ private:
     auto process_expr_size(expr_size& exp) -> void;
     auto process_expr_vector(expr_vector& exp) -> void;
     auto process_expr_identifier(expr_identifier& exp) -> void;
+    auto peek_stack() const -> node const&;
     auto pop_stack_node() -> node::ptr;
     auto pop_stack_expr() -> expr::ptr;
     auto import_path(instruction const& inst) const -> std::string;

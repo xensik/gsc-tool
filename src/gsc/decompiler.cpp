@@ -1245,10 +1245,7 @@ auto decompiler::decompile_instruction(instruction const& inst) -> void
         }
         case opcode::OP_SafeSetWaittillVariableFieldCached:
         {
-            if (stack_.empty())
-                throw decomp_error("stack underflow");
-
-            if (stack_.top()->kind() != node::expr_var_create)
+            if (peek_stack().kind() != node::expr_var_create)
             {
                 stack_.push(expr_var_access::make(loc, inst.data[0]));
             }
@@ -3225,6 +3222,16 @@ auto decompiler::process_expr_var_access(expr::ptr& exp, scope& scp) -> void
     {
         exp = expr_identifier::make(exp->loc(), scp.vars[scp.vars.size() - 1 - index].name);
     }
+}
+
+// The node on top of the stack, for the instructions that look at it before they pop.
+// Malformed bytecode can ask for more than was pushed.
+auto decompiler::peek_stack() const -> node const&
+{
+    if (stack_.empty())
+        throw decomp_error("stack underflow");
+
+    return *stack_.top();
 }
 
 auto decompiler::pop_stack_node() -> node::ptr

@@ -1092,10 +1092,7 @@ auto decompiler::decompile_instruction(instruction const& inst, bool last) -> vo
         }
         case opcode::OP_DecTop:
         {
-            if (stack_.empty())
-                throw decomp_error("stack underflow");
-
-            if (stack_.top()->kind() != node::expr_new)
+            if (peek_stack().kind() != node::expr_new)
             {
                 auto exp = pop_stack_expr();
                 func_->body->block->list.push_back(stmt_expr::make(exp->loc(), std::move(exp)));
@@ -1607,10 +1604,7 @@ auto decompiler::decompile_instruction(instruction const& inst, bool last) -> vo
         }
         case opcode::OP_ScriptFunctionCallClass:
         {
-            if (stack_.empty())
-                throw decomp_error("stack underflow");
-
-            if (stack_.top()->kind() != node::expr_new || inst.data[0] != "__constructor")
+            if (peek_stack().kind() != node::expr_new || inst.data[0] != "__constructor")
             {
                 auto args = expr_arguments::make(loc);
                 auto obj = pop_stack_expr();
@@ -1630,10 +1624,7 @@ auto decompiler::decompile_instruction(instruction const& inst, bool last) -> vo
         }
         case opcode::OP_ScriptThreadCallClass:
         {
-            if (stack_.empty())
-                throw decomp_error("stack underflow");
-
-            if (stack_.top()->kind() != node::expr_new)
+            if (peek_stack().kind() != node::expr_new)
             {
                 auto args = expr_arguments::make(loc);
                 auto obj = pop_stack_expr();
@@ -3246,6 +3237,16 @@ auto decompiler::process_expr_identifier(expr_identifier& exp) -> void
 {
     auto const it = vars_.find(exp.value);
     if (it != vars_.end()) vars_.erase(it);
+}
+
+// The node on top of the stack, for the instructions that look at it before they pop.
+// Malformed bytecode can ask for more than was pushed.
+auto decompiler::peek_stack() const -> node const&
+{
+    if (stack_.empty())
+        throw decomp_error("stack underflow");
+
+    return *stack_.top();
 }
 
 auto decompiler::pop_stack_node() -> node::ptr
