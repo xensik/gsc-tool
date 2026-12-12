@@ -2103,12 +2103,13 @@ auto compiler::emit_expr_vector(expr_vector const& exp) -> void
 {
     // A vector of literals whose non zero components share one magnitude is a unit
     // vector, one flag pair per axis, scaled when that magnitude is not 1.
-    auto const axes = std::array<expr const*, 3>{ exp.x.get(), exp.y.get(), exp.z.get() };
+    constexpr auto count = 3u;
+    auto const axes = std::array<expr const*, count>{ exp.x.get(), exp.y.get(), exp.z.get() };
     auto isconst = true;
     auto scale = 0.0f;
     auto flags = 0;
 
-    for (auto i = 0u; i < axes.size() && isconst; i++)
+    for (auto i = 0u; i < count && isconst; i++)
     {
         // folded first: stock ships ( 0, 0, 72 / 2 ) as a scaled unit vector too
         auto const folded = fold_expr(*axes[i]);
