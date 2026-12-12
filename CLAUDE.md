@@ -98,7 +98,7 @@ make -C build config=release_arm64 -j8 && ./build/bin/arm64/release/xsk-tests
 ./build/bin/arm64/release/xsk-tests "[lexer]"     # tags: [utils] [lexer] [ppr], plus [gsc] [arc] [feature]
 ```
 
-Covered today: `utils` (reader/writer endianness, zlib, assembly operands), the **lexer**, the **preprocessor**, the **assembler** (`[assembler]`, text assembly included) and the T7 **compiler** (`[compiler]`). Nothing covers the decompiler outside the corpus round trips.
+Covered today: `utils` (reader/writer endianness, zlib, assembly operands), the **lexer**, the **preprocessor**, the **assembler** (`[assembler]`, text assembly included), the T7 **compiler** (`[compiler]`) and parts of the **decompiler** (`[decompiler]`: T7 source that must compile back to the same bytes, constant placement, stack underflow). The rest of the decompiler is covered only by the corpus round trips.
 
 `test/common.hpp` carries the shared scaffolding. The lexer and preprocessor are the same code in both families modulo feature flags, so generic cases are written once and instantiated for both with `TEMPLATE_TEST_CASE`; `fam<Ctx>` is the bridge that maps a context type to its family's `token`/`lexer`/`preprocessor`/error types. Helpers: `lex_all` / `lex_names` (kinds as text, so a failure reads `expected '+' got 'integer'`), `ppr_all` / `ppr_text`. Contexts come from `ctx<C>()` / `ctx_dev<C>()`, built once and deliberately leaked — construction costs 1–19 ms depending on engine (t7 loads 180k hashes) and a static with a destructor would trip the debug `-Wexit-time-destructors`.
 

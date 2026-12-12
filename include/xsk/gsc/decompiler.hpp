@@ -98,6 +98,7 @@ private:
     auto process_expr_vector(expr_vector& exp, scope& scp) -> void;
     auto process_expr_var_create(expr::ptr& exp, scope& scp) -> void;
     auto process_expr_var_access(expr::ptr& exp, scope& scp) -> void;
+    auto peek_stack() const -> node const&;
     auto pop_stack_node() -> node::ptr;
     auto pop_stack_expr() -> expr::ptr;
 };
