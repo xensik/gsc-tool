@@ -1,7 +1,7 @@
 [![sonar](https://sonarcloud.io/api/project_badges/measure?project=xensik_gsc-tool&metric=alert_status)](https://sonarcloud.io/summary/overall?id=xensik_gsc-tool)
-[![build](https://github.com/xensik/gsc-tool/actions/workflows/main.yml/badge.svg?branch=dev)](https://github.com/xensik/gsc-tool/actions/workflows/main.yml)
+[![build](https://github.com/xensik/gsc-tool/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/xensik/gsc-tool/actions/workflows/main.yml)
 [![issues](https://img.shields.io/github/issues/xensik/gsc-tool)](https://github.com/xensik/gsc-tool/issues)
-[![license](https://img.shields.io/github/license/xensik/gsc-tool.svg)](https://github.com/xensik/gsc-tool/blob/dev/LICENSE)
+[![license](https://img.shields.io/github/license/xensik/gsc-tool.svg)](https://github.com/xensik/gsc-tool/blob/main/LICENSE)
 [![github sponsors](https://img.shields.io/github/sponsors/xensik)](https://github.com/sponsors/xensik)
 [![patreon](https://img.shields.io/badge/Patreon-Become_a_Patron-ff424d?logo=patreon)](https://patreon.com/xensik)
 

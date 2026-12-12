@@ -165,7 +165,7 @@ Stable enough to rely on: the IW `gsc` engines through `iw9`, `t6` in `arc`, the
 
 `plan/improvements.md` (gitignored scratch) holds a ranked backlog of known duplication and cleanup items — worth reading before proposing a refactor, since several "obvious" ones are marked *leave it* with a reason.
 
-Git: feature branches off `dev`, PRs into `dev`; `prod` is the release branch. Branch before committing; don't push unless asked.
+Git: `main` is the only branch, with linear history (squash or rebase, no merge commits). Short-lived feature branches off `main`, PRs into `main`. A release is a tag `X.Y.Z` on `main`, which makes CI draft the GitHub release and push the Docker image. Old branches live on as `archive/*` tags. Branch before committing; don't push unless asked.
 
 > Note: `.github/copilot-instructions.md` predates the parser rewrite and describes a Bison/`gen/` setup that no longer exists. Trust this file over it.
 
