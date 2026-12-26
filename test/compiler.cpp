@@ -110,6 +110,118 @@ main( x )
     REQUIRE(std::count(code.begin(), code.end(), "OP_vector") == 0);
 }
 
+// A local lives in a stack slot that later code addresses by its distance from the top, so
+// every way into an instruction has to arrive with the same locals in the same order.
+// 'break' and 'continue' leave more than one block at a time and must drop what all of them
+// made, not only what the innermost one did.
+
+TEST_CASE("compiler: gsc jumps leave the same locals behind", "[compiler][gsc]")
+{
+    auto const walk = [](gsc::context* c, gsc::function const& func) {
+        auto labels = std::unordered_map<std::string, usize>{};
+
+        for (auto i = usize{ 0 }; i < func.instructions.size(); i++)
+        {
+            if (auto const it = func.labels.find(func.instructions[i]->index); it != func.labels.end())
+                labels[it->second] = i;
+        }
+
+        auto seen = std::map<usize, lines>{};
+        auto todo = std::vector<std::pair<usize, lines>>{ { 0, {} } };
+
+        while (!todo.empty())
+        {
+            auto [i, locals] = std::move(todo.back());
+            todo.pop_back();
+
+            while (i < func.instructions.size())
+            {
+                auto const& inst = *func.instructions[i];
+                auto const name = c->opcode_name(inst.opcode);
+                CAPTURE(func.name, i, name);
+
+                if (auto const [it, added] = seen.emplace(i, locals); !added)
+                {
+                    REQUIRE(it->second == locals);
+                    break;
+                }
+
+                if (name == "OP_CreateLocalVariable" || name == "OP_SafeCreateVariableFieldCached" || name == "OP_SetNewLocalVariableFieldCached0" || name == "OP_EvalNewLocalArrayRefCached0")
+                {
+                    locals.push_back(inst.data[0]);
+                }
+                else if (name == "OP_RemoveLocalVariables")
+                {
+                    auto const count = std::stoul(inst.data[0]);
+                    REQUIRE(count <= locals.size());
+                    locals.resize(locals.size() - count);
+                }
+
+                if (name == "OP_End" || name == "OP_Return")
+                    break;
+
+                if (name == "OP_jump" || name == "OP_jumpback")
+                {
+                    i = labels.at(inst.data[0]);
+                    continue;
+                }
+
+                // reads the table and jumps, only the last case runs into 'OP_endswitch' itself
+                if (name == "OP_switch")
+                {
+                    auto const table = labels.at(inst.data[0]);
+                    auto const& cases = func.instructions[table]->data;
+
+                    for (auto const& entry : cases)
+                    {
+                        if (labels.contains(entry))
+                            todo.emplace_back(labels.at(entry), locals);
+                    }
+
+                    if (std::find(cases.begin(), cases.end(), "default") != cases.end())
+                        break;
+
+                    i = table + 1;
+                    continue;
+                }
+
+                if (name.starts_with("OP_JumpOn"))
+                    todo.emplace_back(labels.at(inst.data[0]), locals);
+
+                i++;
+            }
+        }
+    };
+
+    auto const src = std::string_view{ GENERATE(
+        // loops: the block around the jump made locals of its own
+        "main( a, c ) { for ( i = 0; i < 4; i++ ) { if ( a ) { y = i; if ( c == y ) { break; } } } print( i ); }",
+        "main( a, c ) { while ( a ) { if ( a ) { y = c; if ( c == y ) { z = y; continue; } } a = c; } print( a ); }",
+        "main( a, c ) { while ( true ) { x = a; if ( c ) { w = x; if ( w ) { break; } } } print( x ); }",
+        "main( a, c ) { do { if ( a ) { y = c; if ( y ) { break; } } } while ( c ); print( a ); }",
+        "main( a, c ) { foreach ( v in a ) { if ( v ) { y = v; if ( c == y ) { break; } } } print( a ); }",
+        // a case that breaks early and then returns
+        "main( a, c ) { switch ( a ) { case 1: x = 1; if ( c ) { break; } return; default: x = 2; break; } print( x ); }",
+        "main( a, c ) { switch ( a ) { case 1: y = 5; x = y; if ( c ) { break; } return; default: x = 2; if ( c ) { break; } return; } print( x ); }",
+        // or falls into the next one
+        "main( a, c ) { switch ( a ) { case 1: y = 5; x = y; if ( c ) { break; } case 2: x = 3; break; default: x = 2; break; } print( x ); }",
+        "main( a, c ) { switch ( a ) { default: x = 2; case 2: x = 3; break; } print( x ); }",
+        // the local that outlives the switch is made after one that does not
+        "main( a, c ) { switch ( a ) { case 1: if ( a ) { z = 1; if ( c ) { y = z; x = y; break; } } x = 4; break; default: x = 2; break; } print( x ); }",
+        // a switch inside of a loop, with jumps out of both
+        "main( a, c ) { foreach ( v in a ) { switch ( v ) { case 1: y = v; if ( c ) { q = y; continue; } x = y; if ( x == c ) { break; } continue; default: x = c; break; } print( x ); } }") };
+
+    CAPTURE(src);
+
+    auto const run = [&](auto* c) {
+        auto data = std::vector<u8>{ src.begin(), src.end() };
+        walk(c, *c->compiler().compile("maps/demo", data)->functions.at(0));
+    };
+
+    run(ctx<gsc::iw5_pc::context>());
+    run(ctx<gsc::h1::context>());
+}
+
 // '/#' blocks belong to developer_script 1 and '/$' blocks to developer_script 2, which
 // runs both. Each build level keeps what that value of the dvar would run.
 

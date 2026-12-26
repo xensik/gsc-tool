@@ -28,6 +28,8 @@ auto scope::transfer(scope::ptr const& child) -> void
     child->abort = scope::abort_none;
     child->loc_break = loc_break;
     child->loc_cont = loc_cont;
+    child->break_count = break_count;
+    child->cont_count = cont_count;
 
     for (auto i = u32{ 0 }; i < child->public_count || i < create_count; i++)
     {
@@ -55,8 +57,9 @@ auto scope::transfer(scope::ptr const& child) -> void
     child->create_count = create_count;
 }
 
-auto scope::copy(scope::ptr const& child) const -> void
+auto scope::copy(scope::ptr const& child) -> void
 {
+    child->parent = this;
     child->vars = vars;
     child->create_count = create_count;
     child->public_count = 0;
@@ -99,30 +102,34 @@ auto scope::append(std::vector<scope*> const& childs) -> void
     }
 }
 
+// The locals of this scope take the first slots of the child, in the same order.
+auto scope::align(scope& child) const -> void
+{
+    for (auto i = usize{ 0 }; i < vars.size(); i++)
+    {
+        auto pos = child.find(i, vars[i].name);
+
+        if (i < child.public_count && (pos < 0 || std::cmp_greater_equal(pos, child.public_count)))
+            child.public_count++;
+
+        if (pos < 0)
+        {
+            child.vars.insert(child.vars.begin() + i, vars[i]);
+        }
+        else if (std::cmp_greater(pos, i))
+        {
+            auto& v = child.vars;
+            std::rotate(v.rend() - pos - 1, v.rend() - pos, v.rend() - i);
+        }
+    }
+}
+
 auto scope::merge(std::vector<scope*> const& childs) -> void
 {
-    if (childs.empty()) return;
-
-    for (auto i = usize{ 0 }; i < childs.size(); i++)
+    for (auto* child : childs)
     {
-        auto* child = childs[i];
-
+        align(*child);
         child->public_count = static_cast<u32>(vars.size());
-
-        for (auto j = usize{ 0 }; j < vars.size(); j++)
-        {
-            auto pos = child->find(j, vars[j].name);
-
-            if (pos < 0)
-            {
-                child->vars.insert(child->vars.begin() + j, vars[j]);
-            }
-            else if (std::cmp_greater(pos, j))
-            {
-                auto& v = child->vars;
-                std::rotate(v.rend() - pos - 1, v.rend() - pos, v.rend() - j);
-            }
-        }
     }
 }
 
