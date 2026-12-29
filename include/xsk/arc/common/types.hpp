@@ -86,6 +86,7 @@ struct feature
         refvarg  = 1 << 10,
         foreach  = 1 << 11,
         code16   = 1 << 12,
+        ptr64    = 1 << 13,
     };
 
     feature(const values value) : value_(value) {}

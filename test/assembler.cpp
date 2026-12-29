@@ -356,4 +356,142 @@ function watch( event, time )
     }
 }
 
+// The Microsoft Store build of t6 is the 32 bit format with room for 64 bit pointers. Its
+// loader writes them at '(ref + 5) & ~3', so the slot is 8 bytes on a 4 byte boundary.
+
+TEST_CASE("assembler: t6 64 bit pointer slots", "[assembler][arc][feature]")
+{
+    using lines = std::vector<std::string>;
+
+    auto* pc32 = ctx<arc::t6::pc::context>();
+    auto* pc64 = ctx<arc::t6::pc64::context>();
+    auto const name = std::string{ "maps/mp/demo.gsc" };
+
+    auto const src = std::string_view{ R"(
+#using_animtree( "zm_ally" );
+
+main( a )
+{
+    self useanimtree( #animtree );
+    self setanim( %pb_laststand_idle );
+    level.callback = ::other;
+
+    switch ( a )
+    {
+        case "one":
+            self thread other( 1 );
+            break;
+        case 2:
+            other( "two" );
+            break;
+        default:
+            return;
+    }
+}
+
+other( b )
+{
+    println( b );
+}
+)" };
+
+    auto const build = [&](arc::context* c) {
+        auto data = std::vector<u8>{ src.begin(), src.end() };
+        auto const out = c->compiler().compile(name, data);
+        auto const bin = c->assembler().assemble(*out, name).first;
+        return std::vector<u8>{ bin.data, bin.data + bin.size };
+    };
+
+    auto const listing = [](arc::context* c, std::vector<u8> const& bin) {
+        auto out = lines{};
+        auto const back = c->disassembler().disassemble(bin);
+
+        for (auto const& func : back->functions)
+        {
+            out.push_back(func->name);
+
+            for (auto const& inst : func->instructions)
+            {
+                auto line = c->opcode_name(inst->opcode);
+
+                for (auto const& entry : inst->data)
+                    line += entry.starts_with("loc_") ? " loc" : " " + entry;
+
+                out.push_back(std::move(line));
+            }
+        }
+
+        return out;
+    };
+
+    auto const bin = build(pc64);
+    auto const stock = listing(pc64, bin);
+
+    SECTION("only pc64 carries the flag")
+    {
+        REQUIRE_FALSE(static_cast<bool>(pc32->features() & arc::feature::ptr64));
+        REQUIRE(pc32->opcode_size(arc::opcode::OP_ScriptFunctionCall) == 6);
+        REQUIRE(pc32->opcode_size(arc::opcode::OP_GetAnimation) == 5);
+        REQUIRE(static_cast<bool>(pc64->features() & arc::feature::ptr64));
+        REQUIRE(pc64->opcode_size(arc::opcode::OP_ScriptFunctionCall) == 10);
+        REQUIRE(pc64->opcode_size(arc::opcode::OP_GetAnimation) == 9);
+        REQUIRE(pc64->opcode_size(arc::opcode::OP_GetString) == 3);
+    }
+
+    SECTION("same script out of both formats")
+    {
+        REQUIRE(stock == listing(pc32, build(pc32)));
+    }
+
+    SECTION("a script the loader already linked reads back the same")
+    {
+        auto const back = pc64->disassembler().disassemble(bin);
+        auto linked = bin;
+
+        auto const patch = [&linked](usize pos, u64 value, usize size) {
+            for (auto i = 0u; i < size; i++)
+                linked.at(pos + i) = static_cast<u8>(value >> (8 * i));
+        };
+
+        auto slots = 0;
+
+        for (auto const& func : back->functions)
+        {
+            for (auto const& inst : func->instructions)
+            {
+                switch (inst->opcode)
+                {
+                    case arc::opcode::OP_ScriptFunctionCall:
+                    case arc::opcode::OP_ScriptMethodCall:
+                    case arc::opcode::OP_ScriptMethodThreadCall:
+                        patch((inst->index + 5) & ~usize{ 3 }, 0x1402BAC80, 8);
+                        slots++;
+                        break;
+                    case arc::opcode::OP_GetFunction:
+                    case arc::opcode::OP_GetAnimation:
+                        patch((inst->index + 4) & ~usize{ 3 }, 0x1402BAC80, 8);
+                        slots++;
+                        break;
+                    case arc::opcode::OP_GetInteger:
+                        patch((inst->index + 4) & ~usize{ 3 }, 6, 4);
+                        slots++;
+                        break;
+                    case arc::opcode::OP_EndSwitch:
+                        // skip the count and the integer case, the string id goes in the upper half of the value
+                        REQUIRE(inst->data.at(7) == "one");
+                        patch(((inst->index + 4) & ~usize{ 3 }) + 4 + 8 + 2, 0x018B, 2);
+                        slots++;
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+        REQUIRE(slots == 9);
+        REQUIRE(linked != bin);
+        REQUIRE(listing(pc64, linked) == stock);
+    }
+}
+
 } // namespace xsk::test

@@ -274,7 +274,7 @@ auto disassembler::disassemble(u8 const* data, usize data_size) -> assembly::ptr
         {
             entry->size = (exports_[i + 1]->offset - entry->offset);
 
-            auto pad_size = (ctx_->features() & feature::size64) ? 8 : 4;
+            auto pad_size = ctx_->pointer_size();
             auto end_pos = entry->offset + entry->size - pad_size;
 
             script_.pos(end_pos);
@@ -296,7 +296,7 @@ auto disassembler::disassemble(u8 const* data, usize data_size) -> assembly::ptr
 
                 entry->size -= static_cast<u32>(end_pos - script_.pos());
             }
-            else if (script_.read<u32>() == 0)
+            else if (((ctx_->features() & feature::ptr64) ? script_.read<u64>() : script_.read<u32>()) == 0)
             {
                 entry->size -= pad_size;
 
@@ -508,8 +508,7 @@ auto disassembler::disassemble_instruction(instruction& inst) -> void
             break;
         case opcode::OP_GetInteger:
             inst.size += script_.align(4);
-            disassemble_animtree(inst);
-            inst.data.push_back(std::format("{}", script_.read<i32>()));
+            disassemble_integer(inst);
             break;
         case opcode::OP_GetFloat:
             inst.size += script_.align(4);
@@ -653,7 +652,7 @@ auto disassembler::disassemble_params(instruction& inst) -> void
 
 auto disassembler::disassemble_import(instruction& inst) -> void
 {
-    inst.size += script_.align((ctx_->features() & feature::size64) ? 8 : 4);
+    inst.size += script_.align(ctx_->pointer_align());
 
     if (auto const itr = import_refs_.find(inst.index); itr != import_refs_.end())
     {
@@ -661,7 +660,7 @@ auto disassembler::disassemble_import(instruction& inst) -> void
         inst.data.push_back(itr->second->name);
         inst.data.push_back(std::format("{}", itr->second->params));
         inst.data.push_back(std::format("{}", itr->second->flags));
-        return script_.seek((ctx_->features() & feature::size64) ? 8 : 4);
+        return script_.seek(ctx_->pointer_size());
     }
 
     throw disasm_error(std::format("import reference not found at index {:04X}", inst.index));
@@ -680,17 +679,25 @@ auto disassembler::disassemble_string(instruction& inst) -> void
     throw disasm_error(std::format("string reference not found at index {:04X}", inst.index));
 }
 
-auto disassembler::disassemble_animtree(instruction& inst) -> void
+auto disassembler::disassemble_integer(instruction& inst) -> void
 {
-    if (auto const itr = anim_refs_.find(script_.pos()); itr != anim_refs_.end())
+    auto const itr = anim_refs_.find(script_.pos());
+    auto const value = script_.read<i32>();
+
+    if (itr != anim_refs_.end())
     {
+        // a placeholder the loader replaces with the tree index, which dumped scripts still hold
         inst.data.push_back(itr->second->name);
+        inst.data.emplace_back("-1");
+        return;
     }
+
+    inst.data.push_back(std::format("{}", value));
 }
 
 auto disassembler::disassemble_animation(instruction& inst) -> void
 {
-    inst.size += script_.align((ctx_->features() & feature::size64) ? 8 : 4);
+    inst.size += script_.align(ctx_->pointer_align());
 
     auto ref = script_.pos();
 
@@ -704,7 +711,7 @@ auto disassembler::disassemble_animation(instruction& inst) -> void
                 continue;
 
             inst.data.push_back(anim.name);
-            return script_.seek((ctx_->features() & feature::size64) ? 8 : 4);
+            return script_.seek(ctx_->pointer_size());
         }
     }
 
@@ -761,44 +768,29 @@ auto disassembler::disassemble_end_switch(instruction& inst) -> void
     for (auto i = 0u; i < count; i++)
     {
         auto value = script_.read<u32>();
+        auto const wide = static_cast<bool>(ctx_->features() & feature::size64);
 
-        if (ctx_->features() & feature::size64)
+        // the reference tells a string apart, not the value: scripts dumped from a running
+        // game carry the string id the loader wrote over it
+        if (auto const str = string_refs_.find(script_.pos() - (wide ? 4 : 2)); str != string_refs_.end())
         {
-            if (auto const str = string_refs_.find(script_.pos() - 4); str != string_refs_.end())
-            {
-                inst.data.emplace_back("case");
-                inst.data.push_back(std::format("{}", static_cast<i32>(switch_type::string)));
-                inst.data.push_back(str->second->name);
-            }
-            else if (value != 0 || i != count - 1)
-            {
-                inst.data.emplace_back("case");
-                inst.data.push_back(std::format("{}", static_cast<i32>(switch_type::integer)));
-                inst.data.push_back(std::format("{}", value));
-            }
-            else
-            {
-                inst.data.emplace_back("default");
-            }
+            inst.data.emplace_back("case");
+            inst.data.push_back(std::format("{}", static_cast<i32>(switch_type::string)));
+            inst.data.push_back(str->second->name);
+        }
+        else if (value == 0 && (!wide || i == count - 1))
+        {
+            inst.data.emplace_back("default");
+        }
+        else if (!wide && value < 0x40000)
+        {
+            throw disasm_error(std::format("string reference not found at index {:04X}", inst.index));
         }
         else
         {
-            if (value == 0)
-            {
-                inst.data.emplace_back("default");
-            }
-            else if (value < 0x40000)
-            {
-                inst.data.emplace_back("case");
-                inst.data.push_back(std::format("{}", static_cast<i32>(switch_type::string)));
-                inst.data.push_back(string_refs_.at(script_.pos() - 2)->name);
-            }
-            else
-            {
-                inst.data.emplace_back("case");
-                inst.data.push_back(std::format("{}", static_cast<i32>(switch_type::integer)));
-                inst.data.push_back(std::format("{}", (value - 0x800000) & 0xFFFFFF));
-            }
+            inst.data.emplace_back("case");
+            inst.data.push_back(std::format("{}", static_cast<i32>(switch_type::integer)));
+            inst.data.push_back(std::format("{}", wide ? value : ((value - 0x800000) & 0xFFFFFF)));
         }
 
         auto addr = script_.read<i32>() + script_.pos();

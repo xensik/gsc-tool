@@ -52,7 +52,7 @@ The base `context` reads these maps; it does not branch per engine. Behavior dif
 
 Feature flags are bitfields and the two families have **different** sets:
 - `gsc::feature` (`include/xsk/gsc/common/types.hpp`): `str4 tok4 waitframe params boolfuncs boolnotand offs8 offs9 extension hash farcall foreach anim8 dev2`. `dev2` is the `/$ $/` dev block of s1, s2, h1 and h2, kept only by `build::dev2` (`--dev=2`, the game's `developer_script 2`).
-- `arc::feature` (`include/xsk/arc/common/types.hpp`): `v2 v3 header64 header72 headerxx size64 hashids devstr spaces globals refvarg foreach code16`. `size64` widens operands and `code16` the opcode in front of them; they are separate because t7 shipped both ways.
+- `arc::feature` (`include/xsk/arc/common/types.hpp`): `v2 v3 header64 header72 headerxx size64 hashids devstr spaces globals refvarg foreach code16 ptr64`. `size64` widens operands and `code16` the opcode in front of them; they are separate because t7 shipped both ways. `ptr64` is the Microsoft Store build of t6 (`-s pc64`): the t6 format with 8 byte pointer slots for calls, function references and animations, still aligned to 4 (`context::pointer_size()` / `pointer_align()`). It is not a subset of `size64`, which also switches on the t7 language. The scripts around for it are memory dumps, so the loader has already written over their pointer slots, string ids and animtree indexes, and `pc` and `pc64` share the same header magic.
 
 When adding engine behavior, prefer a new feature flag checked in the shared stage over a per-engine branch.
 
