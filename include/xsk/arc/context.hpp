@@ -46,6 +46,8 @@ public:
     auto cleanup() -> void;
     auto engine_name() const -> std::string_view;
 
+    auto pointer_size() const -> u32;
+    auto pointer_align() const -> u32;
     auto opcode_size(opcode op) const -> u32;
     auto opcode_id(opcode op) const -> u16;
     auto opcode_name(opcode op) const -> std::string;

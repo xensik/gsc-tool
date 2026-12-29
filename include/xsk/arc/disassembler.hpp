@@ -35,7 +35,7 @@ private:
     auto disassemble_params(instruction& inst) -> void;
     auto disassemble_import(instruction& inst) -> void;
     auto disassemble_string(instruction& inst) -> void;
-    auto disassemble_animtree(instruction& inst) -> void;
+    auto disassemble_integer(instruction& inst) -> void;
     auto disassemble_animation(instruction& inst) -> void;
     auto disassemble_jump(instruction& inst) -> void;
     auto disassemble_switch(instruction& inst) -> void;

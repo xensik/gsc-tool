@@ -73,8 +73,8 @@ auto assembler::assemble(assembly const& data, std::string const& name) -> std::
 
     for (auto const& func : assembly_->functions)
     {
-        script_.align((ctx_->features() & feature::size64) ? 8 : 4);
-        script_.seek((ctx_->features() & feature::size64) ? 8 : 4);
+        script_.align(ctx_->pointer_align());
+        script_.seek(ctx_->pointer_size());
         assemble_function(*func);
     }
 
@@ -463,8 +463,8 @@ auto assembler::assemble_instruction(instruction const& inst) -> void
             }
             else
             {
-                script_.align(4);
-                script_.write<u32>(0);
+                script_.align(ctx_->pointer_align());
+                script_.seek(ctx_->pointer_size());
             }
             break;
         case opcode::OP_WaitTillMatch:
@@ -565,8 +565,8 @@ auto assembler::assemble_import(instruction const& inst) -> void
     }
     else
     {
-        script_.align(4);
-        script_.write<u32>(0);
+        script_.align(ctx_->pointer_align());
+        script_.seek(ctx_->pointer_size());
     }
 }
 
@@ -859,9 +859,9 @@ auto assembler::align_instruction(instruction& inst) -> void
             script_.seek((ctx_->features() & feature::size64) ? 4 : 2);
             break;
         case opcode::OP_GetAnimation:
-            inst.size += script_.align((ctx_->features() & feature::size64) ? 8 : 4);
+            inst.size += script_.align(ctx_->pointer_align());
             add_animref(inst.data, static_cast<u32>(script_.pos()));
-            script_.seek((ctx_->features() & feature::size64) ? 8 : 4);
+            script_.seek(ctx_->pointer_size());
             break;
         case opcode::OP_WaitTillMatch:
             script_.seek(1);
@@ -938,8 +938,8 @@ auto assembler::align_instruction(instruction& inst) -> void
             script_.seek(1);
             break;
         case opcode::OP_GetFunction:
-            inst.size += script_.align((ctx_->features() & feature::size64) ? 8 : 4);
-            script_.seek((ctx_->features() & feature::size64) ? 8 : 4);
+            inst.size += script_.align(ctx_->pointer_align());
+            script_.seek(ctx_->pointer_size());
             add_importref(inst.data, static_cast<u32>(inst.index));
             break;
         case opcode::OP_CallBuiltin:
@@ -949,8 +949,8 @@ auto assembler::align_instruction(instruction& inst) -> void
         case opcode::OP_ScriptThreadCall:
         case opcode::OP_ScriptMethodThreadCall:
             script_.seek(1);
-            inst.size += script_.align((ctx_->features() & feature::size64) ? 8 : 4);
-            script_.seek((ctx_->features() & feature::size64) ? 8 : 4);
+            inst.size += script_.align(ctx_->pointer_align());
+            script_.seek(ctx_->pointer_size());
             add_importref(inst.data, static_cast<u32>(inst.index));
             break;
         case opcode::OP_JumpOnFalse:

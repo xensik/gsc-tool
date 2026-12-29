@@ -24,6 +24,7 @@
 #include "xsk/gsc/engine/h1.hpp"
 #include "xsk/gsc/engine/h2.hpp"
 #include "xsk/arc/engine/t6_pc.hpp"
+#include "xsk/arc/engine/t6_pc64.hpp"
 #include "xsk/arc/engine/t6_ps3.hpp"
 #include "xsk/arc/engine/t6_xb2.hpp"
 #include "xsk/arc/engine/t6_wiiu.hpp"
@@ -1006,6 +1007,12 @@ auto init_t6(mach mach, inst inst, u32 dev) -> void
             contexts[game::t6][mach] = std::make_unique<t6::pc::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
             contexts[game::t6][mach]->init(dev != 0 ? build::dev : build::prod, fs_read, defines);
             contexts[game::t6][mach]->fixup(t6fixup);
+            break;
+        }
+        case mach::pc64:
+        {
+            contexts[game::t6][mach] = std::make_unique<t6::pc64::context>(inst == inst::client ? arc::instance::client : arc::instance::server);
+            contexts[game::t6][mach]->init(dev != 0 ? build::dev : build::prod, fs_read, defines);
             break;
         }
         case mach::ps3:

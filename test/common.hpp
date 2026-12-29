@@ -12,6 +12,7 @@
 #include "xsk/gsc/engine/iw5_xb.hpp"
 #include "xsk/gsc/engine/s1_ps.hpp"
 #include "xsk/arc/engine/t6_pc.hpp"
+#include "xsk/arc/engine/t6_pc64.hpp"
 #include "xsk/arc/engine/t7.hpp"
 
 namespace xsk::test
@@ -87,6 +88,11 @@ struct fam<gsc::s1_ps::context> : gsc_family
 
 template <>
 struct fam<arc::t6::pc::context> : arc_family
+{
+};
+
+template <>
+struct fam<arc::t6::pc64::context> : arc_family
 {
 };
 

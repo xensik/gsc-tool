@@ -55,6 +55,18 @@ auto context::engine_name() const -> std::string_view
     }
 }
 
+// calls, function references and animations leave room for a pointer the game writes at load
+auto context::pointer_size() const -> u32
+{
+    return (features_ & (feature::size64 | feature::ptr64)) ? 8 : 4;
+}
+
+// the 64 bit t6 keeps the 4 byte alignment of the 32 bit one, only the slot grew
+auto context::pointer_align() const -> u32
+{
+    return (features_ & feature::size64) ? 8 : 4;
+}
+
 auto context::opcode_size(opcode op) const -> u32
 {
     // size64 widens the operands, code16 the opcode in front of them: t7 shipped both ways
@@ -207,14 +219,14 @@ auto context::opcode_size(opcode op) const -> u32
             return (wide ? 10 : 1) - narrow;
         case opcode::OP_GetAnimation:
         case opcode::OP_GetFunction:
-            return (wide ? 10 : 5) - narrow;
+            return (wide ? 2 : 1) + pointer_size() - narrow;
         case opcode::OP_CallBuiltin:
         case opcode::OP_CallBuiltinMethod:
         case opcode::OP_ScriptFunctionCall:
         case opcode::OP_ScriptMethodCall:
         case opcode::OP_ScriptThreadCall:
         case opcode::OP_ScriptMethodThreadCall:
-            return (wide ? 11 : 6) - narrow;
+            return (wide ? 3 : 2) + pointer_size() - narrow;
         case opcode::OP_GetVector:
             return (wide ? 14 : 13) - narrow;
         default:
