@@ -500,6 +500,8 @@ auto compiler::emit_stmt_while(stmt_while const& stm, scope& scp) -> void
     scp.transfer(scp_body);
     scp_body->loc_break = break_loc;
     scp_body->loc_cont = continue_loc;
+    scp_body->break_count = scp_body->public_count;
+    scp_body->cont_count = scp_body->public_count;
 
     emit_create_local_vars(*scp_body);
 
@@ -558,6 +560,8 @@ auto compiler::emit_stmt_dowhile(stmt_dowhile const& stm, scope& scp) -> void
     scp.transfer(scp_body);
     scp_body->loc_break = break_loc;
     scp_body->loc_cont = continue_loc;
+    scp_body->break_count = scp_body->public_count;
+    scp_body->cont_count = scp_body->public_count;
 
     emit_create_local_vars(*scp_body);
 
@@ -619,6 +623,8 @@ auto compiler::emit_stmt_for(stmt_for const& stm, scope& scp) -> void
     scp.transfer(scp_body);
     scp_body->loc_break = break_loc;
     scp_body->loc_cont = continue_loc;
+    scp_body->break_count = scp_body->public_count;
+    scp_body->cont_count = scp_body->public_count;
 
     emit_create_local_vars(*scp_body);
 
@@ -712,6 +718,8 @@ auto compiler::emit_stmt_foreach(stmt_foreach const& stm, scope& scp) -> void
     scp.transfer(scp_body);
     scp_body->loc_break = break_loc;
     scp_body->loc_cont = continue_loc;
+    scp_body->break_count = scp_body->public_count;
+    scp_body->cont_count = scp_body->public_count;
 
     emit_create_local_vars(*scp_body);
 
@@ -823,7 +831,14 @@ auto compiler::emit_stmt_switch(stmt_switch const& stm, scope& scp) -> void
 
             scp.transfer(scp_body);
             scp_body->loc_break = break_loc;
+            scp_body->break_count = scp_body->public_count;
             emit_stmt_list(*entry->as<stmt_case>().body, *scp_body, false);
+
+            // the next case starts with the locals of the switch and nothing else
+            if (i + 1 == stm.body->block->list.size() && has_default)
+                default_ctx = scp_body.get();
+            else if (scp_body->abort == scope::abort_none)
+                scp_body->public_count = scp.create_count;
 
             if (!entry->as<stmt_case>().body->list.empty())
                 emit_remove_local_vars(*scp_body);
@@ -835,11 +850,17 @@ auto compiler::emit_stmt_switch(stmt_switch const& stm, scope& scp) -> void
 
             auto& scp_body = scopes_.at(entry->as<stmt_default>().body.get());
 
-            default_ctx = scp_body.get();
+            // unless it is the last one it ends in the next case, not at the end of the switch
+            auto const is_last = i + 1 == stm.body->block->list.size();
+            default_ctx = is_last ? scp_body.get() : nullptr;
 
             scp.transfer(scp_body);
             scp_body->loc_break = break_loc;
+            scp_body->break_count = scp_body->public_count;
             emit_stmt_list(*entry->as<stmt_default>().body, *scp_body, false);
+
+            if (!is_last && scp_body->abort == scope::abort_none)
+                scp_body->public_count = scp.create_count;
 
             if (!entry->as<stmt_default>().body->list.empty())
                 emit_remove_local_vars(*scp_body);
@@ -875,7 +896,7 @@ auto compiler::emit_stmt_switch(stmt_switch const& stm, scope& scp) -> void
         data.emplace_back("default");
         data.push_back(loc_default);
 
-        if (default_ctx->abort == scope::abort_none)
+        if (default_ctx != nullptr && default_ctx->abort == scope::abort_none)
             break_blks_.push_back(default_ctx);
 
         scp.init(break_blks_);
@@ -912,6 +933,7 @@ auto compiler::emit_stmt_break(stmt_break const& stm, scope& scp) -> void
     if (scp.abort == scope::abort_none)
     {
         break_blks_.push_back(&scp);
+        scp.public_count = scp.break_count;
         emit_remove_local_vars(scp);
         scp.abort = scope::abort_break;
     }
@@ -927,6 +949,7 @@ auto compiler::emit_stmt_continue(stmt_continue const& stm, scope& scp) -> void
     if (scp.abort == scope::abort_none)
     {
         continue_blks_.push_back(&scp);
+        scp.public_count = scp.cont_count;
         emit_remove_local_vars(scp);
         scp.abort = scope::abort_continue;
     }
@@ -2718,7 +2741,6 @@ auto compiler::process_stmt_foreach(stmt_foreach const& stm, scope& scp) -> void
 
 auto compiler::process_stmt_switch(stmt_switch const& stm, scope& scp) -> void
 {
-    auto childs = std::vector<scope*>{};
     auto abort = scope::abort_return;
     auto has_default = false;
     scope* default_ctx = nullptr;
@@ -2741,7 +2763,6 @@ auto compiler::process_stmt_switch(stmt_switch const& stm, scope& scp) -> void
                 {
                     scp_body->abort = scope::abort_none;
                     abort = scope::abort_none;
-                    childs.push_back(scp_body.get());
                 }
                 else if (scp_body->abort <= abort)
                 {
@@ -2765,7 +2786,6 @@ auto compiler::process_stmt_switch(stmt_switch const& stm, scope& scp) -> void
                 {
                     scp_body->abort = scope::abort_none;
                     abort = scope::abort_none;
-                    childs.push_back(scp_body.get());
                 }
                 else if (scp_body->abort <= abort)
                 {
@@ -2777,17 +2797,35 @@ auto compiler::process_stmt_switch(stmt_switch const& stm, scope& scp) -> void
 
     if (has_default)
     {
+        auto const& last = stm.body->block->list.back();
+        auto* last_ctx = scopes_.at(last->is<stmt_case>() ? last->as<stmt_case>().body.get() : last->as<stmt_default>().body.get()).get();
+
+        if (last_ctx->abort == scope::abort_none)
+        {
+            abort = scope::abort_none;
+
+            if (last_ctx != default_ctx)
+                break_blks_.push_back(last_ctx);
+        }
+
         if (default_ctx->abort == scope::abort_none)
         {
             break_blks_.push_back(default_ctx);
-            childs.push_back(default_ctx);
 
             if (scp.abort == scope::abort_none)
                 scp.abort = abort;
         }
 
         scp.append(break_blks_);
-        scp.merge(childs);
+
+        // every way out of the switch leaves the same locals in the same slots
+        for (auto* blk : break_blks_)
+        {
+            for (; blk->parent != &scp; blk = blk->parent)
+                scp.align(*blk);
+
+            scp.merge({ blk });
+        }
     }
 
     break_blks_ = old_breaks;

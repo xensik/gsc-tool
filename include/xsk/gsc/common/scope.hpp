@@ -40,17 +40,21 @@ struct scope
     std::string loc_end;
     std::string loc_cont;
     std::string loc_break;
+    scope* parent{ nullptr };
     u32 create_count{ 0 };
     u32 public_count{ 0 };
+    u32 break_count{ 0 }; // locals that stay when a 'break' leaves this scope
+    u32 cont_count{ 0 };  // same for a 'continue'
     std::vector<var> vars;
     bool is_last{ false };
 
     scope();
     auto transfer_dec(scope::ptr const& child) -> void;
     auto transfer(scope::ptr const& child) -> void;
-    auto copy(scope::ptr const& child) const -> void;
+    auto copy(scope::ptr const& child) -> void;
     auto append_dec(scope::ptr const& child) -> void;
     auto append(std::vector<scope*> const& childs) -> void;
+    auto align(scope& child) const -> void;
     auto merge(std::vector<scope*> const& childs) -> void;
     auto init(scope::ptr const& child) -> void;
     auto init(std::vector<scope*> const& childs) -> void;
