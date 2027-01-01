@@ -49,7 +49,7 @@ auto scope::transfer(scope::ptr const& child) -> void
 
             child->vars[i].init = vars[i].init;
 
-            if (child->public_count <= i)
+            if (child->public_count <= i || std::cmp_greater_equal(pos, child->public_count))
                 child->public_count++;
         }
     }

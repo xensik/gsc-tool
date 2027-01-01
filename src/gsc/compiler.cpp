@@ -835,7 +835,9 @@ auto compiler::emit_stmt_switch(stmt_switch const& stm, scope& scp) -> void
             emit_stmt_list(*entry->as<stmt_case>().body, *scp_body, false);
 
             // the next case starts with the locals of the switch and nothing else
-            if (scp_body->abort == scope::abort_none)
+            if (i + 1 == stm.body->block->list.size() && has_default)
+                default_ctx = scp_body.get();
+            else if (scp_body->abort == scope::abort_none)
                 scp_body->public_count = scp.create_count;
 
             if (!entry->as<stmt_case>().body->list.empty())
@@ -2795,6 +2797,17 @@ auto compiler::process_stmt_switch(stmt_switch const& stm, scope& scp) -> void
 
     if (has_default)
     {
+        auto const& last = stm.body->block->list.back();
+        auto* last_ctx = scopes_.at(last->is<stmt_case>() ? last->as<stmt_case>().body.get() : last->as<stmt_default>().body.get()).get();
+
+        if (last_ctx->abort == scope::abort_none)
+        {
+            abort = scope::abort_none;
+
+            if (last_ctx != default_ctx)
+                break_blks_.push_back(last_ctx);
+        }
+
         if (default_ctx->abort == scope::abort_none)
         {
             break_blks_.push_back(default_ctx);

@@ -208,6 +208,12 @@ TEST_CASE("compiler: gsc jumps leave the same locals behind", "[compiler][gsc]")
         "main( a, c ) { switch ( a ) { default: x = 2; case 2: x = 3; break; } print( x ); }",
         // the local that outlives the switch is made after one that does not
         "main( a, c ) { switch ( a ) { case 1: if ( a ) { z = 1; if ( c ) { y = z; x = y; break; } } x = 4; break; default: x = 2; break; } print( x ); }",
+        // a 'default' that is not the last entry and falls into the next one is no way out
+        "main( a, c ) { switch ( a ) { default: x = 1; case 2: y = 2; } if ( a ) { print( a ); } else { print( c ); } }",
+        // but the last entry is one, also when it runs off the end without a 'break'
+        "main( a, c ) { switch ( a ) { default: x = 1; break; case 2: y = 2; x = y; } z = 3; print( x ); print( z ); }",
+        // a local that is shared by both branches and one that an outer block already made
+        "main( a, c ) { while ( a ) { t = c; if ( a ) { if ( t ) { p = 2; } else { p = 4; s = a; } } s = 1; } }",
         // a switch inside of a loop, with jumps out of both
         "main( a, c ) { foreach ( v in a ) { switch ( v ) { case 1: y = v; if ( c ) { q = y; continue; } x = y; if ( x == c ) { break; } continue; default: x = c; break; } print( x ); } }") };
 
