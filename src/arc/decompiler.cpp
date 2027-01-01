@@ -2358,7 +2358,7 @@ auto decompiler::decompile_foreach(stmt_list& stm, usize begin, usize end) -> vo
     stm.list.erase(stm.list.begin() + end);
     stm.list.erase(stm.list.begin() + end);
 
-    auto use_key = !key->as<expr_identifier>().value.starts_with("_k");
+    auto use_key = !key->as<expr_identifier>().value.starts_with("_k") && !key->as<expr_identifier>().value.starts_with("__k");
 
     if ((ctx_->features() & feature::foreach) && key->as<expr_identifier>().value.starts_with("_id_"))
         use_key = false;
